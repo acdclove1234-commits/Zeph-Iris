@@ -1708,7 +1708,7 @@ f42e11b9	Detenido. Ha vuelto el control normal.
 f965efc0	Prueba de refrigeración (comprobar la configuración actual)
 fd03884c	CPU: no se pudo medir porque no hay sensor de temperatura
 fdc48725	Elige al menos un ventilador a medir y la CPU y/o la GPU.
-fe39437d	Consejo: después, mide en la página «Configuración automática» para crear las curvas más silenciosas para este PC (aprox. 20–30 min).
+7ff51f4b	Consejo: después, mide en la página «Configuración automática» para crear las curvas más silenciosas para este PC (aprox. 30–60 min; más con refrigeración líquida).
 140786db	Aprox. 1–2 min por ventilador. Al conocer la velocidad de parada, también se fija una velocidad mínima segura
 14e2760b	Medir primero los ventiladores aún no medidos
 5f83a291	La temperatura en reposo de la CPU es unos {0:F0}°C más alta que cuando midió la configuración automática (la habitación parece más cálida).
@@ -1971,6 +1971,7 @@ f4726ccb	Esperando a que la temperatura se estabilice al {0:F0} %. Este paso dec
 42c9f249	Esperando a que la temperatura se estabilice al {0:F0} %… (paso {1} / {2}, {3} transcurrido, como mucho {4:F0} min)
 10e83d72	Pasos: {0} · aprox. {1}–{2} min (más tiempo con refrigeración líquida). Las bombas quedan excluidas.
 bc5be07b	• El líquido de una refrigeración líquida se calienta despacio, así que los pasos que deciden la velocidad necesaria se miden hasta {0:F0} min, hasta que la temperatura se estabiliza.
+0d86f9d8	• En un PC que se acerca a la temperatura objetivo incluso a máxima velocidad, se suceden varios de estos pasos, así que puede tardar más de lo estimado.
 0b51d73d	Iniciando la configuración automática (aprox. {0}–{1} min).\n\n
 bbdc7d0b	Ahora {0:F0} °C / ventilador {1:F0} % / se estabilizará en unos {2:F0} °C
 19569812	* Los pasos con ↑ aún se estaban calentando al medirlos. La app estimó dónde se estabilizan y añadió un margen al calcular la velocidad necesaria
@@ -1979,3 +1980,7 @@ bbdc7d0b	Ahora {0:F0} °C / ventilador {1:F0} % / se estabilizará en unos {2:F0
 47437bdc	Pasa despacio por los colores de la paleta. Se queda un rato en un color y luego pasa suavemente al siguiente (no reacciona al sonido, sin parpadeos)
 cb281e71	El arcoíris a 1× tarda 30 s por vuelta (10 s a 3×, 3 s a 10×); la respiración a 1× tarda 6 s. Ambiente a 1× pasa al color siguiente cada 8 s
 9409032e	Para trabajar o de noche. Se ilumina suave y discretamente con los instrumentos
+cba95295	Colores de «Ambiente» elegido en un dispositivo o una zona
+3332ccb8	Se está reemplazando el controlador gráfico (no se leen las temperaturas de la GPU)
+c4cc7169	Zeph-Iris se cerró al mismo tiempo que una actualización (reinstalación) del controlador gráfico, así que el proceso vigilante lo reinició automáticamente. El control de los ventiladores se reanudará cuando termine el cambio de controlador.
+4c8144f2	Se reemplazó el controlador gráfico, así que Zeph-Iris se reinició.

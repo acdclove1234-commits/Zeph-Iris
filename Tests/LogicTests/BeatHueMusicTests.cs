@@ -44,6 +44,8 @@ public static class BeatHueMusicTests
         public double LastStep = double.NegativeInfinity;
         public double LatSec;
         public readonly List<double> SendT = new();
+        /// <summary>コマごとの拍の光（BeatFlash.Value。拍に乗せる光り方でなければ NaN）</summary>
+        public readonly List<double> F = new();
         /// <summary>送る間隔の中央値（秒）</summary>
         public double Gap => SendT.Count < 3 ? Tick : SendT.Zip(SendT.Skip(1), (a, b) => b - a).OrderBy(x => x).ElementAt((SendT.Count - 1) / 2);
     }
@@ -349,6 +351,15 @@ public static class BeatHueMusicTests
         return s;
     }
 
+    /// <summary>同じ曲を db（dB）だけ小さくしたもの（プレーヤーの音量を下げたとき）</summary>
+    private static Song Quieter(Song s, double db)
+    {
+        float g = (float)Math.Pow(10, db / 20);
+        var q = new Song { Name = s.Name, Bpm = s.Bpm, Buf = s.Buf.Select(x => x * g).ToArray(), Loud = s.Loud, Quiet = s.Quiet };
+        q.Beats.AddRange(s.Beats);
+        return q;
+    }
+
     // ===== 流す
 
     private static RgbDevice DeviceOf(string name) => name switch
@@ -359,6 +370,7 @@ public static class BeatHueMusicTests
         "direct" => new RgbDevice(3, "GpuDirect", 41, RgbDevice.TypeGpu, new[] { 4, 20, 17 }) { DirectGpu = true },
         "dram" => new RgbDevice(5, "DRAM", 8, RgbDevice.TypeDram, null, "I2C: dram"),
         "gpu" => new RgbDevice(6, "GPU", 41, RgbDevice.TypeGpu, new[] { 4, 20, 17 }),
+        "asrock" => new RgbDevice(7, "ASRock Radeon", 12, RgbDevice.TypeGpu, new[] { 4, 8 }),
         _ => throw new ArgumentException(name),
     };
 
@@ -367,7 +379,7 @@ public static class BeatHueMusicTests
     /// <summary>
     /// 曲を流して、デバイス devs × 「激しい点滅を抑える」オフ・オン（rfs）を描く。realAi なら本物の拍の AI、そうでなければ曲の本当の拍を返す代わりの AI
     /// </summary>
-    private static (List<Lane> Lanes, List<BeatLock> Lock) Play(Song s, string[] devs, string intensity, bool realAi, bool[]? rfs = null)
+    private static (List<Lane> Lanes, List<BeatLock> Lock) Play(Song s, string[] devs, string intensity, bool realAi, bool[]? rfs = null, string style = MusicStyles.BeatHue)
     {
         var baseCfg = new RgbConfig { Mode = RgbModes.Music };
         MusicTuning.ApplyIntensity(baseCfg.Music, intensity);
@@ -391,7 +403,7 @@ public static class BeatHueMusicTests
             foreach (bool rf in rfs ?? new[] { false, true })
             {
                 var dev = DeviceOf(dn);
-                var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = Environment.GetEnvironmentVariable("BHD_STYLE") ?? MusicStyles.BeatHue, Brightness = 100 };
+                var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = Environment.GetEnvironmentVariable("BHD_STYLE") ?? style, Brightness = 100 };
                 MusicTuning.ApplyIntensity(cfg.Music, intensity);
                 cfg.Music.ReduceFlashing = rf;
                 var ch = new RgbDeviceChannel(dev, T0) { SharedColor = new SharedColor() };
@@ -449,6 +461,7 @@ public static class BeatHueMusicTests
                 double sum = 0;
                 foreach (var q in L.Seen) sum += Math.Max(q.R, Math.Max(q.G, q.B)) / 255.0;
                 L.A.Add(sum / Math.Max(1, L.Seen.Length));
+                L.F.Add(ch.Renderer.CurrentEffect is BeatHueEffect { Flash: { } bf } ? bf.Value : double.NaN);
                 L.C.Add(L.Seen.Length > 0 ? L.Seen[L.Seen.Length / 2] : default);
             }
         }
@@ -706,13 +719,19 @@ public static class BeatHueMusicTests
 
     /// <summary>
     /// 光の高さは、その拍で鳴ったドラムで決まる（「決まった間隔で点滅しているだけ」という声があった）:
-    /// ヒップホップのキックもスネアもない拍は、キックの拍の 0.3 倍以下（6.15.10 は 0.46 倍）、ロックのスネアだけの拍は 0.8 倍以下（6.15.10 は 0.94 倍）
+    /// ヒップホップのキックもスネアもない拍は、キックの拍の 0.3 倍以下（6.15.10 は 0.46 倍）、ロックのスネアだけの拍は 0.8 倍以下（6.15.10 は 0.94 倍）。
+    /// ハウスのドロップのキックは前奏のキックの 1.25 倍以上の高さ（6.15.11 は 1.36 倍）。プレーヤーの音量を 12 dB 下げても同じ
+    /// （曲の最初の拍とくらべた版は、前奏が自分とくらべられて 1.03 倍だった）
     /// </summary>
     public static void TestBeatHueFlashFollowsTheDrums()
     {
         var hip = Get(false, "hiphop88").R("strip");
         var house = Get(false, "house124").R("strip");
+        var (qLanes, qLocks) = Play(Quieter(House(), -12), new[] { "strip" }, Intensities.Moderate, realAi: false, rfs: new[] { false });
+        var houseQuiet = Score(Quieter(House(), -12), qLanes[0], qLocks);
+        T.Info($"house: drop / intro kick height {house.LoudQuietRatio:F2} at 0 dB, {houseQuiet.LoudQuietRatio:F2} at -12 dB");
         T.Check(house.LoudQuietRatio >= 1.25, $"house: stronger drop kicks rise higher than intro kicks ({house.LoudQuietRatio:F2})");
+        T.Check(houseQuiet.LoudQuietRatio >= 1.25, $"house at -12 dB: stronger drop kicks rise higher than intro kicks ({houseQuiet.LoudQuietRatio:F2})");
         var rock = Get(false, "rock120").R("strip");
         var hipOld = Get(true, "hiphop88").R("strip");
         var rockOld = Get(true, "rock120").R("strip");
@@ -789,5 +808,138 @@ public static class BeatHueMusicTests
                 var r = run.R(dev, rf: true);
                 T.Check(r.SMax <= 3, $"{run.S.Name} {dev} reduce flashing: at most 3 strong flashes per second ({r.SMax})");
             }
+    }
+
+    /// <summary>選んだキックの拍（pick）の、拍の光（BeatFlash.Value）のいちばん大きい値の平均</summary>
+    private static double KickFlash(Song s, Lane l, Func<Beat, bool> pick)
+    {
+        double Peak(Beat b)
+        {
+            double m = 0;
+            for (double t = b.T - 0.02; t <= b.T + 0.12; t += Tick)
+            {
+                int i = (int)Math.Round((t - l.LatSec) * 60);
+                if (i >= 0 && i < l.F.Count && l.F[i] > m) m = l.F[i];
+            }
+            return m;
+        }
+        var bs = s.Beats.Where(b => b.T >= Skip && b.T < s.Buf.Length / (double)Fs - 1 && b.Kick > 0 && pick(b)).ToList();
+        return bs.Count == 0 ? double.NaN : bs.Average(Peak);
+    }
+
+    /// <summary>
+    /// 拍の光の強さは、プレーヤーの音量で変わらない（6.15.11 は拍の音量の dBFS で決めたので、−12 dB ではどの拍も 0.6 倍に下がり、
+    /// 盛り上がりと静かなところの差もなくなった）: ハウス・ロックを 0 dB と −12 dB で流し、盛り上がりのキックの拍の光が ±8% 以内で、
+    /// 6.15.11 を大きな音（+4 dB）で流したときの ±15% 以内（見た目の光の高さも ±15% 以内）。サビのあとの A メロだけ 6 dB 小さくしたロックでは、
+    /// その A メロのキックの光が、どちらの音量でもサビの 0.85 倍以下（曲の中の大きいところとくらべる）
+    /// </summary>
+    public static void TestBeatHueFlashIgnoresPlayerVolume()
+    {
+        bool saved = BeatFlash.Tune.LoudRelative;
+        try
+        {
+            foreach (var mk in new Func<Song>[] { House, Rock })
+            {
+                var s = mk();
+                bool Loud(Beat b) => s.Loud.Contains(b.Sec);
+                bool After(Beat b) => b.Bar >= 18;
+                (double Loud, double After, double Height) Run(Song song, bool relative)
+                {
+                    BeatFlash.Tune.LoudRelative = relative;
+                    var (lanes, locks) = Play(song, new[] { "strip" }, Intensities.Moderate, realAi: false, rfs: new[] { false });
+                    var l = lanes[0];
+                    var r = Score(song, l, locks);
+                    return (KickFlash(song, l, Loud), KickFlash(song, l, After), r.HK);
+                }
+                var full = Run(s, true);
+                var quiet = Run(Quieter(s, -12), true);
+                // 6.15.11 を大きな音で流したとき（+4 dB。この合成した曲のキックは −11 dBFS くらいで、6.15.11 の倍率がいちばん上になるのは −10 dBFS から）
+                var old = Run(Quieter(s, 4), false);
+                T.Info($"{s.Name}: loud-section kick flash {full.Loud:F2} at 0 dB, {quiet.Loud:F2} at -12 dB (6.15.11 at +4 dB {old.Loud:F2}); kick height {full.Height:F2}, {quiet.Height:F2} (6.15.11 {old.Height:F2})");
+                T.Check(Math.Abs(quiet.Loud / full.Loud - 1) <= 0.08, $"{s.Name}: the player volume does not change the beat flash ({full.Loud:F2} at 0 dB, {quiet.Loud:F2} at -12 dB)");
+                T.Check(Math.Abs(full.Loud / old.Loud - 1) <= 0.15 && Math.Abs(full.Height / old.Height - 1) <= 0.15,
+                    $"{s.Name}: a loud section looks like 6.15.11 at full level (flash {full.Loud:F2} vs {old.Loud:F2}, height {full.Height:F2} vs {old.Height:F2})");
+                if (s.Name != "rock120") continue;
+                // サビのあとの A メロ（18 小節目から）だけ 6 dB 小さくする
+                var dip = Quieter(s, 0);
+                int from = (int)((s.Beats.First(b => b.Bar == 18).T - 0.05) * Fs);
+                float g6 = (float)Math.Pow(10, -6 / 20.0);
+                for (int i = from; i < dip.Buf.Length; i++) dip.Buf[i] *= g6;
+                full = Run(dip, true);
+                quiet = Run(Quieter(dip, -12), true);
+                T.Info($"rock with a quieter last verse: chorus {full.Loud:F2}, verse {full.After:F2} at 0 dB; {quiet.Loud:F2}, {quiet.After:F2} at -12 dB");
+                T.Check(full.After <= 0.85 * full.Loud && quiet.After <= 0.85 * quiet.Loud,
+                    $"rock: the verse after the chorus flashes lower than the chorus at both volumes ({full.After:F2}/{full.Loud:F2}, {quiet.After:F2}/{quiet.Loud:F2})");
+            }
+        }
+        finally { BeatFlash.Tune.LoudRelative = saved; }
+    }
+
+    /// <summary>
+    /// 遅いデバイス（メモリ）でも、全体の光り方が「波紋」「きらめき」なら、キックの拍で光る（6.15.11 は古い光り方のままで、ロックのキックの拍は 0% だった）。
+    /// 「きらめき」はハイハット・スネアで白っぽく光り、「波紋」と同じ絵にならない（拍ごとのいちばん白い色の、白さの差 0.15 以上）
+    /// </summary>
+    public static void TestSlowRippleAndSparkleFollowTheKick()
+    {
+        var s = Rock();
+        var res = new Dictionary<string, (Result R, double White)>();
+        foreach (var style in new[] { MusicStyles.Ripple, MusicStyles.Sparkle })
+        {
+            var (lanes, locks) = Play(s, new[] { "dram" }, Intensities.Moderate, realAi: false, rfs: new[] { false }, style: style);
+            var l = lanes[0];
+            // 拍のあと 0.25 秒の、いちばん白い色の白さ（いちばん小さい成分 ÷ いちばん大きい成分）
+            var sn = s.Beats.Where(b => b.T >= Skip).ToList();
+            double White(Beat b)
+            {
+                double w = 0;
+                for (double t = b.T - 0.02; t <= b.T + 0.25; t += Tick)
+                {
+                    int i = (int)Math.Round((t - l.LatSec) * 60);
+                    if (i < 0 || i >= l.C.Count) continue;
+                    var q = l.C[i];
+                    double mx = Math.Max(q.R, Math.Max(q.G, q.B)), mn = Math.Min(q.R, Math.Min(q.G, q.B));
+                    if (mx >= 8) w = Math.Max(w, mn / mx);
+                }
+                return w;
+            }
+            res[style] = (Score(s, l, locks), sn.Average(White));
+        }
+        var rip = res[MusicStyles.Ripple]; var spa = res[MusicStyles.Sparkle];
+        T.Info($"DRAM rock: kick beats lit ripple {rip.R.LitK:P0}, sparkle {spa.R.LitK:P0}; beat whiteness ripple {rip.White:F2}, sparkle {spa.White:F2}");
+        T.Check(rip.R.LitK >= 0.8 && rip.R.On >= 0.9, $"DRAM ripple: the kick beats light up ({rip.R.LitK:P0} of kick beats, {rip.R.On:P0} of flashes on the beat)");
+        T.Check(spa.R.LitK >= 0.8 && spa.R.On >= 0.9, $"DRAM sparkle: the kick beats light up ({spa.R.LitK:P0} of kick beats, {spa.R.On:P0} of flashes on the beat)");
+        T.Check(spa.White - rip.White >= 0.15, $"DRAM sparkle looks different from ripple: whiter with the hats and snares ({spa.White:F2} vs {rip.White:F2})");
+    }
+
+    /// <summary>
+    /// グラボ（OpenRGB のグラボ・ちかちかしやすい ASRock の Radeon）は、全体の光り方が「波紋」「きらめき」でも 6.15.11 と同じ光り方
+    /// （メモリ向けの拍の光・白へ寄せる色を使わない。書き込みを増やさない）: 色の並びが、メモリ向けの光り方を切ったときと同じ。
+    /// 直す前は、グラボの色の書き換えが 1 秒に 0.99 回から 2.65 回に増えていた
+    /// </summary>
+    public static void TestSlowRippleAndSparkleKeepGpuLook()
+    {
+        bool saved = BeatHueEffect.Tune.SlowBeatOnBed;
+        try
+        {
+            var s = Rock();
+            double dur = s.Buf.Length / (double)Fs;
+            foreach (var style in new[] { MusicStyles.Ripple, MusicStyles.Sparkle })
+                foreach (var dev in new[] { "gpu", "asrock" })
+                {
+                    List<Rgb> Colors(bool onBed)
+                    {
+                        BeatHueEffect.Tune.SlowBeatOnBed = onBed;
+                        var (lanes, _) = Play(s, new[] { dev }, Intensities.Moderate, realAi: false, rfs: new[] { false }, style: style);
+                        return lanes[0].C;
+                    }
+                    var now = Colors(true);
+                    var old = Colors(false);
+                    int Changes(List<Rgb> c) { int n = 0; for (int k = 1; k < c.Count; k++) if (!c[k].Equals(c[k - 1])) n++; return n; }
+                    int diff = now.Zip(old, (a, b) => a.Equals(b) ? 0 : 1).Sum();
+                    T.Info($"{style,-8} {dev,-6} colour changes {Changes(now) / dur:F2}/s (6.15.11 look {Changes(old) / dur:F2}/s), frames that differ {diff}");
+                    T.Check(diff == 0, $"{style} {dev}: the GPU keeps the 6.15.11 look ({diff} frames differ)");
+                }
+        }
+        finally { BeatHueEffect.Tune.SlowBeatOnBed = saved; }
     }
 }

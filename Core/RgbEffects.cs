@@ -92,6 +92,24 @@ public static class RgbLightModes
     /// <summary>色を使う光り方か（固定色・呼吸）</summary>
     public static bool UsesColor(string mode) => RgbModes.UsesColor(mode);
 
+    /// <summary>色を使う光り方か（固定色・呼吸など。ムードは、色の組み合わせが「選んだ色」の系統のとき）</summary>
+    public static bool UsesColor(string mode, string? modePalette) =>
+        RgbModes.UsesColor(mode) || (RgbModes.UsesPalette(mode) && Palettes.UsesStaticColor(modePalette));
+
+    /// <summary>全体・デバイス・ゾーンのどこかで、色の組み合わせを使う光り方（ムード）を選んでいるか（色の組み合わせを選べるようにする）</summary>
+    public static bool UsesModePalette(RgbConfig cfg)
+    {
+        if (RgbModes.UsesPalette(cfg.Mode)) return true;
+        foreach (var d in cfg.DeviceSettings ?? new())
+        {
+            if (d is null) continue;
+            if (RgbModes.UsesPalette(d.LightMode ?? "")) return true;
+            foreach (var z in d.Zones ?? new())
+                if (z is not null && RgbModes.UsesPalette(z.LightMode ?? "")) return true;
+        }
+        return false;
+    }
+
     /// <summary>動き続ける光り方か（毎コマ送る必要がある）</summary>
     public static bool IsAnimated(string mode) => mode is RgbModes.Rainbow or RgbModes.Breathing || AmbientEffects.Handles(mode);
 

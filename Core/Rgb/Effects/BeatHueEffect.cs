@@ -16,8 +16,9 @@ namespace ProFanController;
 /// パレットに「選んだ色（Mono）」を使えば、選んだ色とその両隣の色で光る。
 /// 遅いデバイス用（slow）では、ビートの光の消え方・色の切り替えを遅くする（BeatDriver が c.Slow を見て行う）。
 /// 話し声が続くときは、テンポをつかめていないキックの光を弱くしていく（TalkFatigue）
-/// 遅いデバイス（全体の光り方が「ビートで色替え」・テンポの設定が Off 以外）は、テンポをつかんでいるとき
+/// 遅いデバイス（全体の光り方が「ビートで色替え」、またはグラボ以外で「波紋」「きらめき」・テンポの設定が Off 以外）は、テンポをつかんでいるとき
 ///   I = 拍の間 + (1 − 拍の間) × 拍の光（FlHit: その拍で鳴った音の強さ倍。キックのない拍は弱い）、拍の間は下と同じ（SlowBeatOnBed）
+///   「きらめき」は、拍の間を中音・高音で灯し、拍の上のスネアでも同じ強さで光る。色はハイハット（高音）とスネアで白へ寄せる（「波紋」と同じ絵にしない）
 /// 光り方「ビートで色替え」として使うとき（followBeat。速いデバイス・テンポの設定が Off 以外）は、光るきっかけを拍だけにする:
 ///   I = 拍の間 + (1 − 拍の間) × 拍の光（BeatFlash: 拍の頭。テンポをつかめないときはキック）
 ///   拍の間 = max(BodyShare × 低音をゆっくり（0.5 秒）追った値, メロディの光（つかめていないときだけ）, 0.7 × BassE（テンポもドラムもないときだけ）)
@@ -69,12 +70,15 @@ public sealed class BeatHueEffect : IMusicEffect
         /// <summary>ドラムのないところ（BeatFlash.Drumless）で、今までどおり低音でも光らせるようになるまでの時定数（秒）</summary>
         internal static double DrumlessSec = 0.5;
         /// <summary>
-        /// 遅いデバイス（メモリなど）も、拍の間は低音をゆっくり追う明るさにして、拍の光をその上に足す（全体の光り方が「ビートで色替え」のとき。
+        /// 遅いデバイス（メモリなど）も、拍の間は低音をゆっくり追う明るさにして、拍の光をその上に足す（全体の光り方が「ビートで色替え」「波紋」「きらめき」のとき。
         /// false = 6.15.10 まで: 低音の明るさが拍の光より明るく、メモリでは拍がほとんど見えなかった。調べる用）
         /// </summary>
         internal static bool SlowBeatOnBed = true;
         /// <summary>遅いデバイスで、テンポをつかんだ・外したときに、光り方を混ぜて切り替える時定数（秒）</summary>
         internal static double SlowBlendSec = 0.5;
+        /// <summary>遅いデバイスの「きらめき」: スネアで白へ寄せる割合・高音（ハイハット）をゆっくり追った値で白へ寄せる割合と、スネアの光が消える時定数（秒）</summary>
+        internal static float SparkleWhite = 0.6f, SparkleWhiteBed = 0.35f;
+        internal static double SparkleSnareTauSec = 0.2;
     }
 
     /// <summary>メロディの光を進める刻み（秒。分析の 1 回 ≈ 10.7 ミリ秒に合わせる）</summary>
@@ -118,7 +122,9 @@ public sealed class BeatHueEffect : IMusicEffect
     internal BeatFlash? Flash => _beat;
 
     public bool IsSlow { get; }
-    private double _slowKickT = double.NegativeInfinity;
+    private double _slowKickT = double.NegativeInfinity, _slowSnareT = double.NegativeInfinity;
+    // 遅いデバイスの「きらめき」で、白へ寄せる割合（0〜1）と、ゆっくり追った高音
+    private float _white, _treble;
 
     public void Reset(EffectContext c)
     {
@@ -126,7 +132,8 @@ public sealed class BeatHueEffect : IMusicEffect
         _hitT = double.NegativeInfinity;
         _toneBalance = _toneOffset = 0;
         _slowW = 0;
-        _slowKickT = double.NegativeInfinity;
+        _slowKickT = _slowSnareT = double.NegativeInfinity;
+        _white = _treble = 0;
         _wasQuiet = true;
         _bedSteady.Reset();
         _drumHead = _drumCount = 0;
@@ -174,24 +181,48 @@ public sealed class BeatHueEffect : IMusicEffect
         // 話し声が続くときは、テンポをつかめていないキックの光を弱くする（TalkFatigue。はっきり大きい音のすぐあとは弱めない）
         float talk = TalkScale(c);
         _i = Math.Max(Math.Max(c.Fl * talk, Tune.BassShare * c.OffBeatDuck(Tune.OffBeatDuck) * bass), melShare * _mel);
-        if (IsSlow && Tune.SlowBeatOnBed && c.Music.TempoMode != TempoModes.Off && c.Music.Effect == MusicStyles.BeatHue)
+        _white = 0;
+        // 「波紋」「きらめき」の代わりのときは、グラボ（明るさ一定・書き込みを減らす）では使わない（6.15.11 と同じ光り方のまま）。
+        // 遅い版は、デバイスの光り方が「自動」のときだけ使うので、全体の光り方で見分けられる（ちかちかしやすいグラボもグラボなので入らない）
+        bool slowStyle = c.Music.Effect == MusicStyles.BeatHue || !c.FixedBrightness && c.Music.Effect is MusicStyles.Ripple or MusicStyles.Sparkle;
+        if (IsSlow && Tune.SlowBeatOnBed && c.Music.TempoMode != TempoModes.Off && slowStyle)
         {
             // 遅いデバイスでテンポをつかんでいる: 拍の間は低音をゆっくり追う明るさ、拍の光（その拍で鳴った音の強さ倍。FlHit）をその上に足す
             // （以前は 0.7 × 低音が拍の光と同じくらい明るく、メモリでは拍が見えなかった）。
             // つかめていないとき（映画・ゲームの音など）は今までどおり。切り替わるときは SlowBlendSec 秒かけて混ぜる（明るさが跳ねない）
             bool locked = c.HasTempo && c.Locked;
+            bool sparkle = c.Music.Effect == MusicStyles.Sparkle;
             if (!locked || _slowKickT > c.T) _slowKickT = double.NegativeInfinity;
+            if (!locked || _slowSnareT > c.T) _slowSnareT = double.NegativeInfinity;
             foreach (var ev in c.Events)
-                if (locked && ev.Kind == AudioEventKind.Kick && ev.Strength >= BeatFlash.MinStrength && ev.T <= c.T)
-                    _slowKickT = Math.Max(_slowKickT, ev.T);
+            {
+                if (!locked || ev.Strength < BeatFlash.MinStrength || ev.T > c.T) continue;
+                if (ev.Kind == AudioEventKind.Kick) _slowKickT = Math.Max(_slowKickT, ev.T);
+                // スネアは拍の上のものだけ（裏のギター・ハイハットでは光らない）
+                else if (ev.Kind == AudioEventKind.Snare && ev.T > _slowSnareT && OnBeat(c, ev.T))
+                {
+                    _slowSnareT = ev.T;
+                    // 「きらめき」のスネアの光は、定期便を待たずに送る（遅いデバイスで遅れて見えない）
+                    if (sparkle) c.SendNow = true;
+                }
+            }
             _slowW = EffectContext.Follow(_slowW, locked ? 1 : 0, c.Dt, Tune.SlowBlendSec, Tune.SlowBlendSec);
-            _body = EffectContext.Follow(_body, f.BassE, c.Dt, Tune.BodyUpSec, Tune.BodyDownSec);
+            // 「きらめき」の拍の間は中音・高音（ハイハット・ギター）、ほかは低音をゆっくり追う
+            _body = EffectContext.Follow(_body, sparkle ? Math.Max(f.MidE, f.TrebleE) : f.BassE, c.Dt, Tune.BodyUpSec, Tune.BodyDownSec);
             if (_slowW <= 1e-3) return;
             float amp = (float)Math.Max(1e-3, c.Music.FlashAmp);
             float level = BeatFlash.Tune.LevelBase + BeatFlash.Tune.LevelAmp * Math.Min(1f, amp);
             float flash = Math.Min(1f, level * c.FlHit / amp) * talk;
             // 揺れる拍でも、実際に届いたキックは遅いコマまで残す。
             flash = Math.Max(flash, level * EffectContext.Decay((float)(c.T - _slowKickT), 0.12));
+            if (sparkle)
+            {
+                // 拍の上のスネアでもキックと同じ強さで光り、白へ寄せる
+                float snare = level * EffectContext.Decay((float)(c.T - _slowSnareT), Tune.SparkleSnareTauSec) * talk;
+                flash = Math.Max(flash, snare);
+                _treble = EffectContext.Follow(_treble, Math.Clamp(f.TrebleE, 0f, 1f), c.Dt, 0.3, 0.6);
+                _white = _slowW * Math.Min(0.7f, Tune.SparkleWhiteBed * _treble + Tune.SparkleWhite * snare);
+            }
             float bed = Tune.BodyShare * _body;
             float pulse = bed + (1 - bed) * flash;
             _i = _slowW * pulse + (1 - _slowW) * _i;
@@ -218,6 +249,13 @@ public sealed class BeatHueEffect : IMusicEffect
         }
         if (c.T - _louderT < LouderHoldSec) return 1f;
         return _talk.Scale(c.T, locked);
+    }
+
+    /// <summary>時刻 t が、予測した拍の頭から BeatFlash.Tune.BeatWindowSec 秒以内か</summary>
+    private static bool OnBeat(EffectContext c, double t)
+    {
+        double ph = c.Beat.Phase(t);
+        return Math.Min(ph, 1 - ph) * c.Period <= BeatFlash.Tune.BeatWindowSec;
     }
 
     /// <summary>はっきり大きい音のあと、話し声の疲れで弱めない秒数</summary>
@@ -281,6 +319,10 @@ public sealed class BeatHueEffect : IMusicEffect
         double offset = 0;
         offset = _toneOffset * c.Pal.Step * (c.Music.ReduceFlashing ? 0.45 : 0.75);
         for (int j = s.Start; j < s.Start + s.Count; j++)
-            dst[j] = c.ColorAt(offset + GradientWidth * (c.P[j] - 0.5f)) * k;
+        {
+            var col = c.ColorAt(offset + GradientWidth * (c.P[j] - 0.5f));
+            if (_white > 0) col = LinColor.Lerp(col, LinColor.White, _white);
+            dst[j] = col * k;
+        }
     }
 }

@@ -106,9 +106,55 @@ public sealed class HardwareHub : IFanHardware
     private readonly Dictionary<string, LhmControl> _controls = new(StringComparer.OrdinalIgnoreCase);
     private int _hardwareCount;
     private int _failedCount;
+    /// <summary>開いたときのグラフィックスドライバーの世代（違えば GPU のハンドルは古いので、開き直すまで GPU を触らない）</summary>
+    private readonly int _driverGeneration = DisplayDriverWatch.Generation;
+    private bool _gpuHeldLogged;
+
+    /// <summary>
+    /// そのメーカーの GPU を読み書きしてはいけない: グラフィックスドライバーの入れ替え中か、アプリが起動してから入れ替わった
+    /// （古いハンドルで NVML を呼ぶとアプリごと落ちる。LHM の NVML は同じプロセスの中では開き直せないので、
+    /// 入れ替わったら落ち着いてからアプリを起動し直す。App の DriverRestartCheck）。ほかのメーカーの GPU は読み続ける
+    /// </summary>
+    public static bool GpuHeld(string? vendor) => vendor is not null && DisplayDriverWatch.IsHeld(vendor);
+
+    /// <summary>どれかの GPU を読んでいない（状態の表示用）</summary>
+    public static bool AnyGpuHeld => DisplayDriverWatch.Unsettled || DisplayDriverWatch.ChangedSinceStart;
+
+    /// <summary>LHM の部品の種類 → メーカー（PCI のベンダー番号）</summary>
+    internal static string? VendorOf(HardwareType type) => type switch
+    {
+        HardwareType.GpuNvidia => DisplayDriverWatch.Nvidia,
+        HardwareType.GpuAmd => DisplayDriverWatch.Amd,
+        HardwareType.GpuIntel => DisplayDriverWatch.Intel,
+        _ => null,
+    };
+
+    /// <summary>LHM の端子の ID（/gpu-nvidia/0/control/0 など）→ メーカー</summary>
+    internal static string? VendorOf(string id)
+        => id.StartsWith("/gpu-nvidia", StringComparison.OrdinalIgnoreCase) ? DisplayDriverWatch.Nvidia
+         : id.StartsWith("/gpu-amd", StringComparison.OrdinalIgnoreCase) ? DisplayDriverWatch.Amd
+         : id.StartsWith("/gpu-intel", StringComparison.OrdinalIgnoreCase) ? DisplayDriverWatch.Intel
+         : id.StartsWith("/gpu", StringComparison.OrdinalIgnoreCase) ? "?" : null;
+
+    /// <summary>
+    /// 開いたあとにグラフィックスドライバーが入れ替わった。GPU のハンドルは古いので、閉じない（閉じると古いハンドルで呼ぶ）
+    /// </summary>
+    public bool DriverChangedSinceOpen => DisplayDriverWatch.Generation != _driverGeneration || DisplayDriverWatch.ChangedSinceStart;
+
+    /// <summary>このプロセスで LHM を開いたことがある</summary>
+    private static volatile bool _everOpened;
+
+    /// <summary>
+    /// いま開くと危ない: このプロセスで一度開いたあとにグラフィックスドライバーが入れ替わった
+    /// （LHM の NVML は前のセッションのまま。アプリを起動し直すまで開かない）
+    /// </summary>
+    public static bool ReopenUnsafe => _everOpened && DisplayDriverWatch.ChangedSinceStart;
+
+    internal static bool IsGpu(HardwareType type) => type is HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel;
 
     public HardwareHub()
     {
+        _everOpened = true;
         _computer = new Computer
         {
             IsCpuEnabled = true,
@@ -126,7 +172,11 @@ public sealed class HardwareHub : IFanHardware
         catch
         {
             // 開きかけのまま例外になると、呼び出し側には Dispose する相手が渡らない（ドライバのハンドルなどが残る）。ここで閉じてから知らせる
-            try { _computer.Close(); } catch { /* 閉じられなくても元の例外を優先する */ }
+            // （開いている間にグラフィックスドライバーが入れ替わったときは閉じない。閉じると古いハンドルで GPU を呼んでしまう）
+            if (!DriverChangedSinceOpen)
+            {
+                try { _computer.Close(); } catch { /* 閉じられなくても元の例外を優先する */ }
+            }
             throw;
         }
     }
@@ -158,6 +208,12 @@ public sealed class HardwareHub : IFanHardware
         _stale.Clear();
         _hardwareCount = 0;
         _failedCount = 0;
+        bool gpuHeld = AnyGpuHeld;
+        if (gpuHeld != _gpuHeldLogged)
+        {
+            _gpuHeldLogged = gpuHeld;
+            Logger.Info(gpuHeld ? "グラフィックスドライバーの入れ替え中のため、GPU を読み書きしません" : "GPU の読み書きを再開します");
+        }
         foreach (var hw in _computer.Hardware)
         {
             UpdateRecursive(hw);
@@ -170,8 +226,10 @@ public sealed class HardwareHub : IFanHardware
         string hwId = hw.Identifier.ToString();
         if (SkipDimm && IsDimm(hwId)) return;
         _hardwareCount++;
-        bool failed = false;
-        try
+        // ドライバーの入れ替え中は GPU を呼ばない（値は「読めない」扱い。失敗の回数には数えない）。
+        // ほかの部品を読んでいる間に知らせが来ることもあるので、GPU を読む直前に確かめる
+        bool failed = IsGpu(hw.HardwareType) && GpuHeld(VendorOf(hw.HardwareType));
+        if (!failed) try
         {
             hw.Update();
             if (_failures.Remove(hwId)) Logger.Info($"部品の読み取りが回復: {hw.Name}");
@@ -265,16 +323,32 @@ public sealed class HardwareHub : IFanHardware
     /// <summary>LHM の IControl を包む（FanEngine はこの包みだけを使う）</summary>
     private sealed class LhmControl : IFanControl
     {
+        /// <summary>GPU のファンならそのメーカー（マザーボードの端子は null）</summary>
+        private readonly string? _vendor;
+
         public LhmControl(string id, IControl inner)
         {
             Id = id;
             Inner = inner;
+            _vendor = VendorOf(id);
         }
 
         public string Id { get; }
         public IControl Inner { get; }
-        public void SetSoftware(float duty) => Inner.SetSoftware(duty);
-        public void SetDefault() => Inner.SetDefault();
+
+        // そのメーカーのドライバーの入れ替え中・入れ替わったあとは、その GPU のファンに書かない（古いハンドルで呼ぶと落ちる。
+        // 入れ替わった GPU のファンは新しいドライバーが自動に戻している。ほかのメーカーの GPU には書く）
+        public void SetSoftware(float duty)
+        {
+            if (GpuHeld(_vendor)) return;
+            Inner.SetSoftware(duty);
+        }
+
+        public void SetDefault()
+        {
+            if (GpuHeld(_vendor)) return;
+            Inner.SetDefault();
+        }
     }
 
     /// <param name="includeGpuFans">GPU のファンも制御対象の一覧に入れる（試験的）</param>
@@ -350,5 +424,17 @@ public sealed class HardwareHub : IFanHardware
         }
     }
 
-    public void Dispose() => _computer.Close();
+    /// <summary>
+    /// 閉じる。開いたあとにグラフィックスドライバーが入れ替わっていたら閉じない（閉じると古いハンドルで NVML / NvAPI を呼び、
+    /// アプリごと落ちることがある。このあとアプリは起動し直すので、ハンドルはプロセスの終了で片付く）
+    /// </summary>
+    public void Dispose()
+    {
+        if (DriverChangedSinceOpen)
+        {
+            Logger.Info("グラフィックスドライバーが入れ替わったため、ハードウェアのハンドルは閉じずに置いておきます");
+            return;
+        }
+        _computer.Close();
+    }
 }

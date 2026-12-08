@@ -195,6 +195,7 @@ public partial class MainWindow
         if (cpu) lines.Add(L("・CPU で測る: CPU に全力で負荷をかけ、ファンを 100% から少しずつ下げます。"));
         if (gpu) lines.Add(L("・GPU で測る: アプリが GPU に全力で負荷をかけ、同じように測ります（ゲームの起動は要りません）。"));
         lines.Add(L($"・簡易水冷は冷却液がゆっくり温まるので、必要な回転数が決まる段は、温度が落ち着くまで長くて {AutoTuner.DecisiveMaxHold.TotalMinutes:F0} 分かけて測ります。"));
+        lines.Add(L("・全開でも目標の温度に近い PC では、そうした段がいくつも続くので、目安より長くかかることがあります。"));
         lines.Add(L("・ファンの音が大きくなったり小さくなったりします。重いアプリは閉じておいてください。"));
         lines.Add(L($"・CPU は {CpuAbortTemp():F0}°C、GPU は {GpuAbortTemp:F0}°C に達したら、すぐに中止していつもの制御に戻します。"));
         lines.Add(L("・結果は確かめてから適用するので、途中で中止しても設定は変わりません。"));

@@ -1708,7 +1708,7 @@ f42e11b9	Arrêté. Le contrôle normal a repris.
 f965efc0	Test de refroidissement (vérifier les réglages actuels)
 fd03884c	CPU : mesure impossible, aucun capteur de température trouvé
 fdc48725	Choisissez au moins un ventilateur à mesurer, et le CPU et/ou le GPU.
-fe39437d	Astuce : ensuite, mesurez sur la page « Configuration automatique » pour créer les courbes les plus silencieuses adaptées à ce PC (env. 20–30 min).
+7ff51f4b	Astuce : ensuite, mesurez sur la page « Configuration automatique » pour créer les courbes les plus silencieuses adaptées à ce PC (env. 30–60 min ; plus long avec un watercooling).
 140786db	Env. 1–2 min par ventilateur. Une fois la vitesse d'arrêt connue, la vitesse minimale est aussi réglée sur une valeur sûre
 14e2760b	Mesurer d'abord les ventilateurs pas encore mesurés
 5f83a291	La température au repos du CPU est environ {0:F0}°C plus élevée que lors de la mesure de la configuration automatique (la pièce semble plus chaude).
@@ -1971,6 +1971,7 @@ f4726ccb	Attente de la stabilisation de la température à {0:F0} %. Ce palier d
 42c9f249	Attente de la stabilisation de la température à {0:F0} %… (palier {1} / {2}, {3} écoulé, {4:F0} min au plus)
 10e83d72	Étapes : {0} · env. {1}–{2} min (plutôt la durée longue avec un watercooling). Les pompes sont exclues.
 bc5be07b	• Le liquide d'un watercooling chauffe lentement : les paliers qui déterminent la vitesse nécessaire sont mesurés jusqu'à {0:F0} min, le temps que la température se stabilise.
+0d86f9d8	• Sur un PC qui reste proche de la température cible même à pleine vitesse, plusieurs de ces paliers se suivent : cela peut prendre plus longtemps que prévu.
 0b51d73d	Lancement de la configuration automatique (env. {0}–{1} min).\n\n
 bbdc7d0b	Actuellement {0:F0} °C / ventilateur {1:F0} % / se stabilisera vers {2:F0} °C
 19569812	* Les paliers marqués ↑ chauffaient encore à la fin de la mesure. L'app a estimé leur température stable et ajouté une marge pour calculer la vitesse nécessaire
@@ -1979,3 +1980,7 @@ bbdc7d0b	Actuellement {0:F0} °C / ventilateur {1:F0} % / se stabilisera vers {2
 47437bdc	Passe lentement d'une couleur de la palette à l'autre. Reste un moment sur une couleur, puis glisse en douceur vers la suivante (ne réagit pas au son, sans clignotement)
 cb281e71	L'arc-en-ciel à 1× fait un tour en 30 s (10 s à 3×, 3 s à 10×) ; la respiration à 1× dure 6 s. Ambiance à 1× passe à la couleur suivante toutes les 8 s
 9409032e	Pour le travail ou la nuit. S'allume doucement et discrètement avec les instruments
+cba95295	Couleurs de l'effet « Ambiance » choisi pour un appareil ou une zone
+3332ccb8	Pilote graphique en cours de remplacement (températures du GPU non lues)
+c4cc7169	Zeph-Iris s'est arrêté pendant une mise à jour (réinstallation) du pilote graphique ; le processus de surveillance l'a relancé automatiquement. Le contrôle des ventilateurs reprendra une fois le changement de pilote terminé.
+4c8144f2	Le pilote graphique a été remplacé ; Zeph-Iris a donc redémarré.

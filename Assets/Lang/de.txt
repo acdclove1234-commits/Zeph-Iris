@@ -1708,7 +1708,7 @@ f42e11b9	Abgebrochen. Die normale Steuerung läuft wieder.
 f965efc0	Kühltest (aktuelle Einstellungen prüfen)
 fd03884c	CPU: Messung nicht möglich, kein Temperatursensor gefunden
 fdc48725	Wählen Sie mindestens einen Lüfter sowie CPU und/oder GPU.
-fe39437d	Tipp: Messen Sie danach auf der Seite „Automatische Einrichtung“, um die leisesten Kurven für diesen PC zu erstellen (ca. 20–30 Min.).
+7ff51f4b	Tipp: Messen Sie danach auf der Seite „Automatische Einrichtung“, um die leisesten Kurven für diesen PC zu erstellen (ca. 30–60 Min., mit Wasserkühlung auch länger).
 140786db	Ca. 1–2 Min. pro Lüfter. Ist die Stoppdrehzahl bekannt, wird auch die Mindestdrehzahl auf einen sicheren Wert gesetzt
 14e2760b	Noch nicht gemessene Lüfter zuerst messen
 5f83a291	Die CPU-Leerlauftemperatur ist etwa {0:F0}°C höher als bei der Messung der automatischen Einrichtung (der Raum scheint wärmer zu sein).
@@ -1971,6 +1971,7 @@ f4726ccb	Warten, bis sich die Temperatur bei {0:F0} % einpendelt. Diese Stufe be
 42c9f249	Warten, bis sich die Temperatur bei {0:F0} % einpendelt… (Stufe {1} / {2}, {3} vergangen, höchstens {4:F0} Min.)
 10e83d72	Schritte: {0} · ca. {1}–{2} Min. (mit Wasserkühlung eher länger). Pumpen sind ausgenommen.
 bc5be07b	• Das Kühlmittel einer Wasserkühlung erwärmt sich langsam. Die Stufen, die die nötige Drehzahl bestimmen, werden daher bis zu {0:F0} Min. gemessen, bis sich die Temperatur einpendelt.
+0d86f9d8	• Bei einem PC, der selbst bei voller Drehzahl nahe an der Zieltemperatur liegt, folgen mehrere solcher Stufen aufeinander, daher kann es länger als geschätzt dauern.
 0b51d73d	Automatische Einrichtung wird gestartet (ca. {0}–{1} Min.).\n\n
 bbdc7d0b	Aktuell {0:F0} °C / Lüfter {1:F0} % / pendelt sich voraussichtlich bei {2:F0} °C ein
 19569812	* Mit ↑ markierte Stufen wurden beim Messen noch wärmer. Die App hat vorhergesagt, wo sie sich einpendeln, und für die nötige Drehzahl einen Puffer addiert
@@ -1979,3 +1980,7 @@ bbdc7d0b	Aktuell {0:F0} °C / Lüfter {1:F0} % / pendelt sich voraussichtlich be
 47437bdc	Wechselt langsam durch die Farben der Palette. Bleibt eine Weile bei einer Farbe und gleitet dann sanft zur nächsten (reagiert nicht auf Ton, kein Blinken)
 cb281e71	Regenbogen bei 1× braucht 30 s pro Runde (10 s bei 3×, 3 s bei 10×); Atmen bei 1× 6 s pro Atemzug. Stimmung wechselt bei 1× alle 8 s zur nächsten Farbe
 9409032e	Für die Arbeit oder die Nacht. Leuchtet sanft und zurückhaltend zu den Instrumenten
+cba95295	Farben für „Stimmung“ bei einem Gerät oder einer Zone
+3332ccb8	Grafiktreiber wird ersetzt (GPU-Temperaturen werden nicht gelesen)
+c4cc7169	Zeph-Iris wurde gleichzeitig mit einem Grafiktreiber-Update (Neuinstallation) beendet, daher hat der Watchdog-Prozess es automatisch neu gestartet. Die Lüftersteuerung setzt wieder ein, sobald der Treiberwechsel abgeschlossen ist.
+4c8144f2	Der Grafiktreiber wurde ersetzt, daher wurde Zeph-Iris neu gestartet.

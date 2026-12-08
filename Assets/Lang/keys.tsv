@@ -272,17 +272,18 @@ ce20ec89	オーロラ	MainWindow.xaml:1948
 4dc2e807	暗い夜空を、ときどき光が尾を引いて流れます（向きはそのたびに変わります）	MainWindow.xaml:1952
 5db4a3ad	心拍	MainWindow.xaml:1954
 2634e74e	選んだ色が「ドクン、ドクン」と 2 回ずつ脈打ちます（速さ 1 で 1 分に 60 回）	MainWindow.xaml:1955
-5d88da90	ムード	MainWindow.xaml:1960
-47437bdc	色の組み合わせの色に、ゆっくり移り変わります。1 色にしばらくとどまってから、次の色へなめらかに移ります（音には反応しません。点滅しません）	MainWindow.xaml:1961
-f8fa9d4d	音楽連動	MainWindow.xaml:1963
-0b622a65	PC で流れている音（スピーカー・ヘッドホンに出ている音）に合わせて光ります。マイクは使いません	MainWindow.xaml:1964
-c9d8508e	色を決める温度	MainWindow.xaml:1971
-e315f45c	どのセンサーの温度で色を決めるか。「自動」なら CPU と GPU の高いほうを使います	MainWindow.xaml:1972
-33276084	水色になる温度	MainWindow.xaml:1977
-a08b7324	この温度以下では水色（冷えている色）になります	MainWindow.xaml:1977
-0582db54	赤になる温度	MainWindow.xaml:1983
-74068713	この温度以上で真っ赤（熱い色）になります。間は緑 → 黄と変わります	MainWindow.xaml:1983
-a800602a	色の組み合わせ	MainWindow.xaml:1992
+5d88da90	ムード	MainWindow.xaml:1957
+47437bdc	色の組み合わせの色に、ゆっくり移り変わります。1 色にしばらくとどまってから、次の色へなめらかに移ります（音には反応しません。点滅しません）	MainWindow.xaml:1958
+f8fa9d4d	音楽連動	MainWindow.xaml:1960
+0b622a65	PC で流れている音（スピーカー・ヘッドホンに出ている音）に合わせて光ります。マイクは使いません	MainWindow.xaml:1961
+c9d8508e	色を決める温度	MainWindow.xaml:1968
+e315f45c	どのセンサーの温度で色を決めるか。「自動」なら CPU と GPU の高いほうを使います	MainWindow.xaml:1969
+33276084	水色になる温度	MainWindow.xaml:1974
+a08b7324	この温度以下では水色（冷えている色）になります	MainWindow.xaml:1974
+0582db54	赤になる温度	MainWindow.xaml:1980
+74068713	この温度以上で真っ赤（熱い色）になります。間は緑 → 黄と変わります	MainWindow.xaml:1980
+a800602a	色の組み合わせ	MainWindow.xaml:1989
+cba95295	デバイス・ゾーンで選んだ「ムード」の色です	MainWindow.xaml:1999
 181b9ba1	速さ	MainWindow.xaml:2005
 cb281e71	レインボーは 1 倍で 1 周 30 秒（3 倍で 10 秒・10 倍で 3 秒）、呼吸は 1 倍で 1 回 6 秒。ムードは 1 倍で 8 秒ごとに次の色	MainWindow.xaml:2006
 36bcf3d7	{0:F1} 倍	MainWindow.xaml:2007
@@ -458,141 +459,141 @@ e162bf76	ミニウィジェットを表示する	MainWindow.xaml:2747
 1c275381	更新する	MainWindow.xaml:2762
 7f2a592a	新しい版で困ったとき、更新してから 14 日のあいだは、前の版のインストーラーを GitHub から取ってきて戻せます	MainWindow.xaml:2764
 44cc4c9a	リリースのページを開く	MainWindow.xaml:2765
-2420b253	新しい版を自動で確かめる	MainWindow.xaml:2769
-094990a5	1 日 1 回まで GitHub に最新の版を問い合わせ、新しい版があればお知らせします（送るのはアプリの名前と版だけです）	MainWindow.xaml:2770
-395b0a50	「更新する」を押すと、インストーラーをダウンロードして GitHub に公開されたものと同じかを確かめてから、画面を出さずに入れ替えます。そのあいだ十数秒、アプリが終了してファンは BIOS の設定で回り、終わると起動し直します。設定・ログ・記録はそのまま残ります	MainWindow.xaml:2774
-1483f6b3	見た目	MainWindow.xaml:2781
-d6776d41	表示言語・テーマ・アクセント色・背景色・文字色・フォント・文字の大きさを変えられます。変えるとすぐに反映されます	MainWindow.xaml:2783
-b8eab0de	表示言語 · Language	MainWindow.xaml:2786
-e0480009	画面の言葉の言語。「自動」なら Windows の表示言語に合わせます（対応していない言語なら英語）。選ぶとすぐに切り替わります	MainWindow.xaml:2789
-9bb17d53	テーマ	MainWindow.xaml:2792
-ae52556f	「Windows に合わせる」なら、Windows の設定（個人用設定 → 色 → アプリ モード）のダーク／ライトに合わせます	MainWindow.xaml:2795
-aab63522	アクセント色	MainWindow.xaml:2797
-d95f93ef	既定（紫）	MainWindow.xaml:2799
-2a8cd564	Windows の色に合わせる	MainWindow.xaml:2800
-ea89f663	Windows の設定（個人用設定 → 色 → アクセント カラー）の色を使います	MainWindow.xaml:2801
-3170685a	背景色	MainWindow.xaml:2810
-14c3e93f	背景・サイドバー・カードをまとめて染めます。ダークでは暗い色、ライトでは明るい色になり、テーマを替えても色合いは同じです	MainWindow.xaml:2812
-17ff6b6d	既定	MainWindow.xaml:2814
-da6bf903	文字色	MainWindow.xaml:2823
-793df94e	画面のすべての文字の色です（補足の文字やグラフの目盛りも、同じ色合いで少し薄くなります）。ダークでは明るい色、ライトでは暗い色になり、どの背景でも読めます	MainWindow.xaml:2825
-1843d590	フォント	MainWindow.xaml:2837
-05dc00d5	画面の文字のフォント。日本語の文字がないフォントでは、日本語は Yu Gothic UI で表示します	MainWindow.xaml:2840
-bfea4384	あいうえお 温度とファン ABC 123 °C	MainWindow.xaml:2842
-982d7356	文字の大きさ	MainWindow.xaml:2845
-2b8e9d8c	画面全体（文字・ボタン・グラフ）を拡大・縮小します	MainWindow.xaml:2848
-00478af8	制御	MainWindow.xaml:2856
-13f4a528	DRY RUN（テストモード）	MainWindow.xaml:2859
-db8eea4d	計算結果を表示するだけで、ファンには書き込みません（ポンプの回転が落ちたときの保護運転と、自分で始めた識別・測定・一時指定だけは書き込みます）	MainWindow.xaml:2860
-b373eaee	更新間隔	MainWindow.xaml:2875
-14e1cbc6	緊急全開（CPU・その他）	MainWindow.xaml:2879
-35593dc1	カーブで使っているどれかのセンサーがこの温度に達すると、全ファンを 100% にします	MainWindow.xaml:2880
-53ef686b	緊急全開（GPU Hot Spot）	MainWindow.xaml:2884
-279d8c16	Hot Spot は GPU 内でいちばん熱い点で、Edge より 10〜20°C 高く出ます	MainWindow.xaml:2885
-9bcc9b8c	Radeon RX 7000 シリーズは Hot Spot 110°C で自動的に性能を下げます。全開の解除は、しきい値より 5°C 下がってからです。	MainWindow.xaml:2889
-1ac4b576	このアプリについて	MainWindow.xaml:2896
-81d90dca	＋ 新しいプロファイル	MainWindow.xaml:2907
-4cdf9ede	ファンカーブの組み合わせを名前を付けて保存し、切り替えられます	MainWindow.xaml:2910
-d36eeaf3	このプロファイルの役割。名前を変えても、自動セットアップ（静音は目標温度 +5°C・冷却重視は −5°C）・新しいファンのカーブ・ワンタッチの「静音」が、この役割で正しく動きます	MainWindow.xaml:2926
-82ac5e85	このプロファイルのときに使う Windows の電源プラン	MainWindow.xaml:2929
-d663551d	普段使う	MainWindow.xaml:2932
-80173301	複製	MainWindow.xaml:2933
-1aafcfce	終了時に元の電源プランに戻す	MainWindow.xaml:2942
-935428de	電源プランは、プロファイルが切り替わったときに自動で変わります（「変えない」を選ぶとそのまま）	MainWindow.xaml:2943
-02bd77a9	＋ ルールを追加	MainWindow.xaml:2953
-95dbf04d	スケジュール	MainWindow.xaml:2955
-c6ae093f	時間帯でプロファイルを切り替えます（例: 毎日 23:00〜7:00 は静音）。アプリの自動切り替えのほうが優先されます	MainWindow.xaml:2956
-b30b1d5c	毎日	MainWindow.xaml:2973
-1b0c1825	平日	MainWindow.xaml:2974
-c16e0695	週末	MainWindow.xaml:2975
-9b7e9425	開始時刻（例: 23:00）	MainWindow.xaml:2977
-1925ac9b	〜	MainWindow.xaml:2978
-a297edb9	終了時刻（例: 7:00）。開始より前なら翌日の時刻	MainWindow.xaml:2979
-8d3afa5f	プロファイルの自動切り替え	MainWindow.xaml:2995
-a6a78db0	指定したアプリが起動している間、プロファイルを自動で切り替えます。上にあるルールほど優先されます。終了すると「普段使う」プロファイルに戻ります。	MainWindow.xaml:2997
-235c5be1	プロセス名（例: eldenring）。.exe は付けても付けなくても構いません	MainWindow.xaml:3033
-92b89c34	実行中のアプリから選ぶ ▾	MainWindow.xaml:3034
-850bfcd1	ワンタッチ操作	MainWindow.xaml:3046
-b7230497	ダッシュボード・タスクトレイ・ミニウィジェット・スマホから、一時的にブースト（全開）や静音にできます	MainWindow.xaml:3047
-37cd5718	ホットキーを使う（ゲーム中でも操作できます）	MainWindow.xaml:3050
-18d0cc13	Ctrl+Alt+B: 5 分ブースト ／ Ctrl+Alt+Q: 1 時間静音 ／ Ctrl+Alt+N: 解除	MainWindow.xaml:3051
-7ae7ed01	「静音」で使うプロファイル	MainWindow.xaml:3059
-77a57db6	スマホから監視	MainWindow.xaml:3070
-fe9fdb92	スマホのブラウザから見られるようにする	MainWindow.xaml:3073
-49d300c9	同じ Wi-Fi のスマホから温度・回転数の確認とプロファイルの切り替えができます。Windows ファイアウォールに、プライベートネットワーク（自宅など）だけの許可を追加します	MainWindow.xaml:3074
-6ac0a5cf	ポート番号	MainWindow.xaml:3083
-cf308cb2	アクセス用の鍵を作り直す	MainWindow.xaml:3085
-389a7b03	今までの URL では開けなくなります	MainWindow.xaml:3086
-ac3a6f94	スマホのカメラで QR コードを読むか、次の URL を開いてください	MainWindow.xaml:3097
-12e17da1	URL にはアクセス用の鍵が含まれています。他の人に教えないでください	MainWindow.xaml:3100
-967f26f5	スマホに通知	MainWindow.xaml:3109
-9fcdd35a	緊急全開・ポンプ異常・ファンの停止などをスマホに通知する	MainWindow.xaml:3112
-1fe03718	外出中やゲーム中でも気づけます。同じ内容の通知は 10 分間は送りません	MainWindow.xaml:3113
-5bd9ee6f	ntfy（アプリを入れるだけ・おすすめ）	MainWindow.xaml:3117
-a643ae88	1. スマホに「ntfy」アプリを入れる（App Store / Google Play・無料・登録不要）\n2. アプリの「＋」から、下のトピック名を購読する（左の QR コードをカメラで読んでも OK）	MainWindow.xaml:3133
-6ced87ba	トピック名	MainWindow.xaml:3144
-19b272e4	作り直す	MainWindow.xaml:3146
-084d7180	サーバー	MainWindow.xaml:3147
-172228d8	トピック名を知っている人は誰でも通知を読めます。推測されにくい今の名前のまま使ってください	MainWindow.xaml:3151
-88a4ad91	Discord のサーバー設定 →「連携サービス」→「ウェブフック」→「新しいウェブフック」→「ウェブフック URL をコピー」で取得できます	MainWindow.xaml:3159
-cb5c4d63	「注意」も通知する（ファンの停止・センサーの異常など）	MainWindow.xaml:3164
-a000b788	回復したときも通知する	MainWindow.xaml:3166
-a15f890e	テスト送信	MainWindow.xaml:3169
-c114b738	ライティングを開く	MainWindow.xaml:3178
-3f597f38	LED のライティング（OpenRGB 連携）の画面を開きます	MainWindow.xaml:3179
-c0c9a6ba	LED のライティング（OpenRGB 連携）	MainWindow.xaml:3181
-158ada0f	LED の設定は、左のメニューの「ライティング」に移りました。接続・光り方・音楽連動・デバイスごとの設定をまとめて変えられます。	MainWindow.xaml:3183
-c1eb5397	電気代の計算	MainWindow.xaml:3191
-6da48835	ダッシュボードとレポート画面に、消費電力量と電気代の目安を表示します	MainWindow.xaml:3192
-db0f8cfc	1 kWh あたりの電気代	MainWindow.xaml:3204
-e3b755dc	円（明細の「請求金額 ÷ 使用量 kWh」がいちばん正確。分からなければ目安の 31 円のまま）	MainWindow.xaml:3207
-1405c464	CPU・GPU 以外の消費電力	MainWindow.xaml:3208
-2b38bba6	W（マザーボード・メモリ・SSD・ファン・ポンプ・LED など。一般的に 30〜70 W）	MainWindow.xaml:3211
-89dc9684	電源の効率	MainWindow.xaml:3212
-30253b1e	%（電源の損失の分。80 PLUS Gold で 87〜90%。分からなければ 88% のまま）	MainWindow.xaml:3215
-a659b907	CPU と GPU はセンサーの値を使い、それ以外の分と電源の損失を足して、コンセントから引く電力にします。モニターやスピーカーは含みません。ワットチェッカーで合わせ込むまでは ±20% ほどの目安です。	MainWindow.xaml:3218
-8d572aec	ワットチェッカーで合わせ込む	MainWindow.xaml:3221
-138470aa	PC 本体の電源コードをワットチェッカーにつなぎ（モニターは別のコンセントに）、表示の値を入れて「記録」を押します。アイドル中だけでも合わせ込めます。負荷中（ゲームやベンチマークを動かしている間）も記録すると、電源の効率も求めます。どちらも、値が落ち着いてから押してください。	MainWindow.xaml:3223
-083b2352	アイドル中のワットチェッカーの値	MainWindow.xaml:3235
-42c1084f	記録	MainWindow.xaml:3237
-8d15c619	負荷中のワットチェッカーの値	MainWindow.xaml:3239
-e4d1e7a9	合わせ込みを消す	MainWindow.xaml:3245
-69355ed4	安全機能	MainWindow.xaml:3255
-619b1ea2	見張りプロセスを使う（おすすめ）	MainWindow.xaml:3258
-b686ae3d	アプリが強制終了・フリーズしたとき、ファンが低い回転のまま止まってしまうのを防ぎます。タスクマネージャーに Zeph-Iris が 2 つ表示されますが、片方は見張り役です	MainWindow.xaml:3260
-f739cc9b	そのときの回転数	MainWindow.xaml:3273
-43c454af	ポンプは常に 100% にします	MainWindow.xaml:3273
-d063c0c0	アプリを自動で起動し直す（10 分間に 3 回までで、それ以上はお知らせを表示）	MainWindow.xaml:3277
-f2eae029	異常なセンサーの値を無視する	MainWindow.xaml:3282
-2487009f	一瞬だけ跳ねた値（読み取りエラー）で全開にならないようにします。負荷が変わっても値が動かない「固まった」センサーは、異常として扱います	MainWindow.xaml:3284
-3616d69f	起動時に部品の交換を確認する	MainWindow.xaml:3290
-f47011bb	GPU などを交換してセンサーが変わったときに、新しいセンサーへの置き換えを案内します	MainWindow.xaml:3292
-35eb3141	センサーがないときの回転数	MainWindow.xaml:3305
-90554019	部品を外した・交換したなどで、センサーそのものが見つからないカーブはこの回転数にします（センサーはあるのに値がおかしいときは、安全のため 100%）	MainWindow.xaml:3309
-963fb48e	異常の前後を自動で記録する	MainWindow.xaml:3314
-e424608f	緊急全開・ポンプ異常などのとき、前後 10 分の記録を保存します（レポート画面で確認できます）	MainWindow.xaml:3315
-f4e32f07	GPU のファンも制御できるようにする（試験的）	MainWindow.xaml:3321
-f73d1f9b	ファンカーブ画面の「端子を追加」に GPU のファンが表示されます。制御中は GPU ドライバーの自動制御（0 RPM モードなど）が止まるので、GPU の温度を使ったカーブで使ってください	MainWindow.xaml:3323
-f04fb800	メモリの温度を読む	MainWindow.xaml:3329
-5ac1bfd9	メモリの温度は、メモリの LED と同じ配線（SMBus）で読みます。OpenRGB などがこの配線を順番待ちせずに使っていると、ぶつかってメモリの温度が読めなくなることがあります。そのときはオフにしてください（メモリの温度を使うカーブは、センサーが見つからないときの回転数で回ります）	MainWindow.xaml:3331
-8154441c	設定のバックアップと共有	MainWindow.xaml:3340
-894c08f0	設定は変更のたびに自動でバックアップしています（10 分に 1 回まで・最大 30 個）。config.json が壊れても、起動時に自動で復旧します。プロファイルをファイルに書き出せば、別の PC で読み込めます（端子やセンサーは名前で対応付けます）	MainWindow.xaml:3342
-b187e750	設定を書き出す…	MainWindow.xaml:3344
-7c186faa	設定を読み込む…	MainWindow.xaml:3345
-077e159d	バックアップから戻す ▾	MainWindow.xaml:3348
-4222af0e	今すぐバックアップ	MainWindow.xaml:3349
-8d711ab6	セットアップとファイル	MainWindow.xaml:3358
-f8cfb37f	セットアップウィザードを開く	MainWindow.xaml:3360
-0cdb9795	設定フォルダを開く	MainWindow.xaml:3361
-e252e493	ログフォルダを開く	MainWindow.xaml:3362
-b6ac496a	使い方（説明書）を開く	MainWindow.xaml:3363
-619bb003	アプリのフォルダーの説明書を開きます（なければ GitHub の README）	MainWindow.xaml:3364
-17abf912	ログ・設定・部品の一覧をまとめた zip を作り、GitHub の報告ページを開きます（個人的な情報は伏せます）	MainWindow.xaml:3366
-f0a34e2b	この PC で動いたことを知らせる GitHub のページを、部品の型番と、アプリが確かめたこと（数だけ）を入れた状態で開きます。問題がなくても、まだ確かめていない部品の報告はとても助かります	MainWindow.xaml:3368
-c7cbd09a	ファン制御用のドライバー（PawnIO）	MainWindow.xaml:3376
-6234a43c	アンインストール（お片付け）	MainWindow.xaml:3384
-29c38de6	このアプリを使うのをやめるときに使います。ファンを BIOS の自動制御に戻したことを確かめてから、ライティングの制御・ログオン時の自動起動・ファイアウォールの許可などを片付けて終了します。何を行うかは、次の画面で確かめてから始められます（設定・記録を消すか、PawnIO もアンインストールするかも選べます）	MainWindow.xaml:3386
-b2abf4ee	アンインストール（お片付け）…	MainWindow.xaml:3388
+2420b253	新しい版を自動で確かめる	MainWindow.xaml:2777
+094990a5	1 日 1 回まで GitHub に最新の版を問い合わせ、新しい版があればお知らせします（送るのはアプリの名前と版だけです）	MainWindow.xaml:2778
+395b0a50	「更新する」を押すと、インストーラーをダウンロードして GitHub に公開されたものと同じかを確かめてから、画面を出さずに入れ替えます。そのあいだ十数秒、アプリが終了してファンは BIOS の設定で回り、終わると起動し直します。設定・ログ・記録はそのまま残ります	MainWindow.xaml:2782
+1483f6b3	見た目	MainWindow.xaml:2789
+d6776d41	表示言語・テーマ・アクセント色・背景色・文字色・フォント・文字の大きさを変えられます。変えるとすぐに反映されます	MainWindow.xaml:2791
+b8eab0de	表示言語 · Language	MainWindow.xaml:2794
+e0480009	画面の言葉の言語。「自動」なら Windows の表示言語に合わせます（対応していない言語なら英語）。選ぶとすぐに切り替わります	MainWindow.xaml:2797
+9bb17d53	テーマ	MainWindow.xaml:2800
+ae52556f	「Windows に合わせる」なら、Windows の設定（個人用設定 → 色 → アプリ モード）のダーク／ライトに合わせます	MainWindow.xaml:2803
+aab63522	アクセント色	MainWindow.xaml:2805
+d95f93ef	既定（紫）	MainWindow.xaml:2807
+2a8cd564	Windows の色に合わせる	MainWindow.xaml:2808
+ea89f663	Windows の設定（個人用設定 → 色 → アクセント カラー）の色を使います	MainWindow.xaml:2809
+3170685a	背景色	MainWindow.xaml:2818
+14c3e93f	背景・サイドバー・カードをまとめて染めます。ダークでは暗い色、ライトでは明るい色になり、テーマを替えても色合いは同じです	MainWindow.xaml:2820
+17ff6b6d	既定	MainWindow.xaml:2822
+da6bf903	文字色	MainWindow.xaml:2831
+793df94e	画面のすべての文字の色です（補足の文字やグラフの目盛りも、同じ色合いで少し薄くなります）。ダークでは明るい色、ライトでは暗い色になり、どの背景でも読めます	MainWindow.xaml:2833
+1843d590	フォント	MainWindow.xaml:2845
+05dc00d5	画面の文字のフォント。日本語の文字がないフォントでは、日本語は Yu Gothic UI で表示します	MainWindow.xaml:2848
+bfea4384	あいうえお 温度とファン ABC 123 °C	MainWindow.xaml:2850
+982d7356	文字の大きさ	MainWindow.xaml:2853
+2b8e9d8c	画面全体（文字・ボタン・グラフ）を拡大・縮小します	MainWindow.xaml:2856
+00478af8	制御	MainWindow.xaml:2864
+13f4a528	DRY RUN（テストモード）	MainWindow.xaml:2867
+db8eea4d	計算結果を表示するだけで、ファンには書き込みません（ポンプの回転が落ちたときの保護運転と、自分で始めた識別・測定・一時指定だけは書き込みます）	MainWindow.xaml:2868
+b373eaee	更新間隔	MainWindow.xaml:2883
+14e1cbc6	緊急全開（CPU・その他）	MainWindow.xaml:2887
+35593dc1	カーブで使っているどれかのセンサーがこの温度に達すると、全ファンを 100% にします	MainWindow.xaml:2888
+53ef686b	緊急全開（GPU Hot Spot）	MainWindow.xaml:2892
+279d8c16	Hot Spot は GPU 内でいちばん熱い点で、Edge より 10〜20°C 高く出ます	MainWindow.xaml:2893
+9bcc9b8c	Radeon RX 7000 シリーズは Hot Spot 110°C で自動的に性能を下げます。全開の解除は、しきい値より 5°C 下がってからです。	MainWindow.xaml:2897
+1ac4b576	このアプリについて	MainWindow.xaml:2904
+81d90dca	＋ 新しいプロファイル	MainWindow.xaml:2915
+4cdf9ede	ファンカーブの組み合わせを名前を付けて保存し、切り替えられます	MainWindow.xaml:2918
+d36eeaf3	このプロファイルの役割。名前を変えても、自動セットアップ（静音は目標温度 +5°C・冷却重視は −5°C）・新しいファンのカーブ・ワンタッチの「静音」が、この役割で正しく動きます	MainWindow.xaml:2934
+82ac5e85	このプロファイルのときに使う Windows の電源プラン	MainWindow.xaml:2937
+d663551d	普段使う	MainWindow.xaml:2940
+80173301	複製	MainWindow.xaml:2941
+1aafcfce	終了時に元の電源プランに戻す	MainWindow.xaml:2950
+935428de	電源プランは、プロファイルが切り替わったときに自動で変わります（「変えない」を選ぶとそのまま）	MainWindow.xaml:2951
+02bd77a9	＋ ルールを追加	MainWindow.xaml:2961
+95dbf04d	スケジュール	MainWindow.xaml:2963
+c6ae093f	時間帯でプロファイルを切り替えます（例: 毎日 23:00〜7:00 は静音）。アプリの自動切り替えのほうが優先されます	MainWindow.xaml:2964
+b30b1d5c	毎日	MainWindow.xaml:2981
+1b0c1825	平日	MainWindow.xaml:2982
+c16e0695	週末	MainWindow.xaml:2983
+9b7e9425	開始時刻（例: 23:00）	MainWindow.xaml:2985
+1925ac9b	〜	MainWindow.xaml:2986
+a297edb9	終了時刻（例: 7:00）。開始より前なら翌日の時刻	MainWindow.xaml:2987
+8d3afa5f	プロファイルの自動切り替え	MainWindow.xaml:3003
+a6a78db0	指定したアプリが起動している間、プロファイルを自動で切り替えます。上にあるルールほど優先されます。終了すると「普段使う」プロファイルに戻ります。	MainWindow.xaml:3005
+235c5be1	プロセス名（例: eldenring）。.exe は付けても付けなくても構いません	MainWindow.xaml:3041
+92b89c34	実行中のアプリから選ぶ ▾	MainWindow.xaml:3042
+850bfcd1	ワンタッチ操作	MainWindow.xaml:3054
+b7230497	ダッシュボード・タスクトレイ・ミニウィジェット・スマホから、一時的にブースト（全開）や静音にできます	MainWindow.xaml:3055
+37cd5718	ホットキーを使う（ゲーム中でも操作できます）	MainWindow.xaml:3058
+18d0cc13	Ctrl+Alt+B: 5 分ブースト ／ Ctrl+Alt+Q: 1 時間静音 ／ Ctrl+Alt+N: 解除	MainWindow.xaml:3059
+7ae7ed01	「静音」で使うプロファイル	MainWindow.xaml:3067
+77a57db6	スマホから監視	MainWindow.xaml:3078
+fe9fdb92	スマホのブラウザから見られるようにする	MainWindow.xaml:3081
+49d300c9	同じ Wi-Fi のスマホから温度・回転数の確認とプロファイルの切り替えができます。Windows ファイアウォールに、プライベートネットワーク（自宅など）だけの許可を追加します	MainWindow.xaml:3082
+6ac0a5cf	ポート番号	MainWindow.xaml:3091
+cf308cb2	アクセス用の鍵を作り直す	MainWindow.xaml:3093
+389a7b03	今までの URL では開けなくなります	MainWindow.xaml:3094
+ac3a6f94	スマホのカメラで QR コードを読むか、次の URL を開いてください	MainWindow.xaml:3105
+12e17da1	URL にはアクセス用の鍵が含まれています。他の人に教えないでください	MainWindow.xaml:3108
+967f26f5	スマホに通知	MainWindow.xaml:3117
+9fcdd35a	緊急全開・ポンプ異常・ファンの停止などをスマホに通知する	MainWindow.xaml:3120
+1fe03718	外出中やゲーム中でも気づけます。同じ内容の通知は 10 分間は送りません	MainWindow.xaml:3121
+5bd9ee6f	ntfy（アプリを入れるだけ・おすすめ）	MainWindow.xaml:3125
+a643ae88	1. スマホに「ntfy」アプリを入れる（App Store / Google Play・無料・登録不要）\n2. アプリの「＋」から、下のトピック名を購読する（左の QR コードをカメラで読んでも OK）	MainWindow.xaml:3141
+6ced87ba	トピック名	MainWindow.xaml:3152
+19b272e4	作り直す	MainWindow.xaml:3154
+084d7180	サーバー	MainWindow.xaml:3155
+172228d8	トピック名を知っている人は誰でも通知を読めます。推測されにくい今の名前のまま使ってください	MainWindow.xaml:3159
+88a4ad91	Discord のサーバー設定 →「連携サービス」→「ウェブフック」→「新しいウェブフック」→「ウェブフック URL をコピー」で取得できます	MainWindow.xaml:3167
+cb5c4d63	「注意」も通知する（ファンの停止・センサーの異常など）	MainWindow.xaml:3172
+a000b788	回復したときも通知する	MainWindow.xaml:3174
+a15f890e	テスト送信	MainWindow.xaml:3177
+c114b738	ライティングを開く	MainWindow.xaml:3186
+3f597f38	LED のライティング（OpenRGB 連携）の画面を開きます	MainWindow.xaml:3187
+c0c9a6ba	LED のライティング（OpenRGB 連携）	MainWindow.xaml:3189
+158ada0f	LED の設定は、左のメニューの「ライティング」に移りました。接続・光り方・音楽連動・デバイスごとの設定をまとめて変えられます。	MainWindow.xaml:3191
+c1eb5397	電気代の計算	MainWindow.xaml:3199
+6da48835	ダッシュボードとレポート画面に、消費電力量と電気代の目安を表示します	MainWindow.xaml:3200
+db0f8cfc	1 kWh あたりの電気代	MainWindow.xaml:3212
+e3b755dc	円（明細の「請求金額 ÷ 使用量 kWh」がいちばん正確。分からなければ目安の 31 円のまま）	MainWindow.xaml:3215
+1405c464	CPU・GPU 以外の消費電力	MainWindow.xaml:3216
+2b38bba6	W（マザーボード・メモリ・SSD・ファン・ポンプ・LED など。一般的に 30〜70 W）	MainWindow.xaml:3219
+89dc9684	電源の効率	MainWindow.xaml:3220
+30253b1e	%（電源の損失の分。80 PLUS Gold で 87〜90%。分からなければ 88% のまま）	MainWindow.xaml:3223
+a659b907	CPU と GPU はセンサーの値を使い、それ以外の分と電源の損失を足して、コンセントから引く電力にします。モニターやスピーカーは含みません。ワットチェッカーで合わせ込むまでは ±20% ほどの目安です。	MainWindow.xaml:3226
+8d572aec	ワットチェッカーで合わせ込む	MainWindow.xaml:3229
+138470aa	PC 本体の電源コードをワットチェッカーにつなぎ（モニターは別のコンセントに）、表示の値を入れて「記録」を押します。アイドル中だけでも合わせ込めます。負荷中（ゲームやベンチマークを動かしている間）も記録すると、電源の効率も求めます。どちらも、値が落ち着いてから押してください。	MainWindow.xaml:3231
+083b2352	アイドル中のワットチェッカーの値	MainWindow.xaml:3243
+42c1084f	記録	MainWindow.xaml:3245
+8d15c619	負荷中のワットチェッカーの値	MainWindow.xaml:3247
+e4d1e7a9	合わせ込みを消す	MainWindow.xaml:3253
+69355ed4	安全機能	MainWindow.xaml:3263
+619b1ea2	見張りプロセスを使う（おすすめ）	MainWindow.xaml:3266
+b686ae3d	アプリが強制終了・フリーズしたとき、ファンが低い回転のまま止まってしまうのを防ぎます。タスクマネージャーに Zeph-Iris が 2 つ表示されますが、片方は見張り役です	MainWindow.xaml:3268
+f739cc9b	そのときの回転数	MainWindow.xaml:3281
+43c454af	ポンプは常に 100% にします	MainWindow.xaml:3281
+d063c0c0	アプリを自動で起動し直す（10 分間に 3 回までで、それ以上はお知らせを表示）	MainWindow.xaml:3285
+f2eae029	異常なセンサーの値を無視する	MainWindow.xaml:3290
+2487009f	一瞬だけ跳ねた値（読み取りエラー）で全開にならないようにします。負荷が変わっても値が動かない「固まった」センサーは、異常として扱います	MainWindow.xaml:3292
+3616d69f	起動時に部品の交換を確認する	MainWindow.xaml:3298
+f47011bb	GPU などを交換してセンサーが変わったときに、新しいセンサーへの置き換えを案内します	MainWindow.xaml:3300
+35eb3141	センサーがないときの回転数	MainWindow.xaml:3313
+90554019	部品を外した・交換したなどで、センサーそのものが見つからないカーブはこの回転数にします（センサーはあるのに値がおかしいときは、安全のため 100%）	MainWindow.xaml:3317
+963fb48e	異常の前後を自動で記録する	MainWindow.xaml:3322
+e424608f	緊急全開・ポンプ異常などのとき、前後 10 分の記録を保存します（レポート画面で確認できます）	MainWindow.xaml:3323
+f4e32f07	GPU のファンも制御できるようにする（試験的）	MainWindow.xaml:3329
+f73d1f9b	ファンカーブ画面の「端子を追加」に GPU のファンが表示されます。制御中は GPU ドライバーの自動制御（0 RPM モードなど）が止まるので、GPU の温度を使ったカーブで使ってください	MainWindow.xaml:3331
+f04fb800	メモリの温度を読む	MainWindow.xaml:3337
+5ac1bfd9	メモリの温度は、メモリの LED と同じ配線（SMBus）で読みます。OpenRGB などがこの配線を順番待ちせずに使っていると、ぶつかってメモリの温度が読めなくなることがあります。そのときはオフにしてください（メモリの温度を使うカーブは、センサーが見つからないときの回転数で回ります）	MainWindow.xaml:3339
+8154441c	設定のバックアップと共有	MainWindow.xaml:3348
+894c08f0	設定は変更のたびに自動でバックアップしています（10 分に 1 回まで・最大 30 個）。config.json が壊れても、起動時に自動で復旧します。プロファイルをファイルに書き出せば、別の PC で読み込めます（端子やセンサーは名前で対応付けます）	MainWindow.xaml:3350
+b187e750	設定を書き出す…	MainWindow.xaml:3352
+7c186faa	設定を読み込む…	MainWindow.xaml:3353
+077e159d	バックアップから戻す ▾	MainWindow.xaml:3356
+4222af0e	今すぐバックアップ	MainWindow.xaml:3357
+8d711ab6	セットアップとファイル	MainWindow.xaml:3366
+f8cfb37f	セットアップウィザードを開く	MainWindow.xaml:3368
+0cdb9795	設定フォルダを開く	MainWindow.xaml:3369
+e252e493	ログフォルダを開く	MainWindow.xaml:3370
+b6ac496a	使い方（説明書）を開く	MainWindow.xaml:3371
+619bb003	アプリのフォルダーの説明書を開きます（なければ GitHub の README）	MainWindow.xaml:3372
+17abf912	ログ・設定・部品の一覧をまとめた zip を作り、GitHub の報告ページを開きます（個人的な情報は伏せます）	MainWindow.xaml:3374
+f0a34e2b	この PC で動いたことを知らせる GitHub のページを、部品の型番と、アプリが確かめたこと（数だけ）を入れた状態で開きます。問題がなくても、まだ確かめていない部品の報告はとても助かります	MainWindow.xaml:3376
+c7cbd09a	ファン制御用のドライバー（PawnIO）	MainWindow.xaml:3384
+6234a43c	アンインストール（お片付け）	MainWindow.xaml:3392
+29c38de6	このアプリを使うのをやめるときに使います。ファンを BIOS の自動制御に戻したことを確かめてから、ライティングの制御・ログオン時の自動起動・ファイアウォールの許可などを片付けて終了します。何を行うかは、次の画面で確かめてから始められます（設定・記録を消すか、PawnIO もアンインストールするかも選べます）	MainWindow.xaml:3394
+b2abf4ee	アンインストール（お片付け）…	MainWindow.xaml:3396
 276c23be	ファンの回転数を変えるには、マザーボードのファン制御チップを読み書きするドライバー PawnIO（無料・LibreHardwareMonitor などでも使われています）が必要です。\n「PawnIO をインストール」を押すと、Windows に付属の winget で公式のパッケージ（namazso.PawnIO）を入れます。インターネットにつながっている必要があり、数十秒〜数分かかります。終わったら、アプリを起動し直すと使えるようになります。	UI/PawnIoInstallPanel.xaml:13
 32818dc0	PawnIO をインストール	UI/PawnIoInstallPanel.xaml:15
 8d7b411c	アプリを起動し直す	UI/PawnIoInstallPanel.xaml:16
@@ -642,7 +643,7 @@ b58afa04	準備ができました	UI/SetupWizard.xaml:160
 01bcdd36	オフにすると DRY RUN（計算だけでファンには書き込まない）で始まります	UI/SetupWizard.xaml:168
 1a2f6171	Windows の起動時に自動で起動する（おすすめ）	UI/SetupWizard.xaml:175
 179b4a9a	オフにすると、PC を起動し直したあとはアプリを開くまで BIOS の制御に戻ります。あとから 設定 →「一般」でも変えられます	UI/SetupWizard.xaml:176
-fe39437d	ヒント: 完了後、「自動セットアップ」の画面で測ると、この PC に合った、いちばん静かなカーブを作れます（約 20〜30 分）。	UI/SetupWizard.xaml:181
+7ff51f4b	ヒント: 完了後、「自動セットアップ」の画面で測ると、この PC に合った、いちばん静かなカーブを作れます（約 30〜60 分。簡易水冷はもっとかかることがあります）。	UI/SetupWizard.xaml:181
 aceb0a14	キャンセル	UI/SetupWizard.xaml:187
 f193a383	戻る	UI/SetupWizard.xaml:189
 303830fc	次へ	UI/SetupWizard.xaml:190
@@ -667,127 +668,129 @@ ae8884f0	ウィジェットを閉じる	UI/WidgetWindow.xaml:26
 6d39169b	前の版の設定と記録を {0} から引き継ぎました。前の版のフォルダーはもう使わないので、中身を確かめてから消してかまいません。	App.SelfInstall.cs:63
 8df0902c	フォルダーを開く	App.SelfInstall.cs:64
 31040161	{0} から {1} に入れて、そこから起動しました。これからはこの場所のアプリが動きます（ダウンロードしたファイルは消してかまいません）。	App.SelfInstall.cs:72
-4aa4977a	アプリを起動し直せませんでした（{0}）。このまま動かし続けます。いったん終了してから、もう一度起動してください。	App.Uninstall.cs:47
-bd7aaf0b	行っています…	App.Uninstall.cs:104
-8394b962	失敗しました: {0}	App.Uninstall.cs:112
-c6d96aae	お片付け: {0}: {1}: {2}	App.Uninstall.cs:116
-95db46c4	ファンの制御は動いていませんでした	App.Uninstall.cs:141
-362dcae4	すべてのファンを BIOS の自動制御に戻しました	App.Uninstall.cs:148
-3bd7ef7e	BIOS 制御に戻せなかったファンの端子があります（端子の名前はログにあります）。	App.Uninstall.cs:151
-63098690	{0:F0} 秒たっても、ファンを BIOS 制御に戻し終わりませんでした。	App.Uninstall.cs:152
-a9982b5a	見張りプロセスも終わらせました	App.Uninstall.cs:166
-4df819d3	ファンの制御を止めて、ハードウェアを閉じました	App.Uninstall.cs:168
-235f026e	（{0}）	App.Uninstall.cs:168
-81156e08	ファンの制御が 5 秒以内に止まりませんでした。ファンは BIOS 制御に戻してありますが、念のため	App.Uninstall.cs:169
-ef5acb7a	見張りプロセスが安全な回転数にしました	App.Uninstall.cs:170
-fb7db8c2	PC を再起動してください	App.Uninstall.cs:170
-fe1e7d87	（PC を再起動すると BIOS の制御に戻ります）。	App.Uninstall.cs:171
-e39402e8	ライティングの制御を止めて、デバイスを離しました	App.Uninstall.cs:177
-8008dbae	ライティングの制御は使っていませんでした（接続を閉じました）	App.Uninstall.cs:177
-775adf46	スマホ監視	App.Uninstall.cs:181
-7a5758ef	ファイアウォールの許可を消せませんでした。「Windows セキュリティ」→「ファイアウォールとネットワーク保護」→「詳細設定」→「受信の規則」から「Zeph-Iris Web」を削除してください。	App.Uninstall.cs:184
-629589af	スマホ監視を止めて、ファイアウォールの許可を消しました	App.Uninstall.cs:185
-855084fc	自動起動を消せませんでした。タスクスケジューラ（タスク スケジューラ ライブラリ）から「Zeph-Iris」を削除してください。	App.Uninstall.cs:191
-bc13583b	ログオン時の自動起動を消しました	App.Uninstall.cs:192
-22c99fc8	クラッシュしたときの記録の設定を消せませんでした（HKEY_LOCAL_MACHINE\\{0}）。そのままでも害はありません。	App.Uninstall.cs:198
-14dd713f	クラッシュしたときの記録の設定を消しました	App.Uninstall.cs:199
-f29a03c3	アンインストール	App.Uninstall.cs:210
-d66766d3	ここでは行いません	App.Uninstall.cs:214
-0f9a00ea	アンインストーラーを起動できませんでした（{0}）。\nアプリが終了したあとに、Windows の「設定」→「アプリ」→「インストールされているアプリ」から Zeph-Iris をアンインストールしてください。	App.Uninstall.cs:243
-1e82ca4a	実行ファイルのパスが分かりません。	App.Uninstall.cs:252
-eb8f4a4f	設定・ログ・記録を消す準備ができませんでした（{0}）。\nアプリが終了したあとに、フォルダーごと削除してください:\n{1}	App.Uninstall.cs:264
-94fb9fd8	Zeph-Iris がまだ動いているため、設定・ログ・記録は消しませんでした。\n	App.Uninstall.cs:289
-32a27012	アプリを終了してから、次のフォルダーをフォルダーごと削除してください:\n{0}	App.Uninstall.cs:290
-ecdec9de	{0}を消しました。\n\n	App.Uninstall.cs:298
-a261a21a	このお知らせを閉じると、エクスプローラーでアプリのフォルダーを開きます。フォルダーごと削除すれば、お片付けは終わりです:\n{0}	App.Uninstall.cs:299
-62664073	消せなかったものがあります（ほかのアプリが開いているかもしれません）:\n・	App.Uninstall.cs:303
-d6750fd2	\n・	App.Uninstall.cs:304
-bf71d238	\n…ほか {0} 個	App.Uninstall.cs:304
-df6134ea	\n\nこのお知らせを閉じたあと、次のフォルダーをフォルダーごと削除してください:\n{0}	App.Uninstall.cs:305
-9c469322	Zeph-Iris のお片付け	App.Uninstall.cs:310
-70775abe	前の版 {0} に戻しました（設定も更新する前のものです）。	App.Update.cs:42
-d1c5f5ab	新しい版 {0} がうまく起動しなかったため、自動で {1} に戻しました（設定も更新する前のものです）。{2}	App.Update.cs:43
-1f1867fa	戻す直前の設定は、設定 →「安全・バックアップ」の「復元前」のバックアップから戻せます。	App.Update.cs:44
-9f2b9221	Zeph-Iris を {0} から {1} に更新しました。	App.Update.cs:52
-d256382b	{0} に更新しました。	App.Update.cs:53
-1f0a60f2	更新したばかりの版（{0}）が予期せず終了しました。何度も続くときは、前の版（{1}）に戻せます。	App.Update.cs:67
-ee455e9f	前の版に戻す	App.Update.cs:68
-c1d1f65d	前の版が分からないため、戻せません。	App.Update.cs:96
-a8c3ec6f	前の版を GitHub から読めませんでした（{0}）。インターネットにつながっているか確かめてください。	App.Update.cs:127
-87370a47	前の版（{0}）のインストーラーが GitHub に見つかりませんでした。	App.Update.cs:129
-042a94f0	確認しています…	App.Update.cs:149
-de427ef4	新しい版 Zeph-Iris {0} があります。「更新する」を押すと、ダウンロードして入れ替えます（そのあいだ十数秒、ファンは BIOS の設定で回ります）。	App.Update.cs:163
-bb0f9e93	新しい版 {0} があります。	App.Update.cs:165
-ebc47f06	最新の版です（{0}）。	App.Update.cs:171
-993c451d	新しい版を確かめられませんでした（{0}）。インターネットにつながっているか確かめてください。	App.Update.cs:176
-31eb4f99	アプリを終了しているところなので、更新しません。	App.Update.cs:191
-a6619a29	前の版に戻すための準備ができなかったため、更新を中止しました（{0}）。空き容量を確かめるか、リリースのページからインストーラーを手で実行してください。	App.Update.cs:206
-b79b5ccf	更新できませんでした（{0}）。	App.Update.cs:219
-b148d60e	見守りのプログラムを起動できませんでした。	App.Update.cs:256
-13b0e2e6	Zeph-Iris はすでに起動しています。\nタスクトレイのアイコンから開いてください。	App.xaml.cs:106
-ec6a9bb6	記録の保存	App.xaml.cs:195
-813ce530	Zeph-Iris: 回復しました	App.xaml.cs:261
-977b8544	プロファイルを自動で切り替えました	App.xaml.cs:273
-790c11cc	{0} を検出 → {1}	App.xaml.cs:273
-2b78d413	設定を保存できませんでした（{0}）。変えた設定はいまは効いていますが、このままアプリを終了すると元に戻ります。config.json をほかのアプリが開いていないか、ディスクの空きがあるか確かめてください（30 秒ごとに保存し直します）。	App.xaml.cs:284
-7b249720	ログを開く	App.xaml.cs:285
-466cf7d7	設定を保存できました。	App.xaml.cs:286
-3edcb675	プロファイル「{0}」の電源プランに切り替えられませんでした。選んでいた電源プランが Windows から消えていないか確かめて、プロファイルの設定で選び直してください。	App.xaml.cs:291
-5b860ae3	DRY RUN（テストモード）で動いています。温度に応じた回転数を計算するだけで、ファンは動かしていません。	App.xaml.cs:331
-874003cc	制御を開始する	App.xaml.cs:332
-3f6a7367	前の版の設定を引き継げませんでした（{0}）。前の版の設定は消えずに残っています。設定を変える前にアプリを起動し直すと、もう一度引き継ぎを試します。	App.xaml.cs:343
-f7737c39	起動し直す	App.xaml.cs:344
-c4657a17	config.json をほかのアプリが開いていて読めなかったため、{0} のバックアップの設定で起動しました（config.json は壊れていません）。設定を変えると、このバックアップの内容で上書きされます。最新の設定に戻すには、アプリを起動し直してください。	App.xaml.cs:352
-4f3dd658	設定ファイルが壊れていたため、バックアップ（{0}）の設定で起動しましたが、config.json に書き戻せませんでした（{1}）。config.json が読み取り専用になっていないか確かめてください。	App.xaml.cs:355
-720c745a	設定ファイルが壊れていたため、バックアップ（{0}）から復旧しました。壊れたファイルは config.broken_*.json として残しています。	App.xaml.cs:357
-47b4365f	Zeph-Iris が予期せず終了したため、見張りプロセスが自動で起動し直しました。ファンは安全な回転数にしてから制御を再開しています。原因はログで確認できます。	App.xaml.cs:361
-3a7e2e72	予期せず終了したため、自動で起動し直しました。	App.xaml.cs:363
-c0fd45c5	タスクトレイで動作を続けています。終了するにはアイコンを右クリックしてください。	App.xaml.cs:393
-e586d56a	Zeph-Iris: メンテナンス	App.xaml.cs:396
-c51b6c55	Windows の起動時に自動で立ち上がるのは、別の場所のアプリです（{0}）。古い版が立ち上がっているかもしれません。	App.xaml.cs:418
-268b2432	このアプリは「{0}」フォルダーの中から動いています。整理したときに消えたり、別の版が増えたりしないよう、	App.xaml.cs:423
-80df7870	下のボタンで {0} に移してください（設定はそのまま持っていき、自動起動も移した先に登録し直して、起動し直します）。	App.xaml.cs:424
-8d7ede7f	{0} が動いています。同じ LED やファンを操作するので、色が勝手に戻る・ちらつく・回転数が反映されない原因になります。そのソフトの LED・ファンの制御を止めるか、終了してください。	App.xaml.cs:429
-0cac6658	{0} に移す	App.xaml.cs:436
-f8529664	自動起動をこの場所にする	App.xaml.cs:440
-c674f1d5	自動起動を、いま動いているこのアプリに登録し直しました。	App.xaml.cs:445
-f5c17fde	自動起動を登録し直せませんでした（ログを確認してください）。	App.xaml.cs:445
-467c4a19	{0} へ移せませんでした: {1}	App.xaml.cs:479
-14d2e005	音の取り込み	App.xaml.cs:512
-224fc585	見張りプロセスが 10 分間に {0} 回止まりました。ウイルス対策ソフトなどが止めていないか確かめてください（止まるたびに起動し直しています）。	App.xaml.cs:665
-cecb4968	OpenRGB につながらないため、LED の色を変えられていません（{0}）。OpenRGB が起動しているか、OpenRGB の「SDK サーバー」がオンになっているか確かめてください。	App.xaml.cs:683
-f06249d0	見張りプロセスを起動できませんでした（{0}）。アプリが急に止まったときにファンを安全な回転数にする仕組みが、いまは働いていません。アプリを起動し直してみてください。	App.xaml.cs:692
-c08fb050	 ／ 	App.xaml.cs:750
-48ccab47	使っていたセンサーが見つかりません	App.xaml.cs:750
-9c32a53a	ハードウェアの変更を検出しました	App.xaml.cs:752
-c1f02356	Zeph-Iris: ハードウェアの変更	App.xaml.cs:753
-646e0b57	{0}。PC の画面で、新しいセンサーへの置き換えを確認してください。	App.xaml.cs:753
-9dddc76a	ファン制御に問題があります	App.xaml.cs:797
-8ad6890e	{0}（安全のため BIOS の制御にしています。自動で復旧を試みます）	App.xaml.cs:797
-2820bd11	Zeph-Iris: ファン制御の問題	App.xaml.cs:798
-30b6b07e	一部の部品を読み取れません	App.xaml.cs:801
-465384a0	ファン制御が復旧しました	App.xaml.cs:804
-2a57fe9c	通常の制御に戻りました。	App.xaml.cs:804
-f1a9779a	Zeph-Iris: 復旧	App.xaml.cs:805
-a8e2e175	ファン制御が通常に戻りました。	App.xaml.cs:805
-0d78d54c	ほかのプログラムが config.json を開いたままにしているため読めませんでした（ファイルはそのままです）。	App.xaml.cs:821
-9b03cdae	元のファイルは config.broken_日時.json として残しました。	App.xaml.cs:822
-b07af289	config.json を読み込めず、バックアップからも復旧できませんでした。\n{0}\n\n{1}\n空の設定で起動します。	App.xaml.cs:823
-05539caa	操作の途中で問題が起きたため、最後まで行えなかったかもしれません（{0}）。ファンの制御は続いています。何度も出るときは、ログを開いて「不具合を報告…」から知らせてください。	App.xaml.cs:885
-645b237e	ブースト	App.xaml.cs:935
-169abc6e	ポンプ以外の全ファンを {0} 分間 100% にします。	App.xaml.cs:935
-c342d519	「静音」で使うプロファイルが見つかりません。設定画面の「ワンタッチ操作」で選んでください。	App.xaml.cs:939
-96f2c83a	ショートカットキー（{0}）を使えませんでした。ほかのアプリが同じキーを使っているようです。	App.xaml.cs:1041
-45001a5c	スマホ用の Web サーバーは動いていますが、Windows のファイアウォールに許可を追加できませんでした。スマホからつながらないときは、ファイアウォールでポート {0} への接続を許可してください。	App.xaml.cs:1089
-77a0d0ea	スマホ用の Web サーバーを開始できませんでした（ポート {0}）: {1}	App.xaml.cs:1095
-eec05191	緊急全開	App.xaml.cs:1105
-0413f77c	一時停止中	App.xaml.cs:1105
-45fadb4f	制御中	App.xaml.cs:1105
-404e2134	ウィジェット	App.xaml.cs:1183
-1f2511a8	画面	App.xaml.cs:1187
-dfb02ca4	拍の AI	App.xaml.cs:1217
-b555c16c	楽器の AI	App.xaml.cs:1218
-0f13893a	タスクトレイ	App.xaml.cs:1241
+4aa4977a	アプリを起動し直せませんでした（{0}）。このまま動かし続けます。いったん終了してから、もう一度起動してください。	App.Uninstall.cs:51
+bd7aaf0b	行っています…	App.Uninstall.cs:109
+8394b962	失敗しました: {0}	App.Uninstall.cs:117
+c6d96aae	お片付け: {0}: {1}: {2}	App.Uninstall.cs:121
+95db46c4	ファンの制御は動いていませんでした	App.Uninstall.cs:146
+362dcae4	すべてのファンを BIOS の自動制御に戻しました	App.Uninstall.cs:153
+3bd7ef7e	BIOS 制御に戻せなかったファンの端子があります（端子の名前はログにあります）。	App.Uninstall.cs:156
+63098690	{0:F0} 秒たっても、ファンを BIOS 制御に戻し終わりませんでした。	App.Uninstall.cs:157
+a9982b5a	見張りプロセスも終わらせました	App.Uninstall.cs:171
+4df819d3	ファンの制御を止めて、ハードウェアを閉じました	App.Uninstall.cs:173
+235f026e	（{0}）	App.Uninstall.cs:173
+81156e08	ファンの制御が 5 秒以内に止まりませんでした。ファンは BIOS 制御に戻してありますが、念のため	App.Uninstall.cs:174
+ef5acb7a	見張りプロセスが安全な回転数にしました	App.Uninstall.cs:175
+fb7db8c2	PC を再起動してください	App.Uninstall.cs:175
+fe1e7d87	（PC を再起動すると BIOS の制御に戻ります）。	App.Uninstall.cs:176
+e39402e8	ライティングの制御を止めて、デバイスを離しました	App.Uninstall.cs:182
+8008dbae	ライティングの制御は使っていませんでした（接続を閉じました）	App.Uninstall.cs:182
+775adf46	スマホ監視	App.Uninstall.cs:186
+7a5758ef	ファイアウォールの許可を消せませんでした。「Windows セキュリティ」→「ファイアウォールとネットワーク保護」→「詳細設定」→「受信の規則」から「Zeph-Iris Web」を削除してください。	App.Uninstall.cs:189
+629589af	スマホ監視を止めて、ファイアウォールの許可を消しました	App.Uninstall.cs:190
+855084fc	自動起動を消せませんでした。タスクスケジューラ（タスク スケジューラ ライブラリ）から「Zeph-Iris」を削除してください。	App.Uninstall.cs:196
+bc13583b	ログオン時の自動起動を消しました	App.Uninstall.cs:197
+22c99fc8	クラッシュしたときの記録の設定を消せませんでした（HKEY_LOCAL_MACHINE\\{0}）。そのままでも害はありません。	App.Uninstall.cs:203
+14dd713f	クラッシュしたときの記録の設定を消しました	App.Uninstall.cs:204
+f29a03c3	アンインストール	App.Uninstall.cs:215
+d66766d3	ここでは行いません	App.Uninstall.cs:219
+0f9a00ea	アンインストーラーを起動できませんでした（{0}）。\nアプリが終了したあとに、Windows の「設定」→「アプリ」→「インストールされているアプリ」から Zeph-Iris をアンインストールしてください。	App.Uninstall.cs:248
+1e82ca4a	実行ファイルのパスが分かりません。	App.Uninstall.cs:257
+eb8f4a4f	設定・ログ・記録を消す準備ができませんでした（{0}）。\nアプリが終了したあとに、フォルダーごと削除してください:\n{1}	App.Uninstall.cs:269
+94fb9fd8	Zeph-Iris がまだ動いているため、設定・ログ・記録は消しませんでした。\n	App.Uninstall.cs:294
+32a27012	アプリを終了してから、次のフォルダーをフォルダーごと削除してください:\n{0}	App.Uninstall.cs:295
+ecdec9de	{0}を消しました。\n\n	App.Uninstall.cs:303
+a261a21a	このお知らせを閉じると、エクスプローラーでアプリのフォルダーを開きます。フォルダーごと削除すれば、お片付けは終わりです:\n{0}	App.Uninstall.cs:304
+62664073	消せなかったものがあります（ほかのアプリが開いているかもしれません）:\n・	App.Uninstall.cs:308
+d6750fd2	\n・	App.Uninstall.cs:309
+bf71d238	\n…ほか {0} 個	App.Uninstall.cs:309
+df6134ea	\n\nこのお知らせを閉じたあと、次のフォルダーをフォルダーごと削除してください:\n{0}	App.Uninstall.cs:310
+9c469322	Zeph-Iris のお片付け	App.Uninstall.cs:315
+70775abe	前の版 {0} に戻しました（設定も更新する前のものです）。	App.Update.cs:43
+d1c5f5ab	新しい版 {0} がうまく起動しなかったため、自動で {1} に戻しました（設定も更新する前のものです）。{2}	App.Update.cs:44
+1f1867fa	戻す直前の設定は、設定 →「安全・バックアップ」の「復元前」のバックアップから戻せます。	App.Update.cs:45
+9f2b9221	Zeph-Iris を {0} から {1} に更新しました。	App.Update.cs:53
+d256382b	{0} に更新しました。	App.Update.cs:54
+1f0a60f2	更新したばかりの版（{0}）が予期せず終了しました。何度も続くときは、前の版（{1}）に戻せます。	App.Update.cs:81
+ee455e9f	前の版に戻す	App.Update.cs:82
+c1d1f65d	前の版が分からないため、戻せません。	App.Update.cs:112
+a8c3ec6f	前の版を GitHub から読めませんでした（{0}）。インターネットにつながっているか確かめてください。	App.Update.cs:143
+87370a47	前の版（{0}）のインストーラーが GitHub に見つかりませんでした。	App.Update.cs:145
+042a94f0	確認しています…	App.Update.cs:165
+de427ef4	新しい版 Zeph-Iris {0} があります。「更新する」を押すと、ダウンロードして入れ替えます（そのあいだ十数秒、ファンは BIOS の設定で回ります）。	App.Update.cs:180
+bb0f9e93	新しい版 {0} があります。	App.Update.cs:182
+ebc47f06	最新の版です（{0}）。	App.Update.cs:188
+993c451d	新しい版を確かめられませんでした（{0}）。インターネットにつながっているか確かめてください。	App.Update.cs:193
+31eb4f99	アプリを終了しているところなので、更新しません。	App.Update.cs:208
+a6619a29	前の版に戻すための準備ができなかったため、更新を中止しました（{0}）。空き容量を確かめるか、リリースのページからインストーラーを手で実行してください。	App.Update.cs:224
+b79b5ccf	更新できませんでした（{0}）。	App.Update.cs:237
+b148d60e	見守りのプログラムを起動できませんでした。	App.Update.cs:274
+13b0e2e6	Zeph-Iris はすでに起動しています。\nタスクトレイのアイコンから開いてください。	App.xaml.cs:108
+ec6a9bb6	記録の保存	App.xaml.cs:197
+813ce530	Zeph-Iris: 回復しました	App.xaml.cs:273
+977b8544	プロファイルを自動で切り替えました	App.xaml.cs:285
+790c11cc	{0} を検出 → {1}	App.xaml.cs:285
+2b78d413	設定を保存できませんでした（{0}）。変えた設定はいまは効いていますが、このままアプリを終了すると元に戻ります。config.json をほかのアプリが開いていないか、ディスクの空きがあるか確かめてください（30 秒ごとに保存し直します）。	App.xaml.cs:296
+7b249720	ログを開く	App.xaml.cs:297
+466cf7d7	設定を保存できました。	App.xaml.cs:298
+3edcb675	プロファイル「{0}」の電源プランに切り替えられませんでした。選んでいた電源プランが Windows から消えていないか確かめて、プロファイルの設定で選び直してください。	App.xaml.cs:303
+5b860ae3	DRY RUN（テストモード）で動いています。温度に応じた回転数を計算するだけで、ファンは動かしていません。	App.xaml.cs:356
+874003cc	制御を開始する	App.xaml.cs:357
+3f6a7367	前の版の設定を引き継げませんでした（{0}）。前の版の設定は消えずに残っています。設定を変える前にアプリを起動し直すと、もう一度引き継ぎを試します。	App.xaml.cs:368
+f7737c39	起動し直す	App.xaml.cs:369
+c4657a17	config.json をほかのアプリが開いていて読めなかったため、{0} のバックアップの設定で起動しました（config.json は壊れていません）。設定を変えると、このバックアップの内容で上書きされます。最新の設定に戻すには、アプリを起動し直してください。	App.xaml.cs:377
+4f3dd658	設定ファイルが壊れていたため、バックアップ（{0}）の設定で起動しましたが、config.json に書き戻せませんでした（{1}）。config.json が読み取り専用になっていないか確かめてください。	App.xaml.cs:380
+720c745a	設定ファイルが壊れていたため、バックアップ（{0}）から復旧しました。壊れたファイルは config.broken_*.json として残しています。	App.xaml.cs:382
+c4cc7169	グラフィックスドライバーの更新（入れ直し）と重なって Zeph-Iris が終了したため、見張りプロセスが自動で起動し直しました。ドライバーの入れ替えが落ち着いてから、ファンの制御を再開します。	App.xaml.cs:388
+3a7e2e72	予期せず終了したため、自動で起動し直しました。	App.xaml.cs:390
+4c8144f2	グラフィックスドライバーが入れ替わったため、Zeph-Iris を起動し直しました。	App.xaml.cs:395
+47b4365f	Zeph-Iris が予期せず終了したため、見張りプロセスが自動で起動し直しました。ファンは安全な回転数にしてから制御を再開しています。原因はログで確認できます。	App.xaml.cs:399
+c0fd45c5	タスクトレイで動作を続けています。終了するにはアイコンを右クリックしてください。	App.xaml.cs:460
+e586d56a	Zeph-Iris: メンテナンス	App.xaml.cs:463
+c51b6c55	Windows の起動時に自動で立ち上がるのは、別の場所のアプリです（{0}）。古い版が立ち上がっているかもしれません。	App.xaml.cs:485
+268b2432	このアプリは「{0}」フォルダーの中から動いています。整理したときに消えたり、別の版が増えたりしないよう、	App.xaml.cs:490
+80df7870	下のボタンで {0} に移してください（設定はそのまま持っていき、自動起動も移した先に登録し直して、起動し直します）。	App.xaml.cs:491
+8d7ede7f	{0} が動いています。同じ LED やファンを操作するので、色が勝手に戻る・ちらつく・回転数が反映されない原因になります。そのソフトの LED・ファンの制御を止めるか、終了してください。	App.xaml.cs:496
+0cac6658	{0} に移す	App.xaml.cs:503
+f8529664	自動起動をこの場所にする	App.xaml.cs:507
+c674f1d5	自動起動を、いま動いているこのアプリに登録し直しました。	App.xaml.cs:512
+f5c17fde	自動起動を登録し直せませんでした（ログを確認してください）。	App.xaml.cs:512
+467c4a19	{0} へ移せませんでした: {1}	App.xaml.cs:546
+14d2e005	音の取り込み	App.xaml.cs:579
+224fc585	見張りプロセスが 10 分間に {0} 回止まりました。ウイルス対策ソフトなどが止めていないか確かめてください（止まるたびに起動し直しています）。	App.xaml.cs:732
+cecb4968	OpenRGB につながらないため、LED の色を変えられていません（{0}）。OpenRGB が起動しているか、OpenRGB の「SDK サーバー」がオンになっているか確かめてください。	App.xaml.cs:750
+f06249d0	見張りプロセスを起動できませんでした（{0}）。アプリが急に止まったときにファンを安全な回転数にする仕組みが、いまは働いていません。アプリを起動し直してみてください。	App.xaml.cs:759
+c08fb050	 ／ 	App.xaml.cs:817
+48ccab47	使っていたセンサーが見つかりません	App.xaml.cs:817
+9c32a53a	ハードウェアの変更を検出しました	App.xaml.cs:819
+c1f02356	Zeph-Iris: ハードウェアの変更	App.xaml.cs:820
+646e0b57	{0}。PC の画面で、新しいセンサーへの置き換えを確認してください。	App.xaml.cs:820
+9dddc76a	ファン制御に問題があります	App.xaml.cs:864
+8ad6890e	{0}（安全のため BIOS の制御にしています。自動で復旧を試みます）	App.xaml.cs:864
+2820bd11	Zeph-Iris: ファン制御の問題	App.xaml.cs:865
+30b6b07e	一部の部品を読み取れません	App.xaml.cs:868
+465384a0	ファン制御が復旧しました	App.xaml.cs:871
+2a57fe9c	通常の制御に戻りました。	App.xaml.cs:871
+f1a9779a	Zeph-Iris: 復旧	App.xaml.cs:872
+a8e2e175	ファン制御が通常に戻りました。	App.xaml.cs:872
+0d78d54c	ほかのプログラムが config.json を開いたままにしているため読めませんでした（ファイルはそのままです）。	App.xaml.cs:888
+9b03cdae	元のファイルは config.broken_日時.json として残しました。	App.xaml.cs:889
+b07af289	config.json を読み込めず、バックアップからも復旧できませんでした。\n{0}\n\n{1}\n空の設定で起動します。	App.xaml.cs:890
+05539caa	操作の途中で問題が起きたため、最後まで行えなかったかもしれません（{0}）。ファンの制御は続いています。何度も出るときは、ログを開いて「不具合を報告…」から知らせてください。	App.xaml.cs:952
+645b237e	ブースト	App.xaml.cs:1002
+169abc6e	ポンプ以外の全ファンを {0} 分間 100% にします。	App.xaml.cs:1002
+c342d519	「静音」で使うプロファイルが見つかりません。設定画面の「ワンタッチ操作」で選んでください。	App.xaml.cs:1006
+96f2c83a	ショートカットキー（{0}）を使えませんでした。ほかのアプリが同じキーを使っているようです。	App.xaml.cs:1108
+45001a5c	スマホ用の Web サーバーは動いていますが、Windows のファイアウォールに許可を追加できませんでした。スマホからつながらないときは、ファイアウォールでポート {0} への接続を許可してください。	App.xaml.cs:1156
+77a0d0ea	スマホ用の Web サーバーを開始できませんでした（ポート {0}）: {1}	App.xaml.cs:1162
+eec05191	緊急全開	App.xaml.cs:1172
+0413f77c	一時停止中	App.xaml.cs:1172
+45fadb4f	制御中	App.xaml.cs:1172
+404e2134	ウィジェット	App.xaml.cs:1250
+1f2511a8	画面	App.xaml.cs:1254
+dfb02ca4	拍の AI	App.xaml.cs:1284
+b555c16c	楽器の AI	App.xaml.cs:1285
+0f13893a	タスクトレイ	App.xaml.cs:1308
 e6a34da2	停止中	Audio/AudioCapture.cs:81
 652c7b75	音を取り込めません（{0} 秒後に再試行）: {1}	Audio/AudioCapture.cs:258
 2674d6a9	音の出力先（スピーカー・ヘッドホン）が見つかりません	Audio/AudioCapture.cs:285
@@ -841,23 +844,23 @@ b0bc7eac	目標温度 {0:F0}°C	Core/Advisor.cs:321
 f87c3ac9	他のファンに連動	Core/Advisor.cs:323
 1b56d605	config.json が空です。	Core/AppConfig.cs:110
 c8d58466	標準	Core/AppConfig.cs:166
-52ed0fe4	最大値	Core/AppConfig.cs:665
-91302315	差分	Core/AppConfig.cs:668
-8e4f9981	起動時	Core/AppConfig.cs:1549
-b6d7dbf8	自動	Core/AppConfig.cs:1550
-ae81cf8d	手動	Core/AppConfig.cs:1551
-7aebcb13	読み込み前	Core/AppConfig.cs:1552
-44fc16c5	部品交換の対応付け前	Core/AppConfig.cs:1553
-f32b8618	復元前	Core/AppConfig.cs:1554
-4db25563	{0:yyyy/MM/dd HH:mm}（{1}）	Core/AppConfig.cs:1562
+52ed0fe4	最大値	Core/AppConfig.cs:824
+91302315	差分	Core/AppConfig.cs:827
+8e4f9981	起動時	Core/AppConfig.cs:1727
+b6d7dbf8	自動	Core/AppConfig.cs:1728
+ae81cf8d	手動	Core/AppConfig.cs:1729
+7aebcb13	読み込み前	Core/AppConfig.cs:1730
+44fc16c5	部品交換の対応付け前	Core/AppConfig.cs:1731
+f32b8618	復元前	Core/AppConfig.cs:1732
+4db25563	{0:yyyy/MM/dd HH:mm}（{1}）	Core/AppConfig.cs:1740
 7dc6c4d8	ワンタッチ静音	Core/AppController.cs:97
 c7f7bdf4	自動: {0}	Core/AppController.cs:98
 ab7eac67	ブースト中（残り {0}）	Core/AppController.cs:120
 9134a95f	静音モード中（残り {0}）	Core/AppController.cs:121
-ddecc240	ダウンロードしたファイルが、GitHub に書かれた大きさより大きくなりました。	Core/AppUpdater.cs:188
-74c1cfd5	インストーラーの版（{0}）が、リリースの版（{1}）と違います。	Core/AppUpdater.cs:203
-e3910d2d	ダウンロードしたファイルの大きさ（{0} バイト）が、GitHub に書かれた大きさ（{1} バイト）と違います。	Core/AppUpdater.cs:228
-6a1c29a5	ダウンロードしたファイルが、GitHub に公開されたものと一致しません（SHA-256 が違います）。更新を中止しました。	Core/AppUpdater.cs:233
+ddecc240	ダウンロードしたファイルが、GitHub に書かれた大きさより大きくなりました。	Core/AppUpdater.cs:209
+74c1cfd5	インストーラーの版（{0}）が、リリースの版（{1}）と違います。	Core/AppUpdater.cs:224
+e3910d2d	ダウンロードしたファイルの大きさ（{0} バイト）が、GitHub に書かれた大きさ（{1} バイト）と違います。	Core/AppUpdater.cs:249
+6a1c29a5	ダウンロードしたファイルが、GitHub に公開されたものと一致しません（SHA-256 が違います）。更新を中止しました。	Core/AppUpdater.cs:254
 ad045555	FFT の大きさは 2 のべき乗にする	Core/Audio/Fft.cs:23
 86b7be3f	マザーボードの端子	Core/Audio/OutputPath.cs:148
 29ea7bfd	HDMI・DisplayPort	Core/Audio/OutputPath.cs:150
@@ -877,24 +880,24 @@ e21bad89	（{0:N0} rpm）	Core/AutoTuner.cs:59
 d3d56cef	目標 {0:F0}°C は全開でも届きません（全開で {1:F1}°C）	Core/AutoTuner.cs:69
 dbb80bf4	目標 {0:F0}°C を守るのに必要な回転数: {1:F0}% 以下（途中で終わったため、これより低い回転は測れていません）	Core/AutoTuner.cs:71
 29359893	目標 {0:F0}°C を守るのに必要な回転数: 約 {1:F0}%	Core/AutoTuner.cs:72
-0252b580	待機時の温度を測っています…	Core/AutoTuner.cs:257
-b7615185	GPU に負荷をかけています（使用率が上がるのを待っています）…	Core/AutoTuner.cs:258
-7c323904	負荷を開始しています…	Core/AutoTuner.cs:259
-be843d5e	ゲームやベンチマークを起動してください（GPU 使用率が 70% を超えたら自動で始まります）	Core/AutoTuner.cs:260
-83a5ad8f	全開で温まるまで待っています…	Core/AutoTuner.cs:261
-f8650f35	負荷を止めて、いつもの制御に戻しています…	Core/AutoTuner.cs:263
-882d4f38	完了しました	Core/AutoTuner.cs:264
-9ea783e1	中断: {0}	Core/AutoTuner.cs:264
-f4726ccb	{0:F0}% で温度が落ち着くのを待っています。この段で必要な回転数が決まるので、水冷の冷却液が温まりきるまで長くて {1:F0} 分待ちます（{2} / {3} 段目・{4} 経過）	Core/AutoTuner.cs:276
-42c9f249	{0:F0}% で温度が落ち着くのを待っています…（{1} / {2} 段目・{3} 経過・長くて {4:F0} 分）	Core/AutoTuner.cs:279
-3cf8744b	温度センサーが読めません	Core/AutoTuner.cs:287
-9af40572	緊急全開になったため中止しました	Core/AutoTuner.cs:307
-ef174ee8	温度が {0:F0}°C に達したため中止しました	Core/AutoTuner.cs:307
-10eada78	GPU の負荷が止まったため中止しました	Core/AutoTuner.cs:324
-13912a14	GPU の負荷がなくなったため中止しました（ゲームやベンチマークを動かし続けてください）	Core/AutoTuner.cs:325
-94d6baac	負荷をかけられませんでした: {0}	Core/AutoTuner.cs:349
-743c2e54	GPU に負荷をかけましたが、使用率が上がらなかったため中止しました	Core/AutoTuner.cs:374
-9decdc86	3 分待っても GPU に負荷がかからなかったため中止しました（ゲームやベンチマークを起動してください）	Core/AutoTuner.cs:375
+0252b580	待機時の温度を測っています…	Core/AutoTuner.cs:268
+b7615185	GPU に負荷をかけています（使用率が上がるのを待っています）…	Core/AutoTuner.cs:269
+7c323904	負荷を開始しています…	Core/AutoTuner.cs:270
+be843d5e	ゲームやベンチマークを起動してください（GPU 使用率が 70% を超えたら自動で始まります）	Core/AutoTuner.cs:271
+83a5ad8f	全開で温まるまで待っています…	Core/AutoTuner.cs:272
+f8650f35	負荷を止めて、いつもの制御に戻しています…	Core/AutoTuner.cs:274
+882d4f38	完了しました	Core/AutoTuner.cs:275
+9ea783e1	中断: {0}	Core/AutoTuner.cs:275
+f4726ccb	{0:F0}% で温度が落ち着くのを待っています。この段で必要な回転数が決まるので、水冷の冷却液が温まりきるまで長くて {1:F0} 分待ちます（{2} / {3} 段目・{4} 経過）	Core/AutoTuner.cs:287
+42c9f249	{0:F0}% で温度が落ち着くのを待っています…（{1} / {2} 段目・{3} 経過・長くて {4:F0} 分）	Core/AutoTuner.cs:290
+3cf8744b	温度センサーが読めません	Core/AutoTuner.cs:298
+9af40572	緊急全開になったため中止しました	Core/AutoTuner.cs:318
+ef174ee8	温度が {0:F0}°C に達したため中止しました	Core/AutoTuner.cs:318
+10eada78	GPU の負荷が止まったため中止しました	Core/AutoTuner.cs:335
+13912a14	GPU の負荷がなくなったため中止しました（ゲームやベンチマークを動かし続けてください）	Core/AutoTuner.cs:336
+94d6baac	負荷をかけられませんでした: {0}	Core/AutoTuner.cs:360
+743c2e54	GPU に負荷をかけましたが、使用率が上がらなかったため中止しました	Core/AutoTuner.cs:385
+9decdc86	3 分待っても GPU に負荷がかからなかったため中止しました（ゲームやベンチマークを起動してください）	Core/AutoTuner.cs:386
 5d76038f	最大回転数を測定中…	Core/Calibrator.cs:71
 966245da	回転を下げながら測定中… ({0:F0}%)	Core/Calibrator.cs:72
 8db302e0	回り始める回転数を探しています… ({0:F0}%)	Core/Calibrator.cs:73
@@ -1036,38 +1039,39 @@ b7687e63	保護機能（GPU 保護・ポンプ保護）が働いているため�
 a1975abc	ハードウェアの準備ができていないため、今はキャリブレーションできません。	Core/FanEngine.cs:396
 4184034d	見張る温度を読めないため、キャリブレーションできません。温度センサーが読めるようになってから、もう一度実行してください。	Core/FanEngine.cs:401
 765494c5	中止しました。	Core/FanEngine.cs:409
-ad347e65	ファン制御が予期しないエラーで止まりました。BIOS 制御に戻します: {0}	Core/FanEngine.cs:488
-545d5191	温度センサー「{0}」の値が固まっています（{1}）。このセンサーは異常として扱い、ファンを全開にしています。	Core/FanEngine.cs:544
-f54788b9	操作をファン制御に反映できませんでした: {0}	Core/FanEngine.cs:565
-a83568a1	ハードウェアを開き直し、ファン制御を再開しました。	Core/FanEngine.cs:656
-ea102565	BIOS 制御で待機中（{0} 秒後に開き直します）	Core/FanEngine.cs:675
-f798fd47	ハードウェアを開けない・読み書きのエラーが続いているため、ファンを BIOS 制御に戻しました。自動で開き直しを試みています（{0}）	Core/FanEngine.cs:680
-df185bcc	すべての部品の読み取りに失敗しました	Core/FanEngine.cs:897
-81e18f8b	{0} 個の部品が読めません	Core/FanEngine.cs:945
-6d8ea12e	一部のファンでエラー	Core/FanEngine.cs:946
-dc31499c	仮想センサー「{0}」: 元のセンサー（{1}）が読めないため、残りのセンサーだけで計算しています。	Core/FanEngine.cs:1059
-fa2e3ec5	{0} が {1:F0}°C に達しました（しきい値 {2:F0}°C）。全ファンを 100% にしています。	Core/FanEngine.cs:1111
-b908aa5c	緊急全開のきっかけになった温度センサー「{0}」が読めなくなりました。温度が下がったか確認できないため、全開を続けています。	Core/FanEngine.cs:1116
-3944c7df	温度が下がったため、通常の制御に戻りました。	Core/FanEngine.cs:1121
-2aba3d8a	設定からファンが削除されました。	Core/FanEngine.cs:1134
-382df4c0	緊急温度に達したため中止しました。	Core/FanEngine.cs:1138
-d65b89e2	GPU の温度が高いため中止しました（GPU 保護で全開にします）。	Core/FanEngine.cs:1142
-700bc7ea	ポンプ保護が働いたため中止しました。	Core/FanEngine.cs:1142
-8170b926	温度が {0:F0}°C を超えたため中止しました。負荷の低い状態で実行してください。	Core/FanEngine.cs:1146
-3c0266a9	温度が読めなくなったため中止しました。センサーを確認してから、もう一度実行してください。	Core/FanEngine.cs:1151
-304a706a	キャリブレーションを中止しました: {0}	Core/FanEngine.cs:1258
-1dcd95cd	キャリブレーション完了: 最大 {0:N0} rpm / 停止 {1:F0}% 未満 / 始動 {2:F0}%	Core/FanEngine.cs:1259
-a486c5b7	'{0}' の制御でエラーが続いています。安全のため全開（できなければ BIOS 制御）にしています。ログを確認してください。	Core/FanEngine.cs:1291
-4ec5ec9c	'{0}' に書き込んだ回転数が反映されていません（指示 {1:F0}% / 実際 {2:F0}%）。ほかのファン制御ソフトが動いていないか確認してください。	Core/FanEngine.cs:1353
-f9ccaf79	目標 {0:F0}°C	Core/FanEngine.cs:1411
-47a60245	連動	Core/FanEngine.cs:1429
-bb366b6c	'{0}' が回転していません。配線やファンを確認してください。	Core/FanEngine.cs:1569
-2ba4b838	GPU の温度が高いため、'{0}' を 100% にしています（GPU ファンの保護）。	Core/FanEngine.cs:1725
-e6825d4b	（テストモード中ですが、ポンプの保護のため 100% を書き込みました）	Core/FanEngine.cs:1756
-14f61819	ポンプ '{0}' の回転数が読めません。回っているか確認できないため、100% で保護運転にしています。すぐに確認してください。{1}	Core/FanEngine.cs:1777
-06027eff	ポンプ '{0}' の回転数が {1:F0} rpm に低下しています。100% で保護運転中です。すぐに確認してください。{2}	Core/FanEngine.cs:1794
-fab09721	ポンプ '{0}' の回転数が回復しました ({1:F0} rpm)。	Core/FanEngine.cs:1804
-0c6e9512	「{0}」を BIOS の制御に戻せませんでした。いまの回転数のままかもしれません。ほかのファン制御ソフトが動いていないか確かめてください。	Core/FanEngine.cs:1861
+ad347e65	ファン制御が予期しないエラーで止まりました。BIOS 制御に戻します: {0}	Core/FanEngine.cs:495
+545d5191	温度センサー「{0}」の値が固まっています（{1}）。このセンサーは異常として扱い、ファンを全開にしています。	Core/FanEngine.cs:551
+f54788b9	操作をファン制御に反映できませんでした: {0}	Core/FanEngine.cs:572
+a83568a1	ハードウェアを開き直し、ファン制御を再開しました。	Core/FanEngine.cs:663
+ea102565	BIOS 制御で待機中（{0} 秒後に開き直します）	Core/FanEngine.cs:682
+f798fd47	ハードウェアを開けない・読み書きのエラーが続いているため、ファンを BIOS 制御に戻しました。自動で開き直しを試みています（{0}）	Core/FanEngine.cs:687
+df185bcc	すべての部品の読み取りに失敗しました	Core/FanEngine.cs:907
+3332ccb8	グラフィックスドライバーの入れ替え中（GPU の温度は読んでいません）	Core/FanEngine.cs:956
+81e18f8b	{0} 個の部品が読めません	Core/FanEngine.cs:957
+6d8ea12e	一部のファンでエラー	Core/FanEngine.cs:958
+dc31499c	仮想センサー「{0}」: 元のセンサー（{1}）が読めないため、残りのセンサーだけで計算しています。	Core/FanEngine.cs:1071
+fa2e3ec5	{0} が {1:F0}°C に達しました（しきい値 {2:F0}°C）。全ファンを 100% にしています。	Core/FanEngine.cs:1123
+b908aa5c	緊急全開のきっかけになった温度センサー「{0}」が読めなくなりました。温度が下がったか確認できないため、全開を続けています。	Core/FanEngine.cs:1128
+3944c7df	温度が下がったため、通常の制御に戻りました。	Core/FanEngine.cs:1133
+2aba3d8a	設定からファンが削除されました。	Core/FanEngine.cs:1146
+382df4c0	緊急温度に達したため中止しました。	Core/FanEngine.cs:1150
+d65b89e2	GPU の温度が高いため中止しました（GPU 保護で全開にします）。	Core/FanEngine.cs:1154
+700bc7ea	ポンプ保護が働いたため中止しました。	Core/FanEngine.cs:1154
+8170b926	温度が {0:F0}°C を超えたため中止しました。負荷の低い状態で実行してください。	Core/FanEngine.cs:1158
+3c0266a9	温度が読めなくなったため中止しました。センサーを確認してから、もう一度実行してください。	Core/FanEngine.cs:1163
+304a706a	キャリブレーションを中止しました: {0}	Core/FanEngine.cs:1270
+1dcd95cd	キャリブレーション完了: 最大 {0:N0} rpm / 停止 {1:F0}% 未満 / 始動 {2:F0}%	Core/FanEngine.cs:1271
+a486c5b7	'{0}' の制御でエラーが続いています。安全のため全開（できなければ BIOS 制御）にしています。ログを確認してください。	Core/FanEngine.cs:1303
+4ec5ec9c	'{0}' に書き込んだ回転数が反映されていません（指示 {1:F0}% / 実際 {2:F0}%）。ほかのファン制御ソフトが動いていないか確認してください。	Core/FanEngine.cs:1365
+f9ccaf79	目標 {0:F0}°C	Core/FanEngine.cs:1423
+47a60245	連動	Core/FanEngine.cs:1441
+bb366b6c	'{0}' が回転していません。配線やファンを確認してください。	Core/FanEngine.cs:1581
+2ba4b838	GPU の温度が高いため、'{0}' を 100% にしています（GPU ファンの保護）。	Core/FanEngine.cs:1737
+e6825d4b	（テストモード中ですが、ポンプの保護のため 100% を書き込みました）	Core/FanEngine.cs:1768
+14f61819	ポンプ '{0}' の回転数が読めません。回っているか確認できないため、100% で保護運転にしています。すぐに確認してください。{1}	Core/FanEngine.cs:1789
+06027eff	ポンプ '{0}' の回転数が {1:F0} rpm に低下しています。100% で保護運転中です。すぐに確認してください。{2}	Core/FanEngine.cs:1806
+fab09721	ポンプ '{0}' の回転数が回復しました ({1:F0} rpm)。	Core/FanEngine.cs:1816
+0c6e9512	「{0}」を BIOS の制御に戻せませんでした。いまの回転数のままかもしれません。ほかのファン制御ソフトが動いていないか確かめてください。	Core/FanEngine.cs:1873
 9b226151	発生: {0:yyyy/MM/dd HH:mm:ss} ／ プロファイル: {1}	Core/FlightRecorder.cs:95
 ecc04ddd	記録: {0:HH:mm:ss} 〜 {1:HH:mm:ss}（{2:N0} 行）	Core/FlightRecorder.cs:96
 f7957ed6	この間に起きたこと:	Core/FlightRecorder.cs:100
@@ -1338,12 +1342,12 @@ f898c734	https のアドレスではありません: {0}	Core/SystemTool.cs:50
 bba9cc48	前の版には戻しましたが、設定を戻せませんでした（{0}）。	Core/UpdateRecovery.cs:194
 cd083e7b	新しい版 {0} が、{1:F0} 分のうちにファンの制御を始めませんでした。	Core/UpdateRecovery.cs:304
 17d6b1ee	Zeph-Iris を終わらせられないため、前の版に戻せませんでした。タスクトレイの Zeph-Iris を終了する（または PC を再起動する）と、ファンは BIOS の設定に戻ります。そのあと、次のファイルをダブルクリックすると前の版に戻せます。\n{0}	Core/UpdateRecovery.cs:327
-9181a7c0	{0:F0} 分間に {1} 回終了したため、自動での再起動はやめました。	Core/Watchdog.cs:283
-abf150b9	自動での再起動はオフになっています。	Core/Watchdog.cs:284
-82655ed5	Zeph-Iris が予期せず終了しました。\n\nファンは安全な回転数（{0:F0}%、ポンプは 100%）に固定しています。{1}\n	Core/Watchdog.cs:286
-91122f58	PC を再起動すると BIOS の制御に戻ります（Zeph-Iris を起動し直すと、アプリの制御で動きます）。\n\nログ: 	Core/Watchdog.cs:287
-27271310	この版には最近更新したばかりです。新しい版で落ち続けるときは、次のファイルをダブルクリックすると、前の版（{0}）と更新する前の設定に戻せます（いまの設定は backups フォルダーに取っておきます）。\n{1}	Core/Watchdog.cs:301
-874d775f	この版には最近更新したばかりです。新しい版で落ち続けるときは、リリースのページ（{0}）から {1} のインストーラー（Zeph-Iris-{2}-setup.exe）を実行すると、前の版に戻せます。	Core/Watchdog.cs:302
+9181a7c0	{0:F0} 分間に {1} 回終了したため、自動での再起動はやめました。	Core/Watchdog.cs:292
+abf150b9	自動での再起動はオフになっています。	Core/Watchdog.cs:293
+82655ed5	Zeph-Iris が予期せず終了しました。\n\nファンは安全な回転数（{0:F0}%、ポンプは 100%）に固定しています。{1}\n	Core/Watchdog.cs:295
+91122f58	PC を再起動すると BIOS の制御に戻ります（Zeph-Iris を起動し直すと、アプリの制御で動きます）。\n\nログ: 	Core/Watchdog.cs:296
+27271310	この版には最近更新したばかりです。新しい版で落ち続けるときは、次のファイルをダブルクリックすると、前の版（{0}）と更新する前の設定に戻せます（いまの設定は backups フォルダーに取っておきます）。\n{1}	Core/Watchdog.cs:311
+874d775f	この版には最近更新したばかりです。新しい版で落ち続けるときは、リリースのページ（{0}）から {1} のインストーラー（Zeph-Iris-{2}-setup.exe）を実行すると、前の版に戻せます。	Core/Watchdog.cs:312
 5e11c7bc	このネットワークからは使えません。	Core/WebServer.cs:78
 3540eeb1	鍵の間違いが続いたため、しばらく受け付けません。1 分ほど待ってください。	Core/WebServer.cs:98
 aacf373e	アクセス用の鍵が違います。PC の設定画面に表示されている URL を使ってください。	Core/WebServer.cs:106
@@ -1381,48 +1385,49 @@ c4256752	・特性を測る（{0} 台）: ファンが 1 台ずつ全開にな�
 5899b660	・CPU で測る: CPU に全力で負荷をかけ、ファンを 100% から少しずつ下げます。	MainWindow.AutoTune.cs:195
 2646b9f3	・GPU で測る: アプリが GPU に全力で負荷をかけ、同じように測ります（ゲームの起動は要りません）。	MainWindow.AutoTune.cs:196
 bc5be07b	・簡易水冷は冷却液がゆっくり温まるので、必要な回転数が決まる段は、温度が落ち着くまで長くて {0:F0} 分かけて測ります。	MainWindow.AutoTune.cs:197
-8f35db7c	・ファンの音が大きくなったり小さくなったりします。重いアプリは閉じておいてください。	MainWindow.AutoTune.cs:198
-b940650e	・CPU は {0:F0}°C、GPU は {1:F0}°C に達したら、すぐに中止していつもの制御に戻します。	MainWindow.AutoTune.cs:199
-462bc50c	・結果は確かめてから適用するので、途中で中止しても設定は変わりません。	MainWindow.AutoTune.cs:200
-0b51d73d	自動セットアップを始めます（約 {0}〜{1} 分）。\n\n	MainWindow.AutoTune.cs:203
-aae4c566	「{0}」の特性を測っています…	MainWindow.AutoTune.cs:241
-4610da9f	GPU: 温度か使用率のセンサーが見つからないため、測れませんでした	MainWindow.AutoTune.cs:252
-fd03884c	CPU: 温度センサーが見つからないため、測れませんでした	MainWindow.AutoTune.cs:252
-6da30665	「{0}」の特性を測っています: {1}	MainWindow.AutoTune.cs:293
-847327ae	「{0}」の特性を測れませんでした: {1}	MainWindow.AutoTune.cs:301
-3f5571aa	「{0}」: {1:F0}% 未満で止まるため、最低回転数を {2:F0}% にしました	MainWindow.AutoTune.cs:313
-814a5f43	「{0}」: 特性を測りました（{1:F0}% 未満で停止・最大 {2:N0} rpm）	MainWindow.AutoTune.cs:314
-bbdc7d0b	現在 {0:F0}°C ／ ファン {1:F0}% ／ 落ち着く予測 {2:F0}°C	MainWindow.AutoTune.cs:338
-417196a4	現在 {0:F0}°C ／ ファン {1:F0}%	MainWindow.AutoTune.cs:340
-5d9f4450	現在 {0:F0}°C	MainWindow.AutoTune.cs:341
-64270fa4	{0}: 途中で終わり、目標を守れるいちばん低い回転数まで測れなかったため、カーブは作らず今のカーブのままにしました（{1}）	MainWindow.AutoTune.cs:370
-94396456	{0}: 途中で終わったため、測れた段だけでカーブを作りました（{1}）	MainWindow.AutoTune.cs:372
-f42e11b9	中止しました。いつもの制御に戻しました。	MainWindow.AutoTune.cs:393
-901a429f	カーブを作れるだけの測定ができませんでした。	MainWindow.AutoTune.cs:393
-d0b44b86	自動セットアップ: カーブを作れるだけの測定ができませんでした。	MainWindow.AutoTune.cs:394
-d6fd5420	中止しました。測れた分だけで作ったカーブを確かめて、適用するか選んでください。	MainWindow.AutoTune.cs:397
-b499b2f2	測定が終わりました。カーブを確かめて、適用するプロファイルを選んでください。	MainWindow.AutoTune.cs:398
-ccb1e668	自動セットアップの測定が終わりました。結果のカーブを確かめて適用してください。	MainWindow.AutoTune.cs:404
-8bbd848f	結果を見る	MainWindow.AutoTune.cs:404
-c66cfe16	室温が、自動セットアップで測ったときより約 {0:F0}°C 高くなっています。	MainWindow.AutoTune.cs:437
-5f83a291	CPU が休んでいるときの温度が、自動セットアップで測ったときより約 {0:F0}°C 高くなっています（室温が上がったようです）。	MainWindow.AutoTune.cs:438
-903dee0e	もう一度測ると、今の季節でも静かで安全なカーブにできます（約 30〜60 分）。	MainWindow.AutoTune.cs:439
-8d7a30b2	自動セットアップを開く	MainWindow.AutoTune.cs:440
-cd7e4f98	CPU（自動調整）	MainWindow.AutoTune.cs:446
-343dc6dc	GPU（自動調整）	MainWindow.AutoTune.cs:446
-59c5b033	{0} ・ 待機時 {1:F1}°C ・ 全力で負荷をかけたとき:	MainWindow.AutoTune.cs:481
-5ab01921	全開でも {0:F0}°C は守れません（冷却の強化を検討してください）	MainWindow.AutoTune.cs:486
-d5a051f9	{0:F0}°C を守るのに必要な回転数: {1:F0}% 以下（これより低い回転は測れていません）	MainWindow.AutoTune.cs:488
-d1e24e74	{0:F0}°C を守るのに必要な回転数: 約 {1:F0}%	MainWindow.AutoTune.cs:489
-0c8c7106	※ 目標を守れるいちばん低い回転数まで測れていないため、適用してもこのカーブは入れません（今のカーブのままです）	MainWindow.AutoTune.cs:492
-9e669da9	※ 途中で終わったため、測れた段だけで作っています（{0}）	MainWindow.AutoTune.cs:493
-19569812	※ ↑ の段は、測り終えたときもまだ温度が上がっていました。落ち着く温度を予測し、余裕を足して必要な回転数を決めています	MainWindow.AutoTune.cs:496
-5cbcfec8	※ 長い負荷で急に回り出さないよう、カーブは目標の 10°C 手前から少しずつ上げ、目標の 2°C 手前で {0:F0}% にしています	MainWindow.AutoTune.cs:498
-d63ad09b	プロファイル「{0}」が見つかりません。選び直してください。	MainWindow.AutoTune.cs:512
-e2a336cd	目標を守れるいちばん低い回転数まで測れていないため、カーブは入れませんでした（今のカーブのままです）。	MainWindow.AutoTune.cs:525
-7b75bea7	「{0}」に、自動で作ったカーブを {1} 本入れました（「元に戻す」で戻せます）。	MainWindow.AutoTune.cs:530
-b6e37608	カーブを見る	MainWindow.AutoTune.cs:531
-85bbd542	全プロファイルに適用しました（目標: {0}）。「元に戻す」で戻せます。	MainWindow.AutoTune.cs:556
+0d86f9d8	・全開でも目標の温度に近い PC では、そうした段がいくつも続くので、目安より長くかかることがあります。	MainWindow.AutoTune.cs:198
+8f35db7c	・ファンの音が大きくなったり小さくなったりします。重いアプリは閉じておいてください。	MainWindow.AutoTune.cs:199
+b940650e	・CPU は {0:F0}°C、GPU は {1:F0}°C に達したら、すぐに中止していつもの制御に戻します。	MainWindow.AutoTune.cs:200
+462bc50c	・結果は確かめてから適用するので、途中で中止しても設定は変わりません。	MainWindow.AutoTune.cs:201
+0b51d73d	自動セットアップを始めます（約 {0}〜{1} 分）。\n\n	MainWindow.AutoTune.cs:204
+aae4c566	「{0}」の特性を測っています…	MainWindow.AutoTune.cs:242
+4610da9f	GPU: 温度か使用率のセンサーが見つからないため、測れませんでした	MainWindow.AutoTune.cs:253
+fd03884c	CPU: 温度センサーが見つからないため、測れませんでした	MainWindow.AutoTune.cs:253
+6da30665	「{0}」の特性を測っています: {1}	MainWindow.AutoTune.cs:294
+847327ae	「{0}」の特性を測れませんでした: {1}	MainWindow.AutoTune.cs:302
+3f5571aa	「{0}」: {1:F0}% 未満で止まるため、最低回転数を {2:F0}% にしました	MainWindow.AutoTune.cs:314
+814a5f43	「{0}」: 特性を測りました（{1:F0}% 未満で停止・最大 {2:N0} rpm）	MainWindow.AutoTune.cs:315
+bbdc7d0b	現在 {0:F0}°C ／ ファン {1:F0}% ／ 落ち着く予測 {2:F0}°C	MainWindow.AutoTune.cs:339
+417196a4	現在 {0:F0}°C ／ ファン {1:F0}%	MainWindow.AutoTune.cs:341
+5d9f4450	現在 {0:F0}°C	MainWindow.AutoTune.cs:342
+64270fa4	{0}: 途中で終わり、目標を守れるいちばん低い回転数まで測れなかったため、カーブは作らず今のカーブのままにしました（{1}）	MainWindow.AutoTune.cs:371
+94396456	{0}: 途中で終わったため、測れた段だけでカーブを作りました（{1}）	MainWindow.AutoTune.cs:373
+f42e11b9	中止しました。いつもの制御に戻しました。	MainWindow.AutoTune.cs:394
+901a429f	カーブを作れるだけの測定ができませんでした。	MainWindow.AutoTune.cs:394
+d0b44b86	自動セットアップ: カーブを作れるだけの測定ができませんでした。	MainWindow.AutoTune.cs:395
+d6fd5420	中止しました。測れた分だけで作ったカーブを確かめて、適用するか選んでください。	MainWindow.AutoTune.cs:398
+b499b2f2	測定が終わりました。カーブを確かめて、適用するプロファイルを選んでください。	MainWindow.AutoTune.cs:399
+ccb1e668	自動セットアップの測定が終わりました。結果のカーブを確かめて適用してください。	MainWindow.AutoTune.cs:405
+8bbd848f	結果を見る	MainWindow.AutoTune.cs:405
+c66cfe16	室温が、自動セットアップで測ったときより約 {0:F0}°C 高くなっています。	MainWindow.AutoTune.cs:438
+5f83a291	CPU が休んでいるときの温度が、自動セットアップで測ったときより約 {0:F0}°C 高くなっています（室温が上がったようです）。	MainWindow.AutoTune.cs:439
+903dee0e	もう一度測ると、今の季節でも静かで安全なカーブにできます（約 30〜60 分）。	MainWindow.AutoTune.cs:440
+8d7a30b2	自動セットアップを開く	MainWindow.AutoTune.cs:441
+cd7e4f98	CPU（自動調整）	MainWindow.AutoTune.cs:447
+343dc6dc	GPU（自動調整）	MainWindow.AutoTune.cs:447
+59c5b033	{0} ・ 待機時 {1:F1}°C ・ 全力で負荷をかけたとき:	MainWindow.AutoTune.cs:482
+5ab01921	全開でも {0:F0}°C は守れません（冷却の強化を検討してください）	MainWindow.AutoTune.cs:487
+d5a051f9	{0:F0}°C を守るのに必要な回転数: {1:F0}% 以下（これより低い回転は測れていません）	MainWindow.AutoTune.cs:489
+d1e24e74	{0:F0}°C を守るのに必要な回転数: 約 {1:F0}%	MainWindow.AutoTune.cs:490
+0c8c7106	※ 目標を守れるいちばん低い回転数まで測れていないため、適用してもこのカーブは入れません（今のカーブのままです）	MainWindow.AutoTune.cs:493
+9e669da9	※ 途中で終わったため、測れた段だけで作っています（{0}）	MainWindow.AutoTune.cs:494
+19569812	※ ↑ の段は、測り終えたときもまだ温度が上がっていました。落ち着く温度を予測し、余裕を足して必要な回転数を決めています	MainWindow.AutoTune.cs:497
+5cbcfec8	※ 長い負荷で急に回り出さないよう、カーブは目標の 10°C 手前から少しずつ上げ、目標の 2°C 手前で {0:F0}% にしています	MainWindow.AutoTune.cs:499
+d63ad09b	プロファイル「{0}」が見つかりません。選び直してください。	MainWindow.AutoTune.cs:513
+e2a336cd	目標を守れるいちばん低い回転数まで測れていないため、カーブは入れませんでした（今のカーブのままです）。	MainWindow.AutoTune.cs:526
+7b75bea7	「{0}」に、自動で作ったカーブを {1} 本入れました（「元に戻す」で戻せます）。	MainWindow.AutoTune.cs:531
+b6e37608	カーブを見る	MainWindow.AutoTune.cs:532
+85bbd542	全プロファイルに適用しました（目標: {0}）。「元に戻す」で戻せます。	MainWindow.AutoTune.cs:557
 c8469f39	ファンの回転と LED の色を取り合うので、回転数が勝手に変わる・色が戻る・ちらつく原因になります。	MainWindow.Conflicts.cs:66
 949138bf	ファンの回転を取り合うので、回転数が勝手に変わる・設定が反映されない原因になります。	MainWindow.Conflicts.cs:67
 9e64c8b8	LED の色を取り合うので、色が勝手に戻る・ちらつく原因になります。	MainWindow.Conflicts.cs:68
@@ -1569,129 +1574,129 @@ d624abb5	青	MainWindow.Lighting.cs:98
 0592e9ca	オン	MainWindow.Lighting.cs:146
 1f9312b8	オフ	MainWindow.Lighting.cs:146
 b9b3d3ce	そのまま	MainWindow.Lighting.cs:151
-d68381ea	ファン {0}	MainWindow.Lighting.cs:189
-c9f1ad56	分けない	MainWindow.Lighting.cs:195
-eb409a51	{0} 台	MainWindow.Lighting.cs:196
-ce8e2c71	LED {0} 個	MainWindow.Lighting.cs:212
-55059eac	決めない（デバイスの中の並びで光る）	MainWindow.Lighting.cs:299
-0a0e4a97	{0} ・ {1}	MainWindow.Lighting.cs:314
-c14c8eef	自動（30 個以上で対称）	MainWindow.Lighting.cs:346
-87b3c1e5	4 回	MainWindow.Lighting.cs:352
-a3cdd021	8 回	MainWindow.Lighting.cs:352
-d156a2e0	12 回	MainWindow.Lighting.cs:352
-b36e663d	15 回	MainWindow.Lighting.cs:352
-e7e154a9	20 回	MainWindow.Lighting.cs:353
-0981fbf4	30 回	MainWindow.Lighting.cs:353
-9c06e78d	60 回	MainWindow.Lighting.cs:353
-cd131a9e	1 回	MainWindow.Lighting.cs:359
-165d9de3	2 回	MainWindow.Lighting.cs:359
-677e1948	3 回	MainWindow.Lighting.cs:359
-d94ab30a	5 回	MainWindow.Lighting.cs:359
-c1f61982	0 ミリ秒	MainWindow.Lighting.cs:372
-bb064292	20 ミリ秒	MainWindow.Lighting.cs:372
-a005fa30	40 ミリ秒	MainWindow.Lighting.cs:372
-5058b4c6	60 ミリ秒	MainWindow.Lighting.cs:372
-4ddb9494	80 ミリ秒	MainWindow.Lighting.cs:373
-82d5d569	100 ミリ秒	MainWindow.Lighting.cs:373
-64846588	150 ミリ秒	MainWindow.Lighting.cs:373
-18d8483c	200 ミリ秒	MainWindow.Lighting.cs:373
-6e3ebc87	ちかちか対策中（色が変わったときだけ送る）	MainWindow.Lighting.cs:454
-33747dd6	グラボ: 書き込みを最小限に（1 秒に最大 {0} 回）	MainWindow.Lighting.cs:455
-eb06c11b	グラボに直接書き込み（1 秒に最大 {0} 回{1}）	MainWindow.Lighting.cs:456
-47cc8c5f	・自動	MainWindow.Lighting.cs:456
-4295e02e	更新が遅いデバイス（1 秒に {0} 回{1}）	MainWindow.Lighting.cs:457
-a6d44dde	このグラボは、色を書き込むたびに一瞬ちかちかすることがあります（OpenRGB 1.1 の書き込み方が原因と考えられますが、この機種では確認中です）。書き込みを最小限にするため、明るさは変えず、色がはっきり変わったときだけ（0.25 秒以上あけて）送り、同じ色の送り直しもしません。レインボー（流れる）は止まった虹に、呼吸は固定色になります（光る場所ごとに 1 色しか出せないため）。音楽連動で音が止まったときは、色を 20 秒ごとに切り替えます。気になる場合は光り方を「固定色」にしてください	MainWindow.Lighting.cs:520
-0488c9d7	グラボの LED は、OpenRGB が 1 個ずつ書き込むため、1 回の色替えに 20〜200 ミリ秒ほどかかります。書き込みが続くと、ちかちかしたり遅れたりするので、書き込みを最小限にしています: 	MainWindow.Lighting.cs:522
-cf0c037b	明るさは一定（色の切り替えでビートを見せる）、色がはっきり変わったときだけ送る（1 秒に最大 5 回）、温度モードは温度の段が変わったときだけ切り替える、	MainWindow.Lighting.cs:523
-fb923916	レインボー（流れる）・呼吸は止まった虹・固定色（「虹・呼吸も動かす」で変えられます）、同じ色の送り直しは 60 秒ごと。	MainWindow.Lighting.cs:524
-8ed6eae0	ほかのデバイスとタイミングがずれるときは「早めに光らせる」で合わせてください	MainWindow.Lighting.cs:525
-965f43a6	このグラボは、OpenRGB を通さず、アプリが直接（NVIDIA の I2C で）書き込みます。1 色のゾーンは 1 回で書けて速く、明るさも音に合わせて変わります。	MainWindow.Lighting.cs:527
-0ac5666c	LED ごとに色が違うときは 1 回に約 35 ミリ秒かかるので、自動では 1 秒に 10 回まで送ります（ビートの瞬間は定期便を待たずに送ります）。	MainWindow.Lighting.cs:528
-c3734abc	右の「1 秒に送る回数」で変えられますが、増やすと CPU を多く使います。LED ごとに色が違うコマは、増やしても 1 秒に 14 回ほどが上限です（書き込みと同じ時間だけ休むため）	MainWindow.Lighting.cs:529
-8444c4be	メモリなど、基板の内側の配線（I2C）でつながる LED は、1 回送るのに時間がかかるため、自動では 1 秒に 8 回までにしています（右の「1 秒に送る回数」で変えられます）。音楽連動の色の切り替えは定期便を待たずにすぐ送ります。同じ色の送り直しは 60 秒ごとです	MainWindow.Lighting.cs:530
-2a5ce6d5	自動（全体の設定）	MainWindow.Lighting.cs:719
-f73d92df	消灯（LED を消す）	MainWindow.Lighting.cs:941
-faccb7c6	固定色（「色」で選んだ色にする）	MainWindow.Lighting.cs:942
-8261ae67	そのまま（最後の色で止まる）	MainWindow.Lighting.cs:943
-5812e0db	「色と明るさ」で選んだ色だけで光ります。色は変わらず、音に合わせて明るさだけが変わります	MainWindow.Lighting.cs:1056
-a3ff6ad5	「色と明るさ」で選んだ色と、その両隣の色で光ります	MainWindow.Lighting.cs:1058
-b4e8382b	自動（先読み）	MainWindow.Lighting.cs:1077
-3084a002	曲のテンポをつかんだら、次のビートを先読みして遅れなく光らせます（おすすめ）	MainWindow.Lighting.cs:1077
-90659e1d	キックだけ	MainWindow.Lighting.cs:1078
-86ca4d12	先読みはせず、バスドラムが鳴ったときだけ光ります。テンポが変わる曲向け	MainWindow.Lighting.cs:1078
-12e78249	テンポもビートも使わず、音の大きさだけで光ります	MainWindow.Lighting.cs:1079
-80f08891	パレットの色で、ゆっくり色が移り変わります	MainWindow.Lighting.cs:1089
-df788b17	「色」で選んだ色が、ゆっくり明るくなったり暗くなったりします	MainWindow.Lighting.cs:1090
-680555ce	「色」で選んだ色で光り続けます	MainWindow.Lighting.cs:1091
-3b1d43a4	音が止まったら LED を消します	MainWindow.Lighting.cs:1092
-25525b81	{0}（{1}）	MainWindow.Lighting.cs:1102
-bb1834e5	下の設定を自分で調整した状態です。ほかのプリセットを選ぶと、その組み合わせに戻ります	MainWindow.Lighting.cs:1108
-9409032e	作業中や夜に。楽器に合わせて、控えめにやわらかく光ります	MainWindow.Lighting.cs:1113
-9df36e7d	迷ったらこれ。低音に合わせて気持ちよく脈打ちます	MainWindow.Lighting.cs:1114
-4beab2e2	ドラムのたびに光の輪が広がる、にぎやかな光り方です	MainWindow.Lighting.cs:1115
-f6ac23cd	ビートごとに強く色が切り替わる、いちばん激しい光り方です	MainWindow.Lighting.cs:1116
-b7e7d574	LED の並びに低音〜高音を並べて、音を目で見る光り方です	MainWindow.Lighting.cs:1117
-355fd781	{0}\n光り方: {1} ・ 強さ: {2} ・ 色: {3}	MainWindow.Lighting.cs:1120
-67f5dc44	\n（「激しい点滅を抑える」をオフにすると、さらに激しく点滅します）	MainWindow.Lighting.cs:1121
-e3c74af7	ゆったり穏やか。色は小節ごとにゆっくり変わります	MainWindow.Lighting.cs:1131
-8265bcd4	ほどよい反応。色は 2 拍ごとに変わります	MainWindow.Lighting.cs:1132
-39194da9	キビキビ反応。色は 1 拍ごとに変わります	MainWindow.Lighting.cs:1133
-283c2191	最大の反応。色は 1 拍ごとに一瞬で変わり、小節の頭を強調します	MainWindow.Lighting.cs:1134
-899bfdf5	{0}\n選ぶと: 反応の速さ {1:F0} ms ・ 滑らかさ {2:F0} ms ・ メリハリ {3:F0}% ・ いちばん暗いとき {4:F0}%	MainWindow.Lighting.cs:1137
-782c7098	いまは半分のテンポ	MainWindow.Lighting.cs:1284
-3da3fc0d	いまは 2 倍のテンポ	MainWindow.Lighting.cs:1284
-587c7525	すべて初期値です（強さ「{0}」の値）	MainWindow.Lighting.cs:1383
-08d68b95	初期値から変えている値: 	MainWindow.Lighting.cs:1384
-57a4e475	反応のしかたの値を初期値に戻しました。右上の「元に戻す」で、戻す前の値にできます。	MainWindow.Lighting.cs:1399
-6d49db83	激しい点滅を許可しますか？\n\n強い光の点滅は、光に敏感な方の体調（光過敏性発作など）に影響することがあります。	MainWindow.Lighting.cs:1416
-91f616cf	気分が悪くなったら、すぐに「激しい点滅を抑える」をオンに戻してください。	MainWindow.Lighting.cs:1417
-165c4145	接続できました。{0} 個のデバイスが見つかりました。	MainWindow.Lighting.cs:1480
-3757a4b4	「OpenRGB と連携する」をオンにすると始まります	MainWindow.Lighting.cs:1480
-dfa4bc90	数秒たってから、もう一度「接続テスト」を押してください。	MainWindow.Lighting.cs:1489
-63c6c61a	接続できません: {0}	MainWindow.Lighting.cs:1490
-08b50e4e	接続先の PC で OpenRGB を起動して「SDK Server」タブの「Start Server」を押してから、もう一度試してください。	MainWindow.Lighting.cs:1498
-d54dd85f	OpenRGB は動いていますが、SDK サーバーが応えません。OpenRGB の「SDK Server」タブで「Start Server」を押すか、デバイスを探し終わるまで待ってから、もう一度試してください。	MainWindow.Lighting.cs:1501
-ed4a4a84	OpenRGB のサービスが無効になっています。OpenRGB を起動して「SDK Server」タブの「Start Server」を押してから、もう一度試してください。	MainWindow.Lighting.cs:1503
-fe396d5d	OpenRGB を起動して「SDK Server」タブの「Start Server」を押してから、もう一度試してください。	MainWindow.Lighting.cs:1506
-44b1af0b	ブラウザーを開けませんでした: {0}	MainWindow.Lighting.cs:1515
-23ecbb88	「OpenRGB と連携する」がオフです。オンにすると接続します	MainWindow.Lighting.cs:1525
-f8d56f66	オフ（「OpenRGB と連携する」をオンにすると、LED の色を変え始めます）	MainWindow.Lighting.cs:1552
-dabf7260	デバイスの一覧を読み込んでから選べます。上の「接続テスト」を押してください	MainWindow.Lighting.cs:1733
-70f103b7	少なくとも 1 つは選んでください（LED を消したいときは、上の「OpenRGB と連携する」をオフにします）	MainWindow.Lighting.cs:1760
-355efac9	いま見つからないデバイスの設定も残してあります（つなぎ直すと元どおりに使えます）: {0}	MainWindow.Lighting.cs:1808
-b8946100	覚えた曲: {0} 曲	MainWindow.Lighting.cs:1836
-e8d98a10	覚えた曲の拍をすべて消しますか？（曲を聴けば、また覚えます）	MainWindow.Lighting.cs:1841
-49610d95	音を出しているアプリを探しています…	MainWindow.Lighting.cs:1854
-937d0bba	　（音が出ています）	MainWindow.Lighting.cs:1880
-bd2b75f3	　（再生中）	MainWindow.Lighting.cs:1880
-e197ab2d	アプリが見つかりません。曲を再生してから、もう一度押してください	MainWindow.Lighting.cs:1891
-8dc805b8	同期テストは、「OpenRGB と連携する」がオンで、光り方が「音楽連動」のときに使えます。	MainWindow.Lighting.cs:1960
-1071825a	クリック音を鳴らせませんでした	MainWindow.Lighting.cs:1967
-9fb33dc5	0.6 秒ごとに「カチッ」と鳴り、LED が白く光ります。光が音より早ければ「+」、遅ければ「−」で、音と光がそろうところを探してください。	MainWindow.Lighting.cs:1975
-462dc044	もう一度押すか、この画面を離れると止まります。	MainWindow.Lighting.cs:1976
-8cd7762f	{0} が動いています。同じ LED を操作するので、色が勝手に戻る・ちらつく・ほかのデバイスとそろわない原因になります。	MainWindow.Lighting.cs:2050
-55b403e0	そのソフトの LED の制御（ライティング）を止めるか、終了してください（Lian Li の L-Connect は、ファンの回転だけ使う設定にできます）。	MainWindow.Lighting.cs:2051
-caf81aa5	OpenRGB の設定で「Shared SMBus Access」（SMBus をほかのソフトと共有する）がオフになっています。	MainWindow.Lighting.cs:2054
-7051883b	このアプリはメモリの温度を同じ配線（SMBus）で読むので、ぶつかって温度が読めなくなることがあります。	MainWindow.Lighting.cs:2055
-2810f408	OpenRGB の Settings で「Shared SMBus Access」をオンにして、OpenRGB を起動し直してください（または、設定 →「メモリの温度を読む」をオフに）。	MainWindow.Lighting.cs:2056
-0b102823	\n設定ファイル: {0}	MainWindow.Lighting.cs:2057
-7c87a784	 ・ 	MainWindow.Lighting.cs:2217
-cde5d20f	「OpenRGB と連携する」をオンにすると、音の取り込みが始まります	MainWindow.Lighting.cs:2229
-37b53bcd	{0}（{1} の音だけに反応）	MainWindow.Lighting.cs:2231
-8e13b3ed	\n聞いている出力先: {0}	MainWindow.Lighting.cs:2237
-67520391	+{0} ms にする	MainWindow.Lighting.cs:2247
-a33ee710	音の取り込みを準備しています…	MainWindow.Lighting.cs:2260
-aeb57d02	音楽連動で OpenRGB と連携しているときに表示します	MainWindow.Lighting.cs:2260
-6a7d3717	テンポ: 使わない	MainWindow.Lighting.cs:2268
-d9cb0d66	音の大きさだけで光っています	MainWindow.Lighting.cs:2269
-8d9ab8cc	キックに合わせて光っています	MainWindow.Lighting.cs:2275
-58c9b655	テンポをつかんでいます（確かさ {0:F0}%）	MainWindow.Lighting.cs:2276
-7ddda7d0	テンポ検出中…	MainWindow.Lighting.cs:2280
-12235fc4	候補 {0:F0} BPM（確かさ {1:F0}%）	MainWindow.Lighting.cs:2282
-f689911d	ビートがはっきりした曲なら、数秒でテンポをつかみます	MainWindow.Lighting.cs:2283
-64ff1784	音量 {0} ・ 基準 {1:F0} dBFS	MainWindow.Lighting.cs:2292
-87c8c605	● 音を検出しています	MainWindow.Lighting.cs:2293
-eafa50be	○ 無音（音が鳴ると反応します）	MainWindow.Lighting.cs:2293
+d68381ea	ファン {0}	MainWindow.Lighting.cs:192
+c9f1ad56	分けない	MainWindow.Lighting.cs:198
+eb409a51	{0} 台	MainWindow.Lighting.cs:199
+ce8e2c71	LED {0} 個	MainWindow.Lighting.cs:215
+55059eac	決めない（デバイスの中の並びで光る）	MainWindow.Lighting.cs:302
+0a0e4a97	{0} ・ {1}	MainWindow.Lighting.cs:317
+c14c8eef	自動（30 個以上で対称）	MainWindow.Lighting.cs:349
+87b3c1e5	4 回	MainWindow.Lighting.cs:355
+a3cdd021	8 回	MainWindow.Lighting.cs:355
+d156a2e0	12 回	MainWindow.Lighting.cs:355
+b36e663d	15 回	MainWindow.Lighting.cs:355
+e7e154a9	20 回	MainWindow.Lighting.cs:356
+0981fbf4	30 回	MainWindow.Lighting.cs:356
+9c06e78d	60 回	MainWindow.Lighting.cs:356
+cd131a9e	1 回	MainWindow.Lighting.cs:362
+165d9de3	2 回	MainWindow.Lighting.cs:362
+677e1948	3 回	MainWindow.Lighting.cs:362
+d94ab30a	5 回	MainWindow.Lighting.cs:362
+c1f61982	0 ミリ秒	MainWindow.Lighting.cs:375
+bb064292	20 ミリ秒	MainWindow.Lighting.cs:375
+a005fa30	40 ミリ秒	MainWindow.Lighting.cs:375
+5058b4c6	60 ミリ秒	MainWindow.Lighting.cs:375
+4ddb9494	80 ミリ秒	MainWindow.Lighting.cs:376
+82d5d569	100 ミリ秒	MainWindow.Lighting.cs:376
+64846588	150 ミリ秒	MainWindow.Lighting.cs:376
+18d8483c	200 ミリ秒	MainWindow.Lighting.cs:376
+6e3ebc87	ちかちか対策中（色が変わったときだけ送る）	MainWindow.Lighting.cs:469
+33747dd6	グラボ: 書き込みを最小限に（1 秒に最大 {0} 回）	MainWindow.Lighting.cs:470
+eb06c11b	グラボに直接書き込み（1 秒に最大 {0} 回{1}）	MainWindow.Lighting.cs:471
+47cc8c5f	・自動	MainWindow.Lighting.cs:471
+4295e02e	更新が遅いデバイス（1 秒に {0} 回{1}）	MainWindow.Lighting.cs:472
+a6d44dde	このグラボは、色を書き込むたびに一瞬ちかちかすることがあります（OpenRGB 1.1 の書き込み方が原因と考えられますが、この機種では確認中です）。書き込みを最小限にするため、明るさは変えず、色がはっきり変わったときだけ（0.25 秒以上あけて）送り、同じ色の送り直しもしません。レインボー（流れる）は止まった虹に、呼吸は固定色になります（光る場所ごとに 1 色しか出せないため）。音楽連動で音が止まったときは、色を 20 秒ごとに切り替えます。気になる場合は光り方を「固定色」にしてください	MainWindow.Lighting.cs:535
+0488c9d7	グラボの LED は、OpenRGB が 1 個ずつ書き込むため、1 回の色替えに 20〜200 ミリ秒ほどかかります。書き込みが続くと、ちかちかしたり遅れたりするので、書き込みを最小限にしています: 	MainWindow.Lighting.cs:537
+cf0c037b	明るさは一定（色の切り替えでビートを見せる）、色がはっきり変わったときだけ送る（1 秒に最大 5 回）、温度モードは温度の段が変わったときだけ切り替える、	MainWindow.Lighting.cs:538
+fb923916	レインボー（流れる）・呼吸は止まった虹・固定色（「虹・呼吸も動かす」で変えられます）、同じ色の送り直しは 60 秒ごと。	MainWindow.Lighting.cs:539
+8ed6eae0	ほかのデバイスとタイミングがずれるときは「早めに光らせる」で合わせてください	MainWindow.Lighting.cs:540
+965f43a6	このグラボは、OpenRGB を通さず、アプリが直接（NVIDIA の I2C で）書き込みます。1 色のゾーンは 1 回で書けて速く、明るさも音に合わせて変わります。	MainWindow.Lighting.cs:542
+0ac5666c	LED ごとに色が違うときは 1 回に約 35 ミリ秒かかるので、自動では 1 秒に 10 回まで送ります（ビートの瞬間は定期便を待たずに送ります）。	MainWindow.Lighting.cs:543
+c3734abc	右の「1 秒に送る回数」で変えられますが、増やすと CPU を多く使います。LED ごとに色が違うコマは、増やしても 1 秒に 14 回ほどが上限です（書き込みと同じ時間だけ休むため）	MainWindow.Lighting.cs:544
+8444c4be	メモリなど、基板の内側の配線（I2C）でつながる LED は、1 回送るのに時間がかかるため、自動では 1 秒に 8 回までにしています（右の「1 秒に送る回数」で変えられます）。音楽連動の色の切り替えは定期便を待たずにすぐ送ります。同じ色の送り直しは 60 秒ごとです	MainWindow.Lighting.cs:545
+2a5ce6d5	自動（全体の設定）	MainWindow.Lighting.cs:734
+f73d92df	消灯（LED を消す）	MainWindow.Lighting.cs:956
+faccb7c6	固定色（「色」で選んだ色にする）	MainWindow.Lighting.cs:957
+8261ae67	そのまま（最後の色で止まる）	MainWindow.Lighting.cs:958
+5812e0db	「色と明るさ」で選んだ色だけで光ります。色は変わらず、音に合わせて明るさだけが変わります	MainWindow.Lighting.cs:1071
+a3ff6ad5	「色と明るさ」で選んだ色と、その両隣の色で光ります	MainWindow.Lighting.cs:1073
+b4e8382b	自動（先読み）	MainWindow.Lighting.cs:1088
+3084a002	曲のテンポをつかんだら、次のビートを先読みして遅れなく光らせます（おすすめ）	MainWindow.Lighting.cs:1088
+90659e1d	キックだけ	MainWindow.Lighting.cs:1089
+86ca4d12	先読みはせず、バスドラムが鳴ったときだけ光ります。テンポが変わる曲向け	MainWindow.Lighting.cs:1089
+12e78249	テンポもビートも使わず、音の大きさだけで光ります	MainWindow.Lighting.cs:1090
+80f08891	パレットの色で、ゆっくり色が移り変わります	MainWindow.Lighting.cs:1100
+df788b17	「色」で選んだ色が、ゆっくり明るくなったり暗くなったりします	MainWindow.Lighting.cs:1101
+680555ce	「色」で選んだ色で光り続けます	MainWindow.Lighting.cs:1102
+3b1d43a4	音が止まったら LED を消します	MainWindow.Lighting.cs:1103
+25525b81	{0}（{1}）	MainWindow.Lighting.cs:1113
+bb1834e5	下の設定を自分で調整した状態です。ほかのプリセットを選ぶと、その組み合わせに戻ります	MainWindow.Lighting.cs:1119
+9409032e	作業中や夜に。楽器に合わせて、控えめにやわらかく光ります	MainWindow.Lighting.cs:1124
+9df36e7d	迷ったらこれ。低音に合わせて気持ちよく脈打ちます	MainWindow.Lighting.cs:1125
+4beab2e2	ドラムのたびに光の輪が広がる、にぎやかな光り方です	MainWindow.Lighting.cs:1126
+f6ac23cd	ビートごとに強く色が切り替わる、いちばん激しい光り方です	MainWindow.Lighting.cs:1127
+b7e7d574	LED の並びに低音〜高音を並べて、音を目で見る光り方です	MainWindow.Lighting.cs:1128
+355fd781	{0}\n光り方: {1} ・ 強さ: {2} ・ 色: {3}	MainWindow.Lighting.cs:1131
+67f5dc44	\n（「激しい点滅を抑える」をオフにすると、さらに激しく点滅します）	MainWindow.Lighting.cs:1132
+e3c74af7	ゆったり穏やか。色は小節ごとにゆっくり変わります	MainWindow.Lighting.cs:1142
+8265bcd4	ほどよい反応。色は 2 拍ごとに変わります	MainWindow.Lighting.cs:1143
+39194da9	キビキビ反応。色は 1 拍ごとに変わります	MainWindow.Lighting.cs:1144
+283c2191	最大の反応。色は 1 拍ごとに一瞬で変わり、小節の頭を強調します	MainWindow.Lighting.cs:1145
+899bfdf5	{0}\n選ぶと: 反応の速さ {1:F0} ms ・ 滑らかさ {2:F0} ms ・ メリハリ {3:F0}% ・ いちばん暗いとき {4:F0}%	MainWindow.Lighting.cs:1148
+782c7098	いまは半分のテンポ	MainWindow.Lighting.cs:1295
+3da3fc0d	いまは 2 倍のテンポ	MainWindow.Lighting.cs:1295
+587c7525	すべて初期値です（強さ「{0}」の値）	MainWindow.Lighting.cs:1394
+08d68b95	初期値から変えている値: 	MainWindow.Lighting.cs:1395
+57a4e475	反応のしかたの値を初期値に戻しました。右上の「元に戻す」で、戻す前の値にできます。	MainWindow.Lighting.cs:1410
+6d49db83	激しい点滅を許可しますか？\n\n強い光の点滅は、光に敏感な方の体調（光過敏性発作など）に影響することがあります。	MainWindow.Lighting.cs:1427
+91f616cf	気分が悪くなったら、すぐに「激しい点滅を抑える」をオンに戻してください。	MainWindow.Lighting.cs:1428
+165c4145	接続できました。{0} 個のデバイスが見つかりました。	MainWindow.Lighting.cs:1491
+3757a4b4	「OpenRGB と連携する」をオンにすると始まります	MainWindow.Lighting.cs:1491
+dfa4bc90	数秒たってから、もう一度「接続テスト」を押してください。	MainWindow.Lighting.cs:1500
+63c6c61a	接続できません: {0}	MainWindow.Lighting.cs:1501
+08b50e4e	接続先の PC で OpenRGB を起動して「SDK Server」タブの「Start Server」を押してから、もう一度試してください。	MainWindow.Lighting.cs:1509
+d54dd85f	OpenRGB は動いていますが、SDK サーバーが応えません。OpenRGB の「SDK Server」タブで「Start Server」を押すか、デバイスを探し終わるまで待ってから、もう一度試してください。	MainWindow.Lighting.cs:1512
+ed4a4a84	OpenRGB のサービスが無効になっています。OpenRGB を起動して「SDK Server」タブの「Start Server」を押してから、もう一度試してください。	MainWindow.Lighting.cs:1514
+fe396d5d	OpenRGB を起動して「SDK Server」タブの「Start Server」を押してから、もう一度試してください。	MainWindow.Lighting.cs:1517
+44b1af0b	ブラウザーを開けませんでした: {0}	MainWindow.Lighting.cs:1526
+23ecbb88	「OpenRGB と連携する」がオフです。オンにすると接続します	MainWindow.Lighting.cs:1536
+f8d56f66	オフ（「OpenRGB と連携する」をオンにすると、LED の色を変え始めます）	MainWindow.Lighting.cs:1563
+dabf7260	デバイスの一覧を読み込んでから選べます。上の「接続テスト」を押してください	MainWindow.Lighting.cs:1752
+70f103b7	少なくとも 1 つは選んでください（LED を消したいときは、上の「OpenRGB と連携する」をオフにします）	MainWindow.Lighting.cs:1779
+355efac9	いま見つからないデバイスの設定も残してあります（つなぎ直すと元どおりに使えます）: {0}	MainWindow.Lighting.cs:1842
+b8946100	覚えた曲: {0} 曲	MainWindow.Lighting.cs:1870
+e8d98a10	覚えた曲の拍をすべて消しますか？（曲を聴けば、また覚えます）	MainWindow.Lighting.cs:1875
+49610d95	音を出しているアプリを探しています…	MainWindow.Lighting.cs:1888
+937d0bba	　（音が出ています）	MainWindow.Lighting.cs:1914
+bd2b75f3	　（再生中）	MainWindow.Lighting.cs:1914
+e197ab2d	アプリが見つかりません。曲を再生してから、もう一度押してください	MainWindow.Lighting.cs:1925
+8dc805b8	同期テストは、「OpenRGB と連携する」がオンで、光り方が「音楽連動」のときに使えます。	MainWindow.Lighting.cs:1994
+1071825a	クリック音を鳴らせませんでした	MainWindow.Lighting.cs:2001
+9fb33dc5	0.6 秒ごとに「カチッ」と鳴り、LED が白く光ります。光が音より早ければ「+」、遅ければ「−」で、音と光がそろうところを探してください。	MainWindow.Lighting.cs:2009
+462dc044	もう一度押すか、この画面を離れると止まります。	MainWindow.Lighting.cs:2010
+8cd7762f	{0} が動いています。同じ LED を操作するので、色が勝手に戻る・ちらつく・ほかのデバイスとそろわない原因になります。	MainWindow.Lighting.cs:2084
+55b403e0	そのソフトの LED の制御（ライティング）を止めるか、終了してください（Lian Li の L-Connect は、ファンの回転だけ使う設定にできます）。	MainWindow.Lighting.cs:2085
+caf81aa5	OpenRGB の設定で「Shared SMBus Access」（SMBus をほかのソフトと共有する）がオフになっています。	MainWindow.Lighting.cs:2088
+7051883b	このアプリはメモリの温度を同じ配線（SMBus）で読むので、ぶつかって温度が読めなくなることがあります。	MainWindow.Lighting.cs:2089
+2810f408	OpenRGB の Settings で「Shared SMBus Access」をオンにして、OpenRGB を起動し直してください（または、設定 →「メモリの温度を読む」をオフに）。	MainWindow.Lighting.cs:2090
+0b102823	\n設定ファイル: {0}	MainWindow.Lighting.cs:2091
+7c87a784	 ・ 	MainWindow.Lighting.cs:2251
+cde5d20f	「OpenRGB と連携する」をオンにすると、音の取り込みが始まります	MainWindow.Lighting.cs:2263
+37b53bcd	{0}（{1} の音だけに反応）	MainWindow.Lighting.cs:2265
+8e13b3ed	\n聞いている出力先: {0}	MainWindow.Lighting.cs:2271
+67520391	+{0} ms にする	MainWindow.Lighting.cs:2281
+a33ee710	音の取り込みを準備しています…	MainWindow.Lighting.cs:2294
+aeb57d02	音楽連動で OpenRGB と連携しているときに表示します	MainWindow.Lighting.cs:2294
+6a7d3717	テンポ: 使わない	MainWindow.Lighting.cs:2302
+d9cb0d66	音の大きさだけで光っています	MainWindow.Lighting.cs:2303
+8d9ab8cc	キックに合わせて光っています	MainWindow.Lighting.cs:2309
+58c9b655	テンポをつかんでいます（確かさ {0:F0}%）	MainWindow.Lighting.cs:2310
+7ddda7d0	テンポ検出中…	MainWindow.Lighting.cs:2314
+12235fc4	候補 {0:F0} BPM（確かさ {1:F0}%）	MainWindow.Lighting.cs:2316
+f689911d	ビートがはっきりした曲なら、数秒でテンポをつかみます	MainWindow.Lighting.cs:2317
+64ff1784	音量 {0} ・ 基準 {1:F0} dBFS	MainWindow.Lighting.cs:2326
+87c8c605	● 音を検出しています	MainWindow.Lighting.cs:2327
+eafa50be	○ 無音（音が鳴ると反応します）	MainWindow.Lighting.cs:2327
 8117844a	CPU ・ {0}	MainWindow.Monitoring.cs:41
 2a0c461e	GPU ・ {0}	MainWindow.Monitoring.cs:68
 7df797d5	VRAM（ビデオメモリ）	MainWindow.Monitoring.cs:94
@@ -1859,12 +1864,12 @@ ee9c1f57	ファンの特性と、CPU・GPU に負荷をかけたときの温度�
 acea69f7	このPCで検出されたすべての温度・回転数・制御チャネルと、仮想センサー	MainWindow.xaml.cs:533
 7626e5f7	プロファイル・自動切り替え・起動方法・制御全体の動作	MainWindow.xaml.cs:534
 d3bf5d86	DRY RUN を解除しました。ファンの制御を始めています。	MainWindow.xaml.cs:571
-81d7e612	Zeph-Iris 見張り	Program.cs:31
-ad924bfa	Zeph-Iris の復旧	Program.cs:62
-97339d69	前の版に戻せるのは、アプリのフォルダーの previous にある ZephIrisRecovery.exe からだけです。	Program.cs:76
-ff6a2182	Zeph-Iris を前の版 {0} に戻しますか？（いまの版 {1}）\n\n動いている Zeph-Iris を終了し（ファンは BIOS の設定に戻ります）、前の版の exe と、更新する前の設定に戻してから起動します。いまの設定は、戻す前に backups フォルダーに取っておきます（設定 →「安全・バックアップ」から戻せます）。	Program.cs:82
-e988c5bd	手で前の版に戻しました。	Program.cs:84
-d3cc94cf	前の版に戻せませんでした（{0}）。	Program.cs:89
+81d7e612	Zeph-Iris 見張り	Program.cs:33
+ad924bfa	Zeph-Iris の復旧	Program.cs:67
+97339d69	前の版に戻せるのは、アプリのフォルダーの previous にある ZephIrisRecovery.exe からだけです。	Program.cs:81
+ff6a2182	Zeph-Iris を前の版 {0} に戻しますか？（いまの版 {1}）\n\n動いている Zeph-Iris を終了し（ファンは BIOS の設定に戻ります）、前の版の exe と、更新する前の設定に戻してから起動します。いまの設定は、戻す前に backups フォルダーに取っておきます（設定 →「安全・バックアップ」から戻せます）。	Program.cs:87
+e988c5bd	手で前の版に戻しました。	Program.cs:89
+d3cc94cf	前の版に戻せませんでした（{0}）。	Program.cs:94
 0788f8eb	背面	UI/Controls/CasePreview.cs:59
 c85ab318	前	UI/Controls/CasePreview.cs:60
 0f616edd	上	UI/Controls/CasePreview.cs:61

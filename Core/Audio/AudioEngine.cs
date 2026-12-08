@@ -693,10 +693,11 @@ public sealed class AudioEngine
             _trackerOn = true;
             double odf = activity >= OnsetDetector.MinActivity ? _onsets.Odf : 0;
             double low = activity >= OnsetDetector.MinActivity ? _onsets.Low : 0;
+            double mid = activity >= OnsetDetector.MinActivity ? _onsets.Mid : 0;
             // 小節の頭の判定には、キックの包絡線の大きさ（振幅。強く叩いた拍ほど大きい）を使う
             double accent = Math.Pow(10, _kick.HopDb / 20);
-            _tracker.Process(odf, low, accent, _onsets.LowFired, open, tHop, s.TempoFactor);
-            Assist?.Tick(tHop, _tracker, open, odf, low);
+            _tracker.Process(odf, low, accent, _onsets.LowFired, open, tHop, s.TempoFactor, mid);
+            Assist?.Tick(tHop, _tracker, open, odf, low, mid);
             var b = _tracker.Published;
             if (!ReferenceEquals(b, Beat)) Beat = b;
         }

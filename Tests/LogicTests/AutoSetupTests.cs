@@ -36,8 +36,32 @@ public static class AutoSetupTests
         T.Check(AutoSetupPlan.EstimateMinutes(steps) == (int)Math.Ceiling((2 * AutoSetupPlan.CalibrateSec + 2 * AutoSetupPlan.TuneSec) / 60),
             "estimate sums the steps");
         T.Check(AutoSetupPlan.EstimateLongMinutes(steps) > AutoSetupPlan.EstimateMinutes(steps)
-                && AutoSetupPlan.TuneLongSec >= AutoTuner.DecisiveMaxHold.TotalSeconds + 6 * AutoTuner.MaxHold.TotalSeconds,
-            "long estimate (liquid cooler) covers the longest step plus the other steps");
+                && AutoSetupPlan.TuneLongSec >= 3 * AutoTuner.DecisiveMaxHold.TotalSeconds + 4 * AutoTuner.MaxHold.TotalSeconds,
+            "long estimate (liquid cooler) covers three of the longest steps plus the other steps");
+    }
+
+    /// <summary>
+    /// はじめの設定の案内と、配布の説明書の所要時間が、README・測り直しのお知らせと同じ「約 30〜60 分」
+    /// （6.15.11 で測る時間が長くなったのに、案内は「約 20〜30 分」のままだった）
+    /// </summary>
+    public static void TestDurationTextsAgree()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d is not null && !File.Exists(Path.Combine(d.FullName, "ProFanController.csproj"))) d = d.Parent;
+        T.Check(d is not null, "repository root found");
+        if (d is null) return;
+        foreach (var (file, want) in new[]
+                 {
+                     ("UI/SetupWizard.xaml", "約 30〜60 分"),
+                     ("Distribution/はじめにお読みください.txt", "約 30〜60 分"),
+                     ("Distribution/README_en.txt", "about 30-60 minutes"),
+                     ("Assets/Lang/en.txt", "\"Auto setup\" page to build the quietest curves that suit this PC (about 30–60 min"),
+                 })
+        {
+            string text = File.ReadAllText(Path.Combine(d.FullName, file));
+            T.Check(text.Contains(want) && !text.Contains("20〜30 分") && !text.Contains("20-30 minutes") && !text.Contains("20–30 min"),
+                $"{file}: says {want}, not 20–30 min");
+        }
     }
 
     private sealed class FakeLoad : ILoadGenerator

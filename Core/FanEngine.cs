@@ -454,7 +454,14 @@ public sealed class FanEngine : IDisposable
             catch (Exception ex) { Logger.Warn($"見張りプロセス用のイベントを作れません: {ex.Message}"); }
             HookGuardEvents();
 
-            OpenHardware(ClockMs());
+            // グラフィックスドライバーの入れ替えの途中に起動したとき（入れ替えで落ちて、見張りが起動し直したなど）は、落ち着いてから開く
+            if (DisplayDriverWatch.Unsettled || HardwareHub.ReopenUnsafe)
+            {
+                _reopenAtMs = ClockMs();
+                SetHealth(EngineHealth.Recovering, L("ハードウェアを確認し直しています"));
+                Logger.Info("グラフィックスドライバーの入れ替えが落ち着くのを待ってから、ハードウェアを開きます");
+            }
+            else OpenHardware(ClockMs());
             // 最初の周期でファンに書き込む前に 1 回知らせる（見張りは最初の合図を受けてから止まりを数えるので、
             // 最初の周期の途中で止まったときも、安全な回転数にできるように）
             try { _heartbeat?.Set(); } catch { /* 見張りがいなくても制御は続ける */ }
@@ -685,6 +692,9 @@ public sealed class FanEngine : IDisposable
     private void TickRecovering(long nowMs)
     {
         if (nowMs < _reopenAtMs) return;
+        // グラフィックスドライバーの入れ替え中に開くと、GPU を調べるところで落ちることがある。落ち着くまで待つ。
+        // このプロセスで開いたあとに入れ替わったときは、開き直さない（LHM の NVML は前のセッションのまま。App がアプリを起動し直す）
+        if (DisplayDriverWatch.Unsettled || HardwareHub.ReopenUnsafe) return;
         OpenHardware(nowMs);
     }
 
@@ -942,7 +952,9 @@ public sealed class FanEngine : IDisposable
         }
         TickOrphanIdentify(nowMs);
 
-        if (failedHw > 0) SetHealth(EngineHealth.Degraded, L($"{failedHw} 個の部品が読めません"));
+        // ドライバーの入れ替え中は GPU を読まない（GPU の温度で回すファンは、安全のため強めに回る。落ち着いたら App がアプリを起動し直す）
+        if (hub is HardwareHub && HardwareHub.AnyGpuHeld) SetHealth(EngineHealth.Degraded, L("グラフィックスドライバーの入れ替え中（GPU の温度は読んでいません）"));
+        else if (failedHw > 0) SetHealth(EngineHealth.Degraded, L($"{failedHw} 個の部品が読めません"));
         else if (fanTrouble) SetHealth(EngineHealth.Degraded, L("一部のファンでエラー"));
         else SetHealth(EngineHealth.Ok, L("制御中"));
 

@@ -252,7 +252,9 @@ public sealed class SongMemory
     /// 前後 GridSpanSec 秒の覚えた拍に「時刻 = a + 番号 × 周期」の直線を当てはめる（曲の中でテンポが変わっても追える）。
     /// 間隔がそろっていない（拍の間の音が混じった・抜けが多い）ところでは使わない
     /// </summary>
-    public (double Period, double BeatT)? GridAt(double t)
+    public (double Period, double BeatT)? GridAt(double t) => GridAt(t, lightingTempo: false);
+
+    internal (double Period, double BeatT)? GridAt(double t, bool lightingTempo)
     {
         if (!Aligned) return null;
         double origin = _songStartT + _offset, rel = t - origin;
@@ -260,7 +262,11 @@ public sealed class SongMemory
         if (FitGrid(b) is not { } g) return null;
         // rel 以前でいちばん近い拍
         double k = Math.Floor((rel - g.A) / g.Period);
-        return (g.Period, origin + g.A + k * g.Period);
+        double last = g.A + k * g.Period;
+        if (!lightingTempo) return (g.Period, origin + last);
+        var downs = _known.Downbeats.Where(x => x >= rel - GridSpanSec && x <= rel + GridSpanSec).Select(x => (double)x).ToList();
+        var grid = BeatAssist.FoldSlow(BeatAssist.HalveFast(g.Period, last, downs));
+        return (grid.Period, origin + grid.BeatT);
     }
 
     /// <summary>覚えた拍から拍の並びを求めるときに見る幅（前後の秒）</summary>
@@ -276,6 +282,7 @@ public sealed class SongMemory
         double med = ibi[ibi.Count / 2];
         if (!(med > 0) || ibi.Count(d => Math.Abs(d / med - 1) < 0.1) < 0.75 * ibi.Count) return null;
         var k = b.Select(x => Math.Round((x - b[0]) / med)).ToList();
+        if (b.Count < BeatAssist.MinGridCover * (k[^1] + 1)) return null;
         double mk = k.Average(), mt = b.Average(), sxy = 0, sxx = 0;
         for (int i = 0; i < b.Count; i++) { sxy += (k[i] - mk) * (b[i] - mt); sxx += (k[i] - mk) * (k[i] - mk); }
         if (sxx <= 0) return null;

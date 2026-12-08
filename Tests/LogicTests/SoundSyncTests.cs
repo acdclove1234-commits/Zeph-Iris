@@ -957,6 +957,55 @@ public static class SoundSyncTests
         T.Check(run.Steered == 0, $"the AI agrees with the tracker, no steer ({run.Steered})");
     }
 
+    /// <summary>追跡だけに音を入れる（100 フレーム/秒）。onsetAt(t) が音の大きさ（0 = なし）、low は低音の大きさ、gate は音があるか</summary>
+    private static void Feed(BeatTracker tr, double from, double to, Func<double, double> onsetAt, double low, bool gate, Action<double>? each = null)
+    {
+        for (int i = (int)Math.Round(from * 100); i < (int)Math.Round(to * 100); i++)
+        {
+            double t = i / 100.0, o = onsetAt(t);
+            tr.Process(o, low + o, o, o > 0, gate, t, 1);
+            each?.Invoke(t);
+        }
+    }
+
+    /// <summary>
+    /// シンコペーションの曲（120 BPM。拍の頭のあと、キックがすべて拍の裏や 16 分の位置に来る）: 拍の AI が同じ並びだと確かめている間（AiConfirmed）は、
+    /// 確かさが下がってもロックを外さない。AI が確かめていなければ外れる（くらべる）。確かめている間でも、音が止まればすぐ外す
+    /// </summary>
+    public static void TestAiConfirmedHoldsTheLock()
+    {
+        const double p = 0.5;
+        // 拍の頭に音を置いて覚えさせ、そのあとは 1 小節（4 拍）に拍の裏・16 分の位置のキックだけ
+        double[] sync = { 0.75, 1.5, 2.25, 3.5 };
+        double OnBeat(double t) { double x = t / p; return Math.Abs(x - Math.Round(x)) * p < 0.005 ? 1 : 0; }
+        double Sync(double t) { double x = t / p % 4; return sync.Any(s => Math.Abs(x - s) * p < 0.005) ? 1 : 0; }
+        double Share(bool hold, out BeatTracker tr)
+        {
+            var b = new BeatTracker(100);
+            Feed(b, 0, 10, OnBeat, 0.3, true);
+            int locked = 0, n = 0;
+            double nextAi = 10;
+            Feed(b, 10, 40, Sync, 0.3, true, t =>
+            {
+                if (hold && t >= nextAi) { b.AiConfirmed(t + BeatAssist.AiHoldSec); nextAi = t + BeatAssist.SlowEverySec; }
+                if (t >= 12) { n++; if (b.Lock != BeatLock.Unlocked) locked++; }
+            });
+            tr = b;
+            return locked / (double)n;
+        }
+        double without = Share(false, out _);
+        double with = Share(true, out var held);
+        bool lockedBefore = held.Lock != BeatLock.Unlocked;
+        // 音が止まる（確認はまだ続いている）
+        held.AiConfirmed(40 + BeatAssist.AiHoldSec);
+        double released = double.NaN;
+        Feed(held, 40, 46, _ => 0, 0, false, t => { if (double.IsNaN(released) && held.Lock == BeatLock.Unlocked) released = t; });
+        T.Info($"syncopated kicks: locked {without:P0} without the AI, {with:P0} while the AI confirms; after the sound stops, released at {released:F2} s");
+        T.Check(with >= 0.95, $"the lock is kept while the AI confirms the same grid ({with:P0})");
+        T.Check(with - without >= 0.2, $"the AI confirmation is what keeps it ({without:P0} without)");
+        T.Check(lockedBefore && released <= 43, $"the lock is let go soon after the sound stops, even while confirmed ({released:F2} s)");
+    }
+
     /// <summary>
     /// 少しばらつく足音（2 Hz）が止まり、環境音だけになる。拍の AI は、窓に残った足音の拍の並びを返す:
     /// ロックしていないときは、その並びに今も音があるときだけ合わせる（直す前は、足音が止まったあとに足音の並びでロックし、音のない間に光っていた）。

@@ -1708,7 +1708,7 @@ f42e11b9	Đã dừng. Điều khiển thường đã trở lại.
 f965efc0	Kiểm tra làm mát (kiểm tra thiết lập hiện tại)
 fd03884c	CPU: không thể đo vì không có cảm biến nhiệt độ
 fdc48725	Chọn ít nhất một quạt cần đo và CPU và/hoặc GPU.
-fe39437d	Mẹo: sau đó, hãy đo ở trang "Thiết lập tự động" để tạo đường cong êm nhất phù hợp với PC này (khoảng 20–30 phút).
+7ff51f4b	Mẹo: sau đó, hãy đo ở trang "Thiết lập tự động" để tạo đường cong êm nhất phù hợp với PC này (khoảng 30–60 phút; lâu hơn với tản nhiệt nước).
 140786db	Mỗi quạt khoảng 1–2 phút. Khi biết tốc độ dừng, tốc độ tối thiểu cũng được đặt về giá trị an toàn
 14e2760b	Đo trước các quạt chưa được đo
 5f83a291	Nhiệt độ CPU khi nghỉ cao hơn khoảng {0:F0}°C so với lúc thiết lập tự động đo (có vẻ phòng đã ấm lên).
@@ -1971,6 +1971,7 @@ f4726ccb	Đang chờ nhiệt độ ổn định ở {0:F0}%. Bước này quyế
 42c9f249	Đang chờ nhiệt độ ổn định ở {0:F0}%… (bước {1} / {2}, đã qua {3}, tối đa {4:F0} phút)
 10e83d72	Các bước: {0} · khoảng {1}–{2} phút (tản nhiệt nước thì lâu hơn). Bơm không được tính.
 bc5be07b	• Chất lỏng của tản nhiệt nước nóng lên chậm, nên các bước quyết định tốc độ cần thiết được đo tối đa {0:F0} phút cho đến khi nhiệt độ ổn định.
+0d86f9d8	• Với PC gần nhiệt độ mục tiêu ngay cả khi chạy tối đa, nhiều bước như vậy nối tiếp nhau, nên có thể lâu hơn thời gian ước tính.
 0b51d73d	Bắt đầu thiết lập tự động (khoảng {0}–{1} phút).\n\n
 bbdc7d0b	Hiện tại {0:F0}°C / quạt {1:F0}% / dự kiến ổn định ở {2:F0}°C
 19569812	* Các bước có ↑ vẫn đang nóng lên khi đo xong. Ứng dụng đã dự đoán nhiệt độ ổn định và cộng thêm phần dư khi xác định tốc độ cần thiết
@@ -1979,3 +1980,7 @@ bbdc7d0b	Hiện tại {0:F0}°C / quạt {1:F0}% / dự kiến ổn định ở 
 47437bdc	Chuyển chậm qua các màu trong bảng màu. Dừng ở một màu một lúc rồi chuyển mượt sang màu tiếp theo (không phản ứng với âm thanh, không nhấp nháy)
 cb281e71	Cầu vồng ở 1× mất 30 giây một vòng (3× là 10 giây, 10× là 3 giây); nhịp thở ở 1× mất 6 giây một lần. Tâm trạng ở 1× chuyển sang màu tiếp theo sau mỗi 8 giây
 9409032e	Khi làm việc hoặc ban đêm. Sáng dịu nhẹ, vừa phải theo các nhạc cụ
+cba95295	Màu của "Tâm trạng" đã chọn cho thiết bị hoặc vùng
+3332ccb8	Đang thay driver đồ họa (không đọc nhiệt độ GPU)
+c4cc7169	Zeph-Iris đã thoát cùng lúc với việc cập nhật (cài lại) driver đồ họa nên tiến trình giám sát đã tự khởi động lại. Việc điều khiển quạt sẽ tiếp tục khi việc thay driver hoàn tất.
+4c8144f2	Driver đồ họa đã được thay nên Zeph-Iris đã khởi động lại.

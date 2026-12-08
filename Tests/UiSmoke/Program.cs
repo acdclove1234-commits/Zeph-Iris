@@ -198,6 +198,51 @@ static class UiSmoke
         }
     }
 
+    /// <summary>
+    /// 全体は音楽連動で、デバイスだけムード（6.15.10 の設定を移行したときなど）: ムードの色の組み合わせの欄と、その説明が出る。
+    /// 色の組み合わせが「単色」なら、色の欄と、そのデバイスの行の色の選択も出る。ほかの色の組み合わせなら、行の色の選択は出ない
+    /// </summary>
+    static void CheckMoodPaletteRow(MainWindow w)
+    {
+        var known = typeof(MainWindow).GetField("_rgbKnownDevices", Flags)!;
+        var before = known.GetValue(w);
+        var cfg = (AppConfig)typeof(MainWindow).GetProperty("Config", Flags | BindingFlags.Public)!.GetValue(w)!;
+        var saved = cfg.Rgb.DeviceSettings.ToList();
+        string mode = cfg.Rgb.Mode, palette = cfg.Rgb.ModePalette;
+        var gpu = new RgbDevice(7, "Sample GPU", 6, RgbDevice.TypeGpu, new[] { 6 }, "I2C: x");
+        bool Visible(string name) => ((FrameworkElement)w.FindName(name)).Visibility == Visibility.Visible;
+        RgbDeviceVm? Row() => (((ItemsControl)w.FindName("RgbDevices")).ItemsSource as IEnumerable<RgbDeviceVm>)?.FirstOrDefault(r => r.Name == gpu.Name);
+        try
+        {
+            cfg.Rgb.Mode = RgbModes.Music;
+            cfg.Rgb.ModePalette = Palettes.Solid;
+            cfg.Rgb.DeviceSettings.Add(new RgbDeviceSettings { Name = gpu.Name, LightMode = RgbModes.Mood });
+            known.SetValue(w, new List<RgbDevice> { gpu });
+            w.ReloadLightingDevices();
+            Pump(w.Dispatcher);
+            if (!Visible("ModePaletteRow") || !Visible("ModePaletteNote")) Fail("device Mood under global music: the Mood palette row and its note are shown");
+            if (!Visible("ColorRow")) Fail("device Mood with the Solid palette: the colour row is shown");
+            if (Row() is not { ShowColor: true }) Fail("device Mood with the Solid palette: the device row offers a colour");
+            cfg.Rgb.ModePalette = Palettes.Ocean;
+            w.ReloadLightingDevices();
+            Pump(w.Dispatcher);
+            if (Row() is not { ShowColor: false }) Fail("device Mood with the Ocean palette: the device row offers no colour");
+            cfg.Rgb.DeviceSettings.RemoveAll(s => s.Name == gpu.Name);
+            w.ReloadLightingDevices();
+            Pump(w.Dispatcher);
+            if (Visible("ModePaletteRow")) Fail("no Mood anywhere under global music: the Mood palette row is hidden");
+        }
+        finally
+        {
+            cfg.Rgb.DeviceSettings.Clear();
+            cfg.Rgb.DeviceSettings.AddRange(saved);
+            cfg.Rgb.Mode = mode;
+            cfg.Rgb.ModePalette = palette;
+            known.SetValue(w, before);
+            w.ReloadLightingDevices();
+        }
+    }
+
     /// <summary>いま画面に出ているページで、訳していない日本語を集める（日本語の画面では見ない）</summary>
     static void Scan(MainWindow w, string lang, string where, HashSet<string> left)
     {
@@ -218,7 +263,11 @@ static class UiSmoke
                 if (nav == "NavDevices") typeof(MainWindow).GetMethod("RebuildDevices", Flags)!.Invoke(w, null);
                 if (nav == "NavLighting")
                 {
-                    if (lang == "ja") CheckDirectGpuRow(w);
+                    if (lang == "ja")
+                    {
+                        CheckDirectGpuRow(w);
+                        CheckMoodPaletteRow(w);
+                    }
                     typeof(MainWindow).GetMethod("RebuildRgbDeviceRows", Flags)!.Invoke(w, null);
                     // ゾーンの設定を開いて、ファンごとに分けた行も出す
                     if (((ItemsControl)w.FindName("RgbDevices")).ItemsSource is System.Collections.IEnumerable rows)

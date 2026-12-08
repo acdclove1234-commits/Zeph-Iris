@@ -1708,7 +1708,7 @@ f42e11b9	Przerwano. Wróciło normalne sterowanie.
 f965efc0	Test chłodzenia (sprawdź obecne ustawienia)
 fd03884c	CPU: nie można zmierzyć, brak czujnika temperatury
 fdc48725	Wybierz co najmniej jeden wentylator do pomiaru oraz CPU i/lub GPU.
-fe39437d	Wskazówka: potem zmierz na stronie „Konfiguracja automatyczna”, aby utworzyć najcichsze krzywe dla tego komputera (ok. 20–30 min).
+7ff51f4b	Wskazówka: potem zmierz na stronie „Konfiguracja automatyczna”, aby utworzyć najcichsze krzywe dla tego komputera (ok. 30–60 min; z chłodzeniem wodnym dłużej).
 140786db	Ok. 1–2 min na wentylator. Gdy znane są obroty zatrzymania, minimalne obroty też są ustawiane na bezpieczną wartość
 14e2760b	Najpierw zmierz jeszcze niezmierzone wentylatory
 5f83a291	Temperatura CPU w spoczynku jest o około {0:F0}°C wyższa niż podczas pomiaru automatycznej konfiguracji (w pokoju chyba zrobiło się cieplej).
@@ -1971,6 +1971,7 @@ f4726ccb	Czekanie na ustabilizowanie temperatury przy {0:F0}%. Ten krok wyznacza
 42c9f249	Czekanie na ustabilizowanie temperatury przy {0:F0}%… (krok {1} / {2}, minęło {3}, najwyżej {4:F0} min)
 10e83d72	Kroki: {0} · ok. {1}–{2} min (z chłodzeniem wodnym dłużej). Pompy są pominięte.
 bc5be07b	• Płyn chłodzenia wodnego nagrzewa się powoli, więc kroki wyznaczające potrzebne obroty są mierzone do {0:F0} min, aż temperatura się ustabilizuje.
+0d86f9d8	• Na komputerze, który nawet przy pełnych obrotach jest blisko temperatury docelowej, takich kroków jest kilka z rzędu, więc może to potrwać dłużej niż szacowano.
 0b51d73d	Rozpoczynam konfigurację automatyczną (ok. {0}–{1} min).\n\n
 bbdc7d0b	Teraz {0:F0}°C / wentylator {1:F0}% / ustabilizuje się ok. {2:F0}°C
 19569812	* Kroki oznaczone ↑ wciąż się nagrzewały w chwili pomiaru. Aplikacja przewidziała, gdzie się ustabilizują, i dodała zapas przy wyznaczaniu potrzebnych obrotów
@@ -1979,3 +1980,7 @@ bbdc7d0b	Teraz {0:F0}°C / wentylator {1:F0}% / ustabilizuje się ok. {2:F0}°C
 47437bdc	Powoli przechodzi przez kolory palety. Zatrzymuje się na chwilę na jednym kolorze, a potem płynnie przechodzi do następnego (nie reaguje na dźwięk, bez migania)
 cb281e71	Tęcza przy 1× robi jedno okrążenie w 30 s (10 s przy 3×, 3 s przy 10×); oddychanie przy 1× trwa 6 s. Nastrój przy 1× zmienia kolor na następny co 8 s
 9409032e	Do pracy lub w nocy. Świeci łagodnie i delikatnie w rytm instrumentów
+cba95295	Kolory efektu „Nastrój” wybranego dla urządzenia lub strefy
+3332ccb8	Trwa wymiana sterownika grafiki (temperatury GPU nie są odczytywane)
+c4cc7169	Zeph-Iris zamknął się w trakcie aktualizacji (ponownej instalacji) sterownika grafiki, więc proces nadzorczy automatycznie uruchomił go ponownie. Sterowanie wentylatorami zostanie wznowione po zakończeniu wymiany sterownika.
+4c8144f2	Sterownik grafiki został wymieniony, więc Zeph-Iris uruchomił się ponownie.

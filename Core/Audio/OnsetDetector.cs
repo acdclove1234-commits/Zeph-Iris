@@ -577,6 +577,8 @@ public sealed class OnsetDetector
     public double Odf { get; private set; }
     /// <summary>低音の立ち上がりの強さ（bn0 + 0.8·bn1。テンポが倍・半分かの判定に使う）</summary>
     public double Low { get; private set; }
+    /// <summary>中音（500〜4000 Hz。スネアの帯）の立ち上がりの強さ（帯の直近 3 秒の平均で割ったもの）。拍が表か裏かを確かめるのに使う</summary>
+    public double Mid { get; private set; }
     /// <summary>キックの帯（30〜120 Hz）の立ち上がりの合計（平均で割る前。盛り上がりの判定に使う）</summary>
     public double KickFlux => _band[0];
     /// <summary>今回、キックを検出した（キックの帯で検出し、キックの包絡線でも確かめられた。反応の強さが足りないときは false）</summary>
@@ -644,7 +646,7 @@ public sealed class OnsetDetector
         _snareHop = -1;
         _hatPend.Clear();
         _onsetPend.Clear();
-        Odf = Low = StrongestStrength = KickStrength = 0;
+        Odf = Low = Mid = StrongestStrength = KickStrength = 0;
         KickFired = LowFired = BassCandidate = PercussiveKick = false;
     }
 
@@ -694,6 +696,7 @@ public sealed class OnsetDetector
         odf /= OdfWeightSum;
         Odf = odf;
         Low = _bandNorm[0] + 0.8 * _bandNorm[1];
+        Mid = _bandNorm[2];
         DiagHop?.Invoke(tHop, odf, _bandNorm);
         // 短い FFT の帯も、それぞれの直近 3 秒の平均で割る（テンポの追跡には使わない）
         if (fast)

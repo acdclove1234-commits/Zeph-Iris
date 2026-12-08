@@ -178,7 +178,7 @@
                 </CheckBox>
             </Border>
             <TextBlock Style="{StaticResource Caption}" Margin="0,12,0,0"
-                       Text="ヒント: 完了後、「自動セットアップ」の画面で測ると、この PC に合った、いちばん静かなカーブを作れます（約 20〜30 分）。"/>
+                       Text="ヒント: 完了後、「自動セットアップ」の画面で測ると、この PC に合った、いちばん静かなカーブを作れます（約 30〜60 分。簡易水冷はもっとかかることがあります）。"/>
         </StackPanel>
         </ScrollViewer>
 

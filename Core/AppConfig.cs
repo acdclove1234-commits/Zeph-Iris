@@ -267,57 +267,215 @@ public sealed class AppConfig : ObservableObject
     }
 
     /// <summary>
-    /// 6.15.10 までの音楽連動の「ムード」を、音に反応しない光り方「ムード」（RgbModes）にする。
-    ///   ・全体: 光り方が音楽連動で、音楽の光り方がムードなら、光り方をその新しい光り方にする
+    /// 6.15.10 までの音楽連動の「ムード」を、音に反応しない光り方「ムード」（RgbModes）にする。どの部分も 6.15.10 と同じ色の組み合わせで光らせる。
+    /// ただしグラボは、音に反応しない光り方を止まった色にする（DeviceRenderer.TimeFor。「虹・呼吸も動かす」をオンにすれば動く。ちかちかしやすいグラボは動かさない）。
+    /// 6.15.10 では、グラボのムードはゆっくり色が変わり、ちかちかしやすいグラボの「自動」は「ビートで色替え」だった。ここでは合わせない
+    /// （設定を読むときは、どのデバイスがグラボか分からない。「虹・呼吸も動かす」を勝手にオンにすると、虹・呼吸まで変わる）。
+    ///   ・全体が音楽連動でない: デバイス・ゾーンの音楽の光り方は使われていなかった。「自動」にする（あとで Normalize がする）
+    ///   ・全体がムードで、ほかの音楽の光り方で光る部分がない: 全体の光り方をムードにする
     ///     （音楽の光り方は、あとで MusicStyles.Replacement の置き換え先にする）
-    ///   ・デバイス: 全体が音楽連動で、デバイスの光り方を上書きしていなければ、デバイスの光り方をその新しい光り方にする。
-    ///     ただし、ゾーンで別の音楽の光り方を選んでいれば（デバイスの光り方にすると、そのゾーンが音楽に反応しなくなる）、「自動」
-    ///   ・ゾーン: デバイスと同じ決め方（全体が音楽連動で、デバイス・ゾーンの光り方を上書きしていなければ、ゾーンの光り方）
-    ///   ・そのほか（全体が音楽連動でない、光り方を上書きしている）は、デバイス・ゾーンの音楽の光り方を「自動」にする
-    ///     （その音楽の光り方は、もともと使われていなかった）
-    /// 置き換えたら、新しい光り方の色の組み合わせは、音楽連動の色の組み合わせにする（今までと同じ色で光る）
+    ///   ・それ以外: 全体は音楽連動のまま。ムードで光っていたデバイス・ゾーン・ファンごとの部分に、光り方の上書き「ムード」を付ける
+    ///     （音楽に反応する部分があるデバイスは、デバイスではなくゾーンに付ける）。
+    ///     設定のないデバイス・ゾーンは名前がまだ分からないので PendingMood に残し、見つかったときに ApplyPendingMood が付ける
+    ///   ・光り方を上書きしている部分は、音楽の光り方を使っていなかった。「自動」にする
+    /// 置き換えたら、ムードの色の組み合わせは、音楽連動の色の組み合わせにする（今までと同じ色で光る）
     /// </summary>
     internal static void MigrateStandaloneStyles(RgbConfig rgb)
     {
-        bool music = rgb.Mode == RgbModes.Music;
-        bool moved = false;
-        if (music && MusicStyles.StandaloneMode(rgb.MusicStyle) is { } global)
+        if (rgb.Mode != RgbModes.Music) return;
+        var devices = rgb.DeviceSettings ?? new();
+        string? global = MusicStyles.StandaloneMode(rgb.MusicStyle);
+        if (global is not null && !devices.Exists(d => d is not null && KeepsMusic(d, global)))
         {
             rgb.Mode = global;
-            moved = true;
+            CopyMusicPalette(rgb);
+            return;
         }
-        foreach (var d in rgb.DeviceSettings ?? new())
+        bool moved = global is not null;
+        var zonesOf = new List<string>();
+        foreach (var d in devices)
         {
-            if (d is null) continue;
-            bool devFree = RgbLightModes.Normalize(d.LightMode).Length == 0;
-            string devNew = "";
-            if (MusicStyles.StandaloneMode(d.Effect) is { } dm)
+            if (d is null || !IsFree(d.LightMode)) continue;
+            string? look = OldLook(d.Effect, null, global, zone: false);
+            if (look is null) d.Effect = KeepMusic(d.Effect, global);
+            else
             {
-                // ゾーンで、ほかの音楽の光り方（自動を含む）を選んでいたら、デバイスの光り方にはしない
-                bool zoneMusic = d.Zones?.Exists(z => z is not null && RgbLightModes.Normalize(z.LightMode).Length == 0
-                    && !string.IsNullOrEmpty(z.Effect) && z.Effect != RgbZoneSettings.SameAsDevice && MusicStyles.StandaloneMode(z.Effect) is null) ?? false;
-                if (music && devFree && !zoneMusic)
-                {
-                    d.LightMode = devNew = dm;
-                    moved = true;
-                }
                 d.Effect = EffectCatalog.Auto;
-            }
-            if (d.Zones is null) continue;
-            foreach (var z in d.Zones)
-            {
-                if (z is null || MusicStyles.StandaloneMode(z.Effect) is not { } zm) continue;
-                if (music && devFree && RgbLightModes.Normalize(z.LightMode).Length == 0)
+                moved = true;
+                if (!HasMusicInside(d, look, global))
                 {
-                    // デバイスも同じ光り方にしたなら、ゾーンはデバイスと同じのまま
-                    if (zm != devNew) z.LightMode = zm;
+                    // デバイス全体がムードで光っていた: デバイスに付ける（ゾーンはデバイスと同じのまま）
+                    d.LightMode = look;
+                    foreach (var z in d.Zones ?? new())
+                        if (z is not null && MusicStyles.StandaloneMode(z.Effect) is not null) z.Effect = RgbZoneSettings.SameAsDevice;
+                    continue;
+                }
+                // 設定のないゾーンも、デバイスのムードで光っていた
+                if (!string.IsNullOrEmpty(d.Name)) zonesOf.Add(d.Name);
+            }
+            d.Zones ??= new();
+            var parts = PartNames(d);
+            foreach (var z in d.Zones.ToList())
+            {
+                if (z is null || parts.Contains(z.Name ?? "") || !IsFree(z.LightMode)) continue;
+                string? zl = OldLook(z.Effect, look, global, zone: true);
+                if (zl is null) z.Effect = KeepMusic(z.Effect, global);
+                bool partMusic = false;
+                foreach (string name in PartsOf(z))
+                {
+                    var p = LastZone(d, name);
+                    if (p is not null && !IsFree(p.LightMode)) continue;
+                    if ((p is null ? zl : OldLook(p.Effect, zl, global, zone: true)) is not null) continue;
+                    if (p is not null) p.Effect = KeepMusic(p.Effect, global);
+                    partMusic = true;
+                }
+                if (zl is not null && !partMusic)
+                {
+                    z.LightMode = zl;
                     z.Effect = RgbZoneSettings.SameAsDevice;
+                    foreach (string name in PartsOf(z))
+                        if (LastZone(d, name) is { } p && IsFree(p.LightMode)) p.Effect = RgbZoneSettings.SameAsDevice;
+                    moved = true;
+                    continue;
+                }
+                // 音楽に反応する部分があるゾーン: ムードで光っていた部分に付ける（設定のない部分は作る）
+                foreach (string name in PartsOf(z))
+                {
+                    var p = LastZone(d, name);
+                    if (p is not null && !IsFree(p.LightMode)) continue;
+                    if ((p is null ? zl : OldLook(p.Effect, zl, global, zone: true)) is not { } pm) continue;
+                    if (p is null) d.Zones.Add(p = new RgbZoneSettings { Name = name });
+                    p.LightMode = pm;
+                    p.Effect = RgbZoneSettings.SameAsDevice;
                     moved = true;
                 }
-                else z.Effect = EffectCatalog.Auto;
+                if (zl is not null) z.Effect = EffectCatalog.Auto;
             }
         }
-        if (moved && rgb.Music is { } m && Palettes.All.Contains(m.Palette)) rgb.ModePalette = m.Palette;
+        if (global is not null || zonesOf.Count > 0)
+            rgb.PendingMood = new RgbPendingMood { OtherDevices = global is not null, ZonesOf = zonesOf, MusicStyle = MusicStyles.Normalize(rgb.MusicStyle) };
+        if (moved) CopyMusicPalette(rgb);
+    }
+
+    /// <summary>
+    /// デバイスが見つかってから、PendingMood を残しておく秒数（OpenRGB がデバイスを探し終えるのを待つ）
+    /// </summary>
+    public const double PendingMoodGraceSec = 300;
+
+    /// <summary>
+    /// 移行の続き（MigrateStandaloneStyles）: 見つかったデバイス・ゾーンのうち、設定がなく、6.15.10 でムードで光っていたものに
+    /// 光り方の上書き「ムード」を付ける。デバイスごとに 1 回だけ（済んだ名前は PendingMood.Done に残す）。
+    /// OpenRGB の一覧はあとから増える（探している途中・あとで差したデバイス）ので、デバイスが見つかってから PendingMoodGraceSec 秒たつか、
+    /// 全体を音楽連動でなくしたら PendingMood を消す。設定を変えたら true
+    /// </summary>
+    /// <param name="listedSec">このアプリの起動のあと、デバイスが初めて見つかってからの秒数</param>
+    public static bool ApplyPendingMood(RgbConfig rgb, IReadOnlyList<RgbDevice> devices, double listedSec = 0)
+    {
+        if (rgb.PendingMood is not { } p || devices.Count == 0) return false;
+        // 移行のあとで全体の光り方を変えていたら、何もしない（新しく選んだ光り方のまま）
+        if (rgb.Mode != RgbModes.Music) { rgb.PendingMood = null; return true; }
+        bool others = p.OtherDevices && rgb.MusicStyle == p.MusicStyle;
+        rgb.DeviceSettings ??= new();
+        p.Done ??= new();
+        bool changed = false;
+        var seen = new HashSet<string>();
+        foreach (var dev in devices)
+        {
+            if (dev is null || string.IsNullOrEmpty(dev.Name) || !seen.Add(dev.Name) || p.Done.Contains(dev.Name)) continue;
+            var s = rgb.DeviceSettings.LastOrDefault(x => x is not null && x.Name == dev.Name);
+            if (s is null)
+            {
+                if (others) rgb.DeviceSettings.Add(new RgbDeviceSettings { Name = dev.Name, LightMode = RgbModes.Mood });
+                p.Done.Add(dev.Name);
+                changed = true;
+                continue;
+            }
+            bool zonesOf = p.ZonesOf?.Contains(dev.Name) ?? false;
+            // ゾーンをムードにするデバイスで、まだゾーンが分からないときは、次に見つかったときに付ける
+            if (zonesOf && IsFree(s.LightMode) && dev.Zones is not { Count: > 0 }) continue;
+            p.Done.Add(dev.Name);
+            changed = true;
+            if (!zonesOf || !IsFree(s.LightMode) || dev.Zones is not { Count: > 0 } zones) continue;
+            s.Zones ??= new();
+            for (int k = 0; k < zones.Count; k++)
+            {
+                string name = dev.ZoneName(k);
+                if (s.ZoneFor(name) is null) s.Zones.Add(new RgbZoneSettings { Name = name, LightMode = RgbModes.Mood });
+            }
+        }
+        if (listedSec >= PendingMoodGraceSec) { rgb.PendingMood = null; changed = true; }
+        return changed;
+    }
+
+    private static bool IsFree(string? lightMode) => RgbLightModes.Normalize(lightMode).Length == 0;
+
+    /// <summary>
+    /// 6.15.10 で、その部分がどう光っていたか: 音に反応しない光り方になった光り方（ムード）なら、その光り方（RgbModes）。
+    /// 音楽に反応していたなら null。「自動」・知らない名前は全体（global）、ゾーンの空・「デバイスと同じ」は上（inherited）
+    /// </summary>
+    private static string? OldLook(string? effect, string? inherited, string? global, bool zone)
+    {
+        if (zone && (string.IsNullOrEmpty(effect) || effect == RgbZoneSettings.SameAsDevice)) return inherited;
+        if (MusicStyles.StandaloneMode(effect) is { } mode) return mode;
+        return MusicStyles.IsKnown(effect) || MusicStyles.Replacement(effect) is not null ? null : global;
+    }
+
+    /// <summary>
+    /// 音楽に反応していた部分の光り方。全体がムードだったときは、ミックス・流れる波を「自動」にしない
+    /// （「自動」は全体の「楽器で光る」になってしまう）。同じ帯の色で光る「スペクトラム」にする
+    /// </summary>
+    private static string KeepMusic(string effect, string? global) =>
+        global is not null && effect is "Mix" or "Scroll" ? MusicStyles.Spectrum : effect;
+
+    /// <summary>デバイスの中に、音楽に反応していたゾーン・部分があるか（デバイスの光り方は look）</summary>
+    private static bool HasMusicInside(RgbDeviceSettings d, string? look, string? global)
+    {
+        var parts = PartNames(d);
+        foreach (var z in d.Zones ?? new())
+        {
+            if (z is null || parts.Contains(z.Name ?? "") || !IsFree(z.LightMode)) continue;
+            string? zl = OldLook(z.Effect, look, global, zone: true);
+            if (zl is null) return true;
+            foreach (string name in PartsOf(z))
+                if (LastZone(d, name) is { } p && IsFree(p.LightMode) && OldLook(p.Effect, zl, global, zone: true) is null) return true;
+        }
+        return false;
+    }
+
+    /// <summary>そのデバイスに、音楽に反応していた部分があるか（全体がムードのとき、全体を音楽連動のまま残すかを決める）</summary>
+    private static bool KeepsMusic(RgbDeviceSettings d, string global)
+    {
+        if (!IsFree(d.LightMode)) return false;
+        string? look = OldLook(d.Effect, null, global, zone: false);
+        return look is null || HasMusicInside(d, look, global);
+    }
+
+    /// <summary>ファンごとに分けたゾーンの、部分の名前（RgbZoneSplit）</summary>
+    private static IEnumerable<string> PartsOf(RgbZoneSettings z)
+    {
+        int fans = z.Fans <= 1 ? 0 : Math.Min(z.Fans, RgbZoneSplit.MaxFans);
+        for (int k = 0; k < fans; k++) yield return RgbZoneSplit.PartName(z.Name ?? "", k);
+    }
+
+    private static HashSet<string> PartNames(RgbDeviceSettings d) =>
+        new((d.Zones ?? new()).Where(z => z is not null).SelectMany(PartsOf));
+
+    /// <summary>名前のゾーンの設定（同じ名前が重なっていれば、読み込みと同じく最後のもの）</summary>
+    private static RgbZoneSettings? LastZone(RgbDeviceSettings d, string name) => d.Zones?.LastOrDefault(z => z is not null && z.Name == name);
+
+    private static void CopyMusicPalette(RgbConfig rgb)
+    {
+        if (rgb.Music is { } m && Palettes.All.Contains(m.Palette)) rgb.ModePalette = m.Palette;
+    }
+
+    /// <summary>
+    /// 6.15.10 までの音楽連動の「ムード」を選ぶ指示（ショートカット・ホットキーなど）: 音に反応しない光り方にする。
+    /// 色の組み合わせは、設定の移行と同じく音楽連動のもの（6.15.10 のムードと同じ色）
+    /// </summary>
+    internal static void SelectStandaloneStyle(RgbConfig rgb, string mode)
+    {
+        rgb.Mode = mode;
+        CopyMusicPalette(rgb);
     }
 
     /// <summary>設定のどこかで参照しているセンサー（温度・回転数）と制御端子の ID</summary>
@@ -985,12 +1143,31 @@ public sealed class RgbConfig : ObservableObject
     public MusicConfig Music { get; set; } = new();
     /// <summary>デバイスごとの設定（光り方の上書き・向きなど）。ないデバイスは既定のまま</summary>
     public List<RgbDeviceSettings> DeviceSettings { get; set; } = new();
+    /// <summary>6.15.10 からの移行の続き（設定のないデバイス・ゾーンを、見つかったときにムードにする。AppConfig.ApplyPendingMood）。なければ null</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RgbPendingMood? PendingMood { get; set; }
 
     private string _onStop = RgbStopBehaviors.Off;
 
     /// <summary>デバイスの設定（なければ既定値。一覧には追加しない）</summary>
     public RgbDeviceSettings SettingsFor(string deviceName) =>
         DeviceSettings.FirstOrDefault(d => d.Name == deviceName) ?? new RgbDeviceSettings { Name = deviceName };
+}
+
+/// <summary>
+/// 6.15.10 で音楽連動の「ムード」で光っていて、設定がないので名前がまだ分からないデバイス・ゾーン
+/// （見つかったら、光り方の上書き「ムード」を付ける）
+/// </summary>
+public sealed class RgbPendingMood
+{
+    /// <summary>設定のないデバイス（全体がムードだった）</summary>
+    public bool OtherDevices { get; set; }
+    /// <summary>設定のないゾーンをムードにするデバイスの名前（デバイスがムードで、ほかの音楽の光り方のゾーンがあった）</summary>
+    public List<string> ZonesOf { get; set; } = new();
+    /// <summary>移行したときの全体の音楽の光り方（変えていたら、設定のないデバイスはそのまま）</summary>
+    public string MusicStyle { get; set; } = "";
+    /// <summary>もう見たデバイスの名前（ApplyPendingMood が 2 回付けない・ユーザーが戻した設定を変えない）</summary>
+    public List<string> Done { get; set; } = new();
 }
 
 public static class RgbStopBehaviors

@@ -18,6 +18,8 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // 見張り・更新の見守りが安全な回転数を書くとき、グラフィックスドライバーを入れ直した直後ならグラボを呼ばない
+        Watchdog.DisplayDriverChangedRecently = () => SystemLog.DisplayDriverInstalledWithin(TimeSpan.FromSeconds(90));
         int wd = Array.IndexOf(args, Watchdog.Argument);
         if (wd >= 0 && wd + 1 < args.Length && int.TryParse(args[wd + 1], out int parentPid))
         {
@@ -29,6 +31,9 @@ internal static class Program
                 Logger.Flush();
             };
             Watchdog.ShowMessage = msg => NativeMessageBox.Warn(msg, L("Zeph-Iris 見張り"));
+            // 見張りも長く動くので、グラフィックスドライバーの入れ替えを見張る（入れ替わったあとはグラボのファンに書かない）
+            DisplayDriverWatch.Start();
+            DisplayDriverWatch.MarkStart();
             Watchdog.Run(parentPid);
             Logger.Flush();
             return 0;

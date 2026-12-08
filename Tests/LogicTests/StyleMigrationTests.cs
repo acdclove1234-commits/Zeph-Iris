@@ -177,6 +177,189 @@ public static class StyleMigrationTests
     }
 
     /// <summary>
+    /// 全体がムード（6.15.10 のプリセット「チル」など）で、デバイス・ゾーンでほかの音楽の光り方を選んでいた設定:
+    /// 全体は音楽連動のままにして、その部分は音楽に反応したまま。ムードで光っていた部分には光り方の上書き「ムード」を付ける。
+    /// 設定のないデバイス・ゾーンは、見つかったときに付ける（ApplyPendingMood）。2 回目の読み込みでは何も変えない。
+    /// あとから一覧に出たデバイスにも付ける（最初の一覧で PendingMood を消した版は、あとのデバイスが「楽器で光る」になっていた）
+    /// </summary>
+    public static void TestGlobalMoodKeepsMusicOverrides()
+    {
+        var cfg = AppConfig.FromJson("""
+            { "Rgb": { "Mode": "Music", "MusicStyle": "Mood", "Music": { "Palette": "Ocean" }, "DeviceSettings": [
+                { "Name": "Strip", "Effect": "Spectrum" },
+                { "Name": "RAM", "Effect": "Meter" },
+                { "Name": "Board", "Effect": "Auto", "Zones": [ { "Name": "Header 1", "Effect": "BeatHue" }, { "Name": "Header 2", "Effect": "Device", "Reverse": true },
+                    { "Name": "Header 3", "Effect": "Auto" }, { "Name": "Header 4", "Effect": "Mood" } ] },
+                { "Name": "GPU", "Effect": "Mood" },
+                { "Name": "Kbd", "Effect": "Auto", "LightMode": "Static" },
+                { "Name": "Mouse", "Effect": "Mix" }
+            ] } }
+            """);
+        var rgb = cfg.Rgb;
+        var d = rgb.DeviceSettings.ToDictionary(x => x.Name);
+        T.Check(rgb.Mode == RgbModes.Music && rgb.MusicStyle == MusicStyles.Ensemble && rgb.ModePalette == Palettes.Ocean,
+            $"global Mood with music overrides: the global mode stays music (Ensemble for the rest), the Mood palette is the music palette ({rgb.Mode}, {rgb.MusicStyle}, {rgb.ModePalette})");
+        T.Check(d["Strip"] is { Effect: MusicStyles.Spectrum, LightMode: "" } && d["RAM"] is { Effect: MusicStyles.Meter, LightMode: "" },
+            "devices with another music style keep reacting to sound");
+        T.Check(d["Mouse"] is { Effect: MusicStyles.Spectrum, LightMode: "" }, $"device Mix still reacts to sound, as Spectrum, not Auto (= the global Ensemble) ({d["Mouse"].Effect})");
+        T.Check(d["GPU"] is { LightMode: RgbModes.Mood, Effect: EffectCatalog.Auto }, $"device Mood → the Mood override ({d["GPU"].LightMode}, {d["GPU"].Effect})");
+        T.Check(d["Kbd"] is { LightMode: RgbModes.Static }, "a device with a light override keeps it");
+        var b = d["Board"];
+        T.Check(b.LightMode == "" && b.ZoneFor("Header 1") is { Effect: MusicStyles.BeatHue, LightMode: "" },
+            $"device that followed the global Mood but has a BeatHue zone: no device override, the zone keeps BeatHue ({b.LightMode})");
+        T.Check(b.ZoneFor("Header 2") is { LightMode: RgbModes.Mood, Effect: RgbZoneSettings.SameAsDevice, Reverse: true }
+            && b.ZoneFor("Header 3") is { LightMode: RgbModes.Mood } && b.ZoneFor("Header 4") is { LightMode: RgbModes.Mood, Effect: RgbZoneSettings.SameAsDevice },
+            "its zones that showed Mood (same as device, Auto, Mood) get the Mood override");
+        T.Check(rgb.PendingMood is { OtherDevices: true } pm && pm.ZonesOf.SequenceEqual(new[] { "Board" }),
+            $"devices and zones without settings are left for later ({rgb.PendingMood?.OtherDevices}, {string.Join(",", rgb.PendingMood?.ZonesOf ?? new())})");
+        string json = cfg.ToJson();
+        var again = AppConfig.FromJson(json);
+        T.Check(again.ToJson() == json && again.Rgb.PendingMood is { OtherDevices: true }, "a second load changes nothing and keeps the pending part");
+
+        // 見つかったデバイス: 設定のないデバイスはムード。Board の設定のないゾーンもムード（ほかのゾーンはそのまま）
+        var devices = new List<RgbDevice>
+        {
+            new(0, "Strip", 30, -1, new[] { 30 }) { ZoneNames = new[] { "Strip" } },
+            new(1, "Board", 40, 0, new[] { 10, 10, 10, 10, 10 }) { ZoneNames = new[] { "Header 1", "Header 2", "Header 3", "Header 4", "Header 5" } },
+            new(2, "Case fans", 24),
+        };
+        T.Check(AppConfig.ApplyPendingMood(rgb, devices) && rgb.PendingMood is { } kept && kept.Done.Count == 3,
+            "applied, and the pending part is kept for devices listed later (the listed ones are done)");
+        var after = rgb.DeviceSettings.ToDictionary(x => x.Name);
+        T.Check(after["Case fans"].LightMode == RgbModes.Mood, "a device without settings (it followed the global Mood) gets the Mood override");
+        T.Check(after["Board"].ZoneFor("Header 5") is { LightMode: RgbModes.Mood } && after["Board"].ZoneFor("Header 1") is { Effect: MusicStyles.BeatHue, LightMode: "" },
+            "Board: the zone without settings gets Mood, the BeatHue zone is left alone");
+        T.Check(after["Strip"] is { Effect: MusicStyles.Spectrum, LightMode: "" } && after["Strip"].Zones.Count == 0, "Strip is left alone");
+        var plan = RgbLightPlan.Build(after["Board"], 50, new[] { 10, 10, 10, 10, 10 }, k => after["Board"].ZoneFor(new[] { "Header 1", "Header 2", "Header 3", "Header 4", "Header 5" }[k]));
+        T.Check(plan.Segments.Count == 1 && plan.Segments[0] is { Start: 10, Length: 40, Mode: RgbModes.Mood } && !plan.CoversAll,
+            $"Board draws Mood on Header 2-5 and music on Header 1 ({string.Join(" ", plan.Segments.Select(s => $"{s.Start}+{s.Length}:{s.Mode}"))})");
+        T.Check(!AppConfig.ApplyPendingMood(rgb, devices), "nothing to do the second time");
+        // OpenRGB があとで見つけたデバイス（探している途中だった・あとで差した）も、設定がなければムード
+        var later = new List<RgbDevice>(devices) { new(3, "RAM 2", 8) };
+        T.Check(AppConfig.ApplyPendingMood(rgb, later, 60) && rgb.DeviceSettings.Single(x => x.Name == "RAM 2").LightMode == RgbModes.Mood,
+            "a device listed later without settings also gets the Mood override");
+        // ユーザーが戻した設定は、もう変えない
+        rgb.DeviceSettings.Single(x => x.Name == "Case fans").LightMode = "";
+        T.Check(!AppConfig.ApplyPendingMood(rgb, later, 120) && rgb.DeviceSettings.Single(x => x.Name == "Case fans").LightMode == "",
+            "a device already done is not changed again");
+        T.Check(AppConfig.ApplyPendingMood(rgb, later, AppConfig.PendingMoodGraceSec) && rgb.PendingMood is null,
+            "after the devices have been listed for a while, the pending part is gone");
+
+        // 移行のあとで全体の光り方を変えていたら、設定のないデバイスはそのまま
+        var moved = AppConfig.FromJson(json);
+        moved.Rgb.MusicStyle = MusicStyles.Ripple;
+        T.Check(AppConfig.ApplyPendingMood(moved.Rgb, devices) && !moved.Rgb.DeviceSettings.Exists(x => x.Name == "Case fans")
+            && moved.Rgb.DeviceSettings.Single(x => x.Name == "Board").ZoneFor("Header 5")?.LightMode == RgbModes.Mood,
+            "after choosing another global style, devices without settings follow it; the Board zones still get Mood");
+        var other = AppConfig.FromJson(json);
+        other.Rgb.Mode = RgbModes.Rainbow;
+        int before = other.Rgb.DeviceSettings.Count;
+        T.Check(AppConfig.ApplyPendingMood(other.Rgb, devices) && other.Rgb.PendingMood is null && other.Rgb.DeviceSettings.Count == before
+            && other.Rgb.DeviceSettings.Single(x => x.Name == "Board").ZoneFor("Header 5") is null,
+            "after leaving music mode, nothing is added");
+        var none = AppConfig.FromJson(json);
+        T.Check(!AppConfig.ApplyPendingMood(none.Rgb, Array.Empty<RgbDevice>()) && none.Rgb.PendingMood is not null, "no devices yet → kept for later");
+    }
+
+    /// <summary>
+    /// 全体がムードで、ほかの音楽の光り方を選んだ部分がない: 全体をムードにする（デバイス・ゾーンのムードは全体と同じなので、上書きにしない）
+    /// </summary>
+    public static void TestGlobalMoodWithoutMusicOverrides()
+    {
+        var cfg = AppConfig.FromJson("""
+            { "Rgb": { "Mode": "Music", "MusicStyle": "Mood", "Music": { "Palette": "Sunset" }, "DeviceSettings": [
+                { "Name": "GPU", "Effect": "Mood" },
+                { "Name": "Board", "Effect": "Auto", "Zones": [ { "Name": "Header 1", "Effect": "Mood" }, { "Name": "Header 2", "Effect": "Meter", "LightMode": "Fire" } ] },
+                { "Name": "Kbd", "Effect": "Spectrum", "LightMode": "Static" }
+            ] } }
+            """);
+        var d = cfg.Rgb.DeviceSettings.ToDictionary(x => x.Name);
+        T.Check(cfg.Rgb.Mode == RgbModes.Mood && cfg.Rgb.ModePalette == Palettes.Sunset && cfg.Rgb.PendingMood is null,
+            $"no other music part: the global mode becomes Mood in the music palette, nothing pending ({cfg.Rgb.Mode}, {cfg.Rgb.ModePalette})");
+        T.Check(d["GPU"] is { LightMode: "", Effect: EffectCatalog.Auto } && d["Board"].LightMode == "" && d["Board"].ZoneFor("Header 1") is { LightMode: "", Effect: EffectCatalog.Auto },
+            "device and zone Mood simply follow the global Mood");
+        T.Check(d["Board"].ZoneFor("Header 2") is { LightMode: RgbModes.Fire } && d["Kbd"].LightMode == RgbModes.Static,
+            "music styles under a light override were not used, the overrides are kept");
+        T.Check(AppConfig.FromJson(cfg.ToJson()).ToJson() == cfg.ToJson(), "a second load changes nothing");
+    }
+
+    /// <summary>
+    /// デバイスがムードで、ゾーンでほかの音楽の光り方を選んでいた（全体は音楽連動）: そのゾーンは音楽のまま、デバイスと同じだったゾーン・
+    /// 設定のないゾーンはムードのまま
+    /// </summary>
+    public static void TestDeviceMoodWithMusicZone()
+    {
+        var cfg = AppConfig.FromJson("""
+            { "Rgb": { "Mode": "Music", "MusicStyle": "Ripple", "Music": { "Palette": "Neon" }, "DeviceSettings": [
+                { "Name": "Case fans", "Effect": "Mood", "Zones": [ { "Name": "Z1", "Effect": "BeatHue" }, { "Name": "Z2", "Effect": "Device" }, { "Name": "Z4", "Effect": "Auto" } ] }
+            ] } }
+            """);
+        var rgb = cfg.Rgb;
+        var c = rgb.DeviceSettings.Single();
+        T.Check(rgb.Mode == RgbModes.Music && rgb.MusicStyle == MusicStyles.Ripple && rgb.ModePalette == Palettes.Neon, "global Ripple is kept, the Mood palette is the music palette");
+        T.Check(c.LightMode == "" && c.Effect == EffectCatalog.Auto && c.ZoneFor("Z1") is { Effect: MusicStyles.BeatHue, LightMode: "" },
+            "the device has a BeatHue zone: no device override, the zone keeps BeatHue");
+        T.Check(c.ZoneFor("Z2") is { LightMode: RgbModes.Mood, Effect: RgbZoneSettings.SameAsDevice }, $"the zone that was same as the device keeps Mood ({c.ZoneFor("Z2")?.LightMode})");
+        T.Check(c.ZoneFor("Z4") is { Effect: EffectCatalog.Auto, LightMode: "" }, "the zone on Auto followed the global Ripple and still does");
+        T.Check(rgb.PendingMood is { OtherDevices: false } p && p.ZonesOf.SequenceEqual(new[] { "Case fans" }), "zones without settings are left for later, other devices are not");
+        string json = cfg.ToJson();
+        T.Check(AppConfig.FromJson(json).ToJson() == json, "a second load changes nothing");
+        var devices = new List<RgbDevice>
+        {
+            new(0, "Case fans", 40, -1, new[] { 10, 10, 10, 10 }) { ZoneNames = new[] { "Z1", "Z2", "Z3", "Z4" } },
+            new(1, "Strip", 20),
+        };
+        T.Check(AppConfig.ApplyPendingMood(rgb, devices), "applied");
+        T.Check(c.ZoneFor("Z3") is { LightMode: RgbModes.Mood } && !rgb.DeviceSettings.Exists(x => x.Name == "Strip"),
+            "the unsaved zone Z3 (it followed the device Mood) gets Mood; a device without settings follows the global Ripple");
+        var plan = RgbLightPlan.Build(c, 40, new[] { 10, 10, 10, 10 }, k => c.ZoneFor(new[] { "Z1", "Z2", "Z3", "Z4" }[k]));
+        T.Check(plan.Segments.Count == 1 && plan.Segments[0] is { Start: 10, Length: 20, Mode: RgbModes.Mood },
+            $"Z2 and Z3 draw Mood, Z1 and Z4 react to music ({string.Join(" ", plan.Segments.Select(s => $"{s.Start}+{s.Length}:{s.Mode}"))})");
+    }
+
+    /// <summary>ファンごとに分けたゾーンの、1 台だけ別の音楽の光り方: ほかのファンだけムードにする（設定のないファンの分は作る）</summary>
+    public static void TestMoodMigrationSplitFans()
+    {
+        var cfg = AppConfig.FromJson("""
+            { "Rgb": { "Mode": "Music", "MusicStyle": "Mood", "DeviceSettings": [
+                { "Name": "Hub", "Zones": [ { "Name": "Channel 1", "Fans": 3 }, { "Name": "Channel 1 #2", "Effect": "Meter" } ] }
+            ] } }
+            """);
+        var h = cfg.Rgb.DeviceSettings.Single();
+        var ch = h.ZoneFor("Channel 1");
+        T.Check(cfg.Rgb.Mode == RgbModes.Music && h.LightMode == "" && ch is { LightMode: "", Fans: 3 }, "music is kept for the Meter fan, the channel itself has no override");
+        T.Check(h.ZoneFor("Channel 1 #1") is { LightMode: RgbModes.Mood } && h.ZoneFor("Channel 1 #3") is { LightMode: RgbModes.Mood }
+            && h.ZoneFor("Channel 1 #2") is { Effect: MusicStyles.Meter, LightMode: "" }, "fans 1 and 3 get Mood, fan 2 keeps Meter");
+        var merged = RgbZoneSplit.Merge(h.ZoneFor("Channel 1 #2"), ch, "Channel 1 #2");
+        T.Check(merged.LightMode == "" && merged.Effect == MusicStyles.Meter, "fan 2 still draws Meter after merging with its channel");
+        T.Check(AppConfig.FromJson(cfg.ToJson()).ToJson() == cfg.ToJson(), "a second load changes nothing");
+    }
+
+    /// <summary>6.15.10 のショートカット「music:Mood」: 音に反応しないムードにして、色の組み合わせは音楽連動のもの（6.15.10 と同じ色）</summary>
+    public static void TestLegacyMoodCommandKeepsPalette()
+    {
+        var rgb = new RgbConfig { Mode = RgbModes.Rainbow };
+        rgb.Music.Palette = Palettes.Ocean;
+        AppConfig.SelectStandaloneStyle(rgb, RgbModes.Mood);
+        T.Check(rgb.Mode == RgbModes.Mood && rgb.ModePalette == Palettes.Ocean, $"music:Mood → Mood in the music palette ({rgb.Mode}, {rgb.ModePalette})");
+    }
+
+    /// <summary>デバイス・ゾーンでムードを選んでいれば、全体が音楽連動でも色の組み合わせを選べる。「選んだ色」の系統なら色も選べる</summary>
+    public static void TestMoodOverridePaletteVisible()
+    {
+        var rgb = new RgbConfig { Mode = RgbModes.Music };
+        T.Check(!RgbLightModes.UsesModePalette(rgb), "no Mood anywhere → no Mood palette");
+        rgb.DeviceSettings.Add(new RgbDeviceSettings { Name = "GPU", LightMode = RgbModes.Mood });
+        T.Check(RgbLightModes.UsesModePalette(rgb), "a device on Mood → the Mood palette can be chosen");
+        rgb.DeviceSettings[0] = new RgbDeviceSettings { Name = "Board", Zones = new() { new RgbZoneSettings { Name = "Header 1", LightMode = RgbModes.Mood } } };
+        T.Check(RgbLightModes.UsesModePalette(rgb), "a zone on Mood → the Mood palette can be chosen");
+        T.Check(RgbLightModes.UsesModePalette(new RgbConfig { Mode = RgbModes.Mood }), "global Mood → the Mood palette");
+        T.Check(RgbLightModes.UsesColor(RgbModes.Mood, Palettes.Solid) && RgbLightModes.UsesColor(RgbModes.Mood, Palettes.Mono)
+            && !RgbLightModes.UsesColor(RgbModes.Mood, Palettes.Ocean) && RgbLightModes.UsesColor(RgbModes.Static, Palettes.Ocean) && !RgbLightModes.UsesColor(RgbModes.Fire, Palettes.Solid),
+            "a Mood override uses its own colour only with the Solid / Mono palettes");
+    }
+
+    /// <summary>
     /// 置き換えたら、プリセットは同じ組み合わせのものがあればそれ、なければ「カスタム」。置き換えなければプリセットは変えない
     /// </summary>
     public static void TestPresetAfterMigration()

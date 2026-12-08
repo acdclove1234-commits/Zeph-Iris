@@ -145,8 +145,8 @@ public sealed class AutoTuner : IDisposable
     private static readonly TimeSpan TraceSpan = DecisiveMaxHold + DipWaitMax + TimeSpan.FromSeconds(30);
     /// <summary>
     /// ユーザーが中止したとき、今の段をこれ以上測っていれば、予測と余裕を足して記録する。
-    /// 曲線がよく合ったときは MinHold から記録する（簡易水冷で 1〜3 分しか測っていないと、予測が低すぎて、
-    /// 足りない回転数を「これで足りる」と決めてしまうため）
+    /// 必要な回転数に効かない段だけは、曲線がよく合えば MinHold から記録する（簡易水冷で 1〜3 分しか測っていないと、
+    /// 予測が低すぎて、足りない回転数を「これで足りる」と決めてしまうため）
     /// </summary>
     private static readonly TimeSpan PartialMin = TimeSpan.FromSeconds(240);
     /// <summary>手動テストの固定を送り直す間隔（固定は 10 秒で切れるので、その半分ごと）</summary>
@@ -225,31 +225,42 @@ public sealed class AutoTuner : IDisposable
         if (_duties.Count == 0 || _duties[^1] > minDuty + 4) _duties.Add(Math.Max(minDuty, 0));
     }
 
-    /// <summary>段ごとの目安の長さ（秒。進み具合用）: いちばん低い段は冷却液が温まるまで長くかかることが多い</summary>
-    private double ExpectedHold(int i) => i == _duties.Count - 1 ? 360 : 120;
-
-    /// <summary>全体の目安時間</summary>
-    public TimeSpan Estimated => IdleTime + TimeSpan.FromSeconds(10 + 120 + Enumerable.Range(0, _duties.Count).Sum(ExpectedHold)) + CooldownTime;
+    /// <summary>
+    /// 段ごとの目安の長さ（秒。進み具合用）。終わった段は実際にかかった長さ。
+    /// まだの段は、どれも必要な回転数が決まる段になりうるので最長（10 分）とみなす（早く終われば、バーが先へ進む）
+    /// </summary>
+    private double ExpectedHold(int i)
+        => i < _stepIndex && i < _steps.Count ? _steps[i].Seconds : DecisiveMaxHold.TotalSeconds;
 
     private TimeSpan Elapsed => _lastNow == DateTime.MinValue || _lastNow < _phaseStart ? TimeSpan.Zero : _lastNow - _phaseStart;
 
-    public double Progress => Current switch
-    {
-        Phase.Idle => 0.02,
-        Phase.WaitLoad => 0.05,
-        Phase.Warmup => 0.08 + 0.10 * Math.Min(1, Elapsed / WarmupMax),
-        Phase.Steps => 0.18 + 0.79 * StepsProgress(),
-        Phase.Cooldown => 0.97,
-        _ => 1,
-    };
+    /// <summary>これまでに見せた進み具合（目安が長くなっても、バーは戻さない）</summary>
+    private double _shownProgress;
 
-    /// <summary>段の進み具合（0〜1）。段ごとの目安の長さで重みを付け、今の段はその段の最長に対する割合</summary>
+    public double Progress
+    {
+        get
+        {
+            double raw = Current switch
+            {
+                Phase.Idle => 0.02,
+                Phase.WaitLoad => 0.05,
+                Phase.Warmup => 0.08 + 0.10 * Math.Min(1, Elapsed / WarmupMax),
+                Phase.Steps => 0.18 + 0.79 * StepsProgress(),
+                Phase.Cooldown => 0.97,
+                _ => 1,
+            };
+            return _shownProgress = Math.Max(_shownProgress, raw);
+        }
+    }
+
+    /// <summary>段の進み具合（0〜1）。終わった段と今の段の経過時間を、目安の合計で割る</summary>
     private double StepsProgress()
     {
         double total = Enumerable.Range(0, _duties.Count).Sum(ExpectedHold);
         double done = Enumerable.Range(0, _stepIndex).Sum(ExpectedHold);
-        var max = _decisive ? DecisiveMaxHold : MaxHold;
-        return (done + ExpectedHold(_stepIndex) * Math.Min(0.95, Elapsed / max)) / total;
+        double now = Math.Min(0.95 * ExpectedHold(_stepIndex), Elapsed.TotalSeconds);
+        return total > 0 ? (done + now) / total : 0;
     }
 
     public string StatusText => Current switch
@@ -452,16 +463,21 @@ public sealed class AutoTuner : IDisposable
     ///   ・予測: 指数の曲線がよく合い、変化がばらつきよりはっきり大きく、測った時間が時定数の 2 倍を超え
     ///     （曲がりきったところまで見えている）、あと 1°C も変わらない（落ち着く温度は予測で記録するので、少し手前で止めてよい）
     /// strict（必要な回転数が決まる段）のときは、短い記録の読み違いを防ぐため、
-    ///   ・よく合う曲線が「まだ 1°C 以上上がる」と言っている間は、傾きでは決めない
+    ///   ・傾きが小さいことは必ず要る（予測だけでは決めない）。読み取りが揺れるセンサーのために、
+    ///     直近 180 秒の傾きが小さく、90 秒の傾きもその 2 倍未満なら、傾きは小さいとみなす
+    ///   ・よく合う曲線が「まだ 1°C 以上上がる」と言っている間は、傾きでも決めない
     ///   ・30 秒続けて満たしたら
     /// </summary>
     private bool UpdateSteady(DateTime now, bool strict)
     {
         bool bySlope = IsSteady(_trace);
+        if (strict && !bySlope && SlopePerMinute(_trace) is double s90 && Math.Abs(s90) < 2 * SteadySlope
+            && SlopePerMinute(_trace, LongSlopeSpan) is double s180 && Math.Abs(s180) < SteadySlope) bySlope = true;
         bool byFit = _fit is { Trusted: true } f && f.Remaining < FitDoneWithin && f.Amplitude >= 3 * Math.Max(f.Rms, 0.3)
                      && f.SpanSec >= 2 * f.TauSec;
         bool fitSaysMore = _fit is { Trusted: true } g && g.Remaining >= FitDoneWithin;
-        bool ok = byFit || (bySlope && !(strict && fitSaysMore));
+        // strict: 傾きは必ず見る（曲線が 30〜60 秒の速い変化に合うと、ゆっくり温まり続ける冷却液を見落とすため）
+        bool ok = strict ? bySlope && (byFit || !fitSaysMore) : byFit || bySlope;
         if (!ok) _steadySince = DateTime.MinValue;
         else if (_steadySince == DateTime.MinValue || now < _steadySince) _steadySince = now;
         return ok && now - _steadySince >= (strict ? StrictSteadyFor : SteadyFor);
@@ -474,13 +490,17 @@ public sealed class AutoTuner : IDisposable
     internal static bool IsSteady(IReadOnlyList<(DateTime T, double Temp)> window)
         => SlopePerMinute(window) is double slope && Math.Abs(slope) < SteadySlope;
 
-    /// <summary>直近 90 秒の温度の傾き（°C / 分）。記録が 85 秒に足りなければ null</summary>
-    internal static double? SlopePerMinute(IReadOnlyList<(DateTime T, double Temp)> window)
+    /// <summary>長いほうの傾きを見る長さ（読み取りの揺れに強いが、遅れて小さくなる）</summary>
+    private static readonly TimeSpan LongSlopeSpan = TimeSpan.FromSeconds(180);
+
+    /// <summary>直近 90 秒（span を渡せばその長さ）の温度の傾き（°C / 分）。記録がその長さ − 5 秒に足りなければ null</summary>
+    internal static double? SlopePerMinute(IReadOnlyList<(DateTime T, double Temp)> window, TimeSpan? span = null)
     {
         if (window.Count < 6) return null;
+        var len = span ?? SlopeSpan;
         var t1 = window[^1].T;
-        var pts = window.Where(w => t1 - w.T <= SlopeSpan && w.T <= t1).ToList();
-        if (pts.Count < 6 || t1 - pts[0].T < SteadySpan) return null;
+        var pts = window.Where(w => t1 - w.T <= len && w.T <= t1).ToList();
+        if (pts.Count < 6 || t1 - pts[0].T < len - (SlopeSpan - SteadySpan)) return null;
         double mx = pts.Average(p => (p.T - t1).TotalSeconds), my = pts.Average(p => p.Temp);
         double sxx = 0, sxy = 0;
         foreach (var p in pts)
@@ -590,15 +610,20 @@ public sealed class AutoTuner : IDisposable
         bool rising = !settled && !falling;
         // 落ち着いた段は、よく合った予測だけを使う（合わない曲線を先へ延ばすと、ずれが大きくなるため）
         double? predicted = fit is { } f && (rising || f.Trusted) ? f.Final : null;
-        // 余裕: まだ上がっていた段は予測の確かさに応じて。傾きで落ち着いたとみなした段（曲線は合わなかった）も、
-        // 残っている傾きのまま最長 10 分（簡易水冷の冷却液の時定数くらい）上がり続けたとして足す
-        double margin = rising ? (fit is { Trusted: true } ? SoakMarginFit : SoakMarginRough)
-            : settled && fit is not { Trusted: true } && slope is double up && up > 0 ? Math.Min(SoakMarginRough, up * DecisiveMaxHold.TotalMinutes)
-            : 0;
+        double steadyTemp = Math.Max(measured, predicted ?? measured);
+        // 残っている傾きのまま最長 10 分（簡易水冷の冷却液の時定数くらい）上がり続けたときの上がり幅。予測で足した分は引く。
+        // 必要な回転数が決まる段で、落ち着く前に止めたときは 3°C で止めない（曲線が速い変化だけに合っていることがあるため）
+        double up = slope is double u && u > 0 ? u : 0;
+        double soakCap = _decisive && !settled ? FitMaxRise : SoakMarginRough;
+        double soak = Math.Max(0, Math.Min(soakCap, up * DecisiveMaxHold.TotalMinutes) - (steadyTemp - measured));
+        // 余裕: まだ上がっていた段は予測の確かさに応じて（必要な回転数が決まる段を途中で止めたときは大きいほう）。
+        // 落ち着いた段も、残っている傾きの分を足す
+        double baseMargin = aborted && _decisive ? SoakMarginRough : fit is { Trusted: true } ? SoakMarginFit : SoakMarginRough;
+        double margin = rising ? Math.Max(baseMargin, soak) : settled ? soak : 0;
         var step = new AutoTuneStep
         {
             Duty = _duties[_stepIndex],
-            SteadyTemp = Math.Max(measured, predicted ?? measured),
+            SteadyTemp = steadyTemp,
             MeasuredTemp = measured,
             PredictedTemp = predicted,
             StillRising = rising,
@@ -649,14 +674,16 @@ public sealed class AutoTuner : IDisposable
     }
 
     /// <summary>
-    /// ユーザーが中止した。今の段を 4 分以上（曲線がよく合っていれば 90 秒以上）測っていれば、予測と余裕を足して記録してから終わる
-    /// （途中で止めても、測れた分は安全側の値で残す。短いと記録しないので、いちばん低い段なら「測れていない」になる）
+    /// ユーザーが中止した。今の段を 4 分以上測っていれば、予測と余裕を足して記録してから終わる
+    /// （途中で止めても、測れた分は安全側の値で残す。短いと記録しないので、いちばん低い段なら「測れていない」になる）。
+    /// 必要な回転数に効かない段だけは、曲線がよく合っていれば 90 秒から記録する
     /// </summary>
     public void Abort(string reason)
     {
         if (Current == Phase.Done) return;
         var e = Elapsed;
-        if (Current == Phase.Steps && (e >= PartialMin || (e >= MinHold && FitApproach(TraceSeconds()) is { Trusted: true })))
+        bool keep = e >= PartialMin || (!_decisive && e >= MinHold && FitApproach(TraceSeconds()) is { Trusted: true });
+        if (Current == Phase.Steps && keep)
             Record(_lastNow, aborted: true, settled: false);
         Stop(reason);
     }

@@ -251,4 +251,159 @@ public static class RippleKickTests
             }
         }
     }
+
+    /// <summary>
+    /// 小節に 1 回のキックの下に 808 が伸びるトラップ・8 分のツーバスとひずんだギターのメタル・3 拍目だけのワンドロップでも、キックに輪が出る:
+    /// キックのうち輪が出た割合 95% 以上・キックのない輪は 1 分に 5 個以下。プレーヤーの音量を 12 dB 下げても同じ。
+    /// 6.15.11 は、トラップのキックの 18%（「激しい」は 9%）にしか輪が出ず、ワンドロップではベースの音で 1 分に 40 個の輪が出ていた
+    /// </summary>
+    public static void TestRippleRingsOnSparseAndHeavyKicks()
+    {
+        var songs = new[] { MusicMixes.Trap(), MusicMixes.Metal(), MusicMixes.OneDrop() };
+        foreach (var song in songs)
+            foreach (var s in new[] { song, MusicMixes.Quieter(song, -12) })
+                foreach (var intensity in new[] { Intensities.Moderate, Intensities.Intense })
+                {
+                    if (intensity == Intensities.Intense && s != song) continue;
+                    foreach (var L in Play(s, new[] { "strip", "zone4" }, intensity))
+                    {
+                        var (noKick, recall) = Score(s, L);
+                        T.Info($"{s.Name,-14} {intensity,-8} {L.Dev,-6} rings without a kick {noKick:F1}/min, kicks with a ring {recall:P0}");
+                        T.Check(recall >= 0.95 && noKick <= 5, $"{s.Name} {intensity} {L.Dev}: the kicks get a ring ({recall:P0}) and other sounds do not ({noKick:F1}/min)");
+                    }
+                }
+    }
+
+    /// <summary>
+    /// キックのないスウィング（毎拍のウォーキングベース・ライド・ピアノ）では、ベースの音で輪を出さない（テンポをつかむまでの 8 秒のあと、1 分に 2 個以下）。
+    /// 6.15.11 は、ベースの音のたびに輪が出て、1 分に 48〜131 個だった
+    /// </summary>
+    public static void TestRippleNoRingsFromWalkingBass()
+    {
+        foreach (var (bass, piano) in new[] { (0.15, false), (0.15, true), (0.25, true), (0.35, true) })
+        {
+            var song = MusicMixes.Swing(bass, piano);
+            foreach (var intensity in new[] { Intensities.Moderate, Intensities.Intense })
+            {
+                var L = Play(song, new[] { "strip" }, intensity)[0];
+                double perMin = L.Rings.Count(r => r >= Skip && r < song.Sec - 1) / ((song.Sec - 1 - Skip) / 60);
+                T.Info($"{song.Name,-20} {intensity,-8} rings {perMin:F1}/min");
+                T.Check(perMin <= 2, $"{song.Name} {intensity}: no rings from the walking bass without a kick ({perMin:F1}/min)");
+            }
+        }
+    }
+
+    /// <summary>
+    /// キックの「ドン」の高さの下がり方が違っても（ゆっくり下がる・少しだけ下がる・高めで終わる）、ベースのある曲でキックに輪が出る:
+    /// キックのうち輪が出た割合が 6.15.11 の 5 ポイント下まで・キックのない輪は 6.15.11 より 1 分に 5 個多いまで。
+    /// ウォーキングベースを見分ける仕組みを入れた版は、高さが早く分かるキックをベースの音と数え、ハウスで 11〜26%、ロックで 33% まで減っていた
+    /// </summary>
+    public static void TestRippleRingsOnKicksWithAnyPitchGlide()
+    {
+        // (最後の高さ Hz, 上乗せ Hz, 時定数 秒) と、6.15.11 のハウス・ロック・ヒップホップの (輪が出た割合, キックのない輪 1 分あたり)
+        var shapes = new (double End, double Sweep, double Tau, (double Recall, double NoKick)[] Ref)[]
+        {
+            (50, 40, 0.03, new[] { (1.00, 1.3), (1.00, 3.0), (0.94, 8.3) }),
+            (60, 40, 0.02, new[] { (1.00, 1.3), (0.92, 3.0), (0.94, 13.3) }),
+            (48, 60, 0.06, new[] { (1.00, 5.1), (0.90, 3.0), (0.94, 5.0) }),
+            (52, 25, 0.08, new[] { (1.00, 2.6), (0.98, 4.4), (0.97, 5.0) }),
+            (55, 45, 0.05, new[] { (1.00, 6.4), (0.86, 4.4), (0.94, 18.3) }),
+            (45, 30, 0.05, new[] { (1.00, 1.3), (0.96, 4.4), (0.94, 5.0) }),
+            // 高さがほとんど下がらないキック
+            (50, 10, 0.03, new[] { (1.00, 2.6), (0.98, 4.4), (0.94, 3.3) }),
+            (55, 5, 0.02, new[] { (1.00, 3.9), (1.00, 4.4), (0.97, 5.0) }),
+        };
+        foreach (var (end, sweep, tau, refs) in shapes)
+        {
+            using var _ = new SignalGen.KickShapeScope(end, sweep, tau);
+            var songs = new[] { MusicMixes.House(), MusicMixes.Rock(), MusicMixes.HipHop() };
+            for (int i = 0; i < songs.Length; i++)
+            {
+                var L = Play(songs[i], new[] { "strip" })[0];
+                var (noKick, recall) = Score(songs[i], L);
+                var (rr, rn) = refs[i];
+                string name = $"kick {end:F0}+{sweep:F0} Hz / {tau * 1000:F0} ms {songs[i].Name}";
+                T.Info($"{name,-34} kicks with a ring {recall:P0} (6.15.11 {rr:P0}), rings without a kick {noKick:F1}/min (6.15.11 {rn:F1})");
+                T.Check(recall >= rr - 0.05 && noKick <= rn + 5, $"{name}: the kicks get a ring as in 6.15.11 ({recall:P0} vs {rr:P0}, {noKick:F1} vs {rn:F1}/min without a kick)");
+            }
+        }
+    }
+
+    /// <summary>雷: 雨の音（ふだんは静かな −50 dBFS）の中で、低い地鳴り（大きさ gain）が 0.12 秒でふくらみ、ゆっくり消える（4・11・18 秒）</summary>
+    private static (MixSong Song, double[] At) Thunder(double bgDb = -50, double gain = 9.0)
+    {
+        var g = new SignalGen(MusicMixes.Fs, 26, seed: 13);
+        g.Pink(bgDb, 0, 26);
+        var at = new[] { 4.0, 11.0, 18.0 };
+        var rng = new Random(13);
+        foreach (var t0 in at)
+        {
+            int s0 = (int)(t0 * MusicMixes.Fs), n = 3 * MusicMixes.Fs;
+            double lp1 = 0, lp2 = 0, k = 1 - Math.Exp(-2 * Math.PI * 70 / MusicMixes.Fs);
+            for (int i = 0; i < n && s0 + i < g.Buf.Length; i++)
+            {
+                double tt = i / (double)MusicMixes.Fs;
+                lp1 += k * (rng.NextDouble() * 2 - 1 - lp1);
+                lp2 += k * (lp1 - lp2);
+                double env = Math.Min(1, tt / 0.12);
+                env = env * env * (3 - 2 * env) * Math.Exp(-Math.Max(0, tt - 0.12) / 0.8);
+                g.Buf[s0 + i] = (float)Math.Clamp(g.Buf[s0 + i] + gain * env * lp2, -1, 1);
+            }
+        }
+        return (new MixSong { Name = "thunder", Bpm = 120, Buf = g.Buf }, at);
+    }
+
+    /// <summary>ボイスチャットのように話し声が続く中で、5 回の銃声（低い「ドン」・破裂音・ノイズ）が鳴る</summary>
+    private static (MixSong Song, double[] At) VoiceAndShots()
+    {
+        var g = new SignalGen(MusicMixes.Fs, 30, seed: 9);
+        g.Pink(-52, 0, 30);
+        double[] speech = { 140, 175, 160, 190, 150, 210, 130, 170 };
+        for (double t = 1; t < 29; t += 1.9) g.VocalTone(t, t + 1.7, speech, 0.2, amp: 0.12, vibratoCents: 10);
+        var at = new[] { 10.3, 14.7, 18.2, 22.9, 26.4 };
+        foreach (var t in at)
+        {
+            g.Kick(t, 0.5);
+            g.White(-24, t, t + 0.12);
+            g.Snare(t, 0.5);
+        }
+        return (new MixSong { Name = "voice+shots", Bpm = 120, Buf = g.Buf }, at);
+    }
+
+    /// <summary>
+    /// 映画・ゲームの大きな音は、プレーヤーの音量によらず輪になる: 静かな場面の雷は 0・−12・−18 dB のどれでも 3 回とも輪が出る
+    /// （6.15.11 は −20 dBFS より大きい音だけで、−12 dB では 1 回）。話し声が続く中の銃声は、話し声で弱めず、どれも明るさ 0.7 以上の輪になる
+    /// （6.15.11 は話し声の疲れで 0.4〜0.5 に弱めていた）。
+    /// 雨の音が大きい（−36〜−28 dBFS）ところの大きな雷も、6.15.11 と同じ数だけ輪になる（静かな音とくらべる条件だけにした版は 0〜1 回に減っていた）
+    /// </summary>
+    public static void TestRippleBigSoundsAtAnyVolume()
+    {
+        var (thunder, tAt) = Thunder();
+        foreach (double db in new[] { 0.0, -12, -18 })
+        {
+            var s = MusicMixes.Quieter(thunder, db);
+            var L = Play(s, new[] { "strip" })[0];
+            int rung = tAt.Count(t => L.Rings.Any(r => r >= t - 0.05 && r <= t + 0.4));
+            T.Info($"thunder {db:+0;-0} dB: {rung}/{tAt.Length} with a ring [{string.Join(" ", L.Rings.Select(r => r.ToString("F2")))}]");
+            T.Check(rung == tAt.Length, $"thunder at {db:+0;-0} dB: every thunder gets a ring ({rung}/{tAt.Length})");
+        }
+        // (雨の音 dBFS, 雷の大きさ, 6.15.11 で輪が出た数)
+        foreach (var (bg, gain, need) in new[] { (-36.0, 4.5, 3), (-32.0, 9.0, 2), (-28.0, 9.0, 2) })
+        {
+            var (loud, at) = Thunder(bg, gain);
+            var L = Play(loud, new[] { "strip" })[0];
+            int rung = at.Count(t => L.Rings.Any(r => r >= t - 0.05 && r <= t + 0.4));
+            T.Info($"thunder over rain at {bg:F0} dBFS (x{gain}): {rung}/{at.Length} with a ring (6.15.11 {need})");
+            T.Check(rung >= need, $"thunder over rain at {bg:F0} dBFS: as many rings as 6.15.11 ({rung}, need {need})");
+        }
+        var (shots, sAt) = VoiceAndShots();
+        foreach (double db in new[] { 0.0, -12 })
+        {
+            var s = MusicMixes.Quieter(shots, db);
+            var L = Play(s, new[] { "strip" })[0];
+            var peaks = sAt.Select(t => L.Rings.Any(r => Math.Abs(r - t) < 0.12) ? L.Peak(t, t + 0.33) : 0).ToList();
+            T.Info($"shots over voice {db:+0;-0} dB: ring brightness [{string.Join(" ", peaks.Select(x => x.ToString("F2")))}]");
+            T.Check(peaks.All(x => x >= 0.7), $"shots over voice at {db:+0;-0} dB: each shot is a bright ring (lowest {peaks.Min():F2})");
+        }
+    }
 }

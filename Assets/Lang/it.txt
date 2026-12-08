@@ -1708,7 +1708,7 @@ f42e11b9	Interrotto. Il controllo normale è tornato.
 f965efc0	Test di raffreddamento (verifica le impostazioni attuali)
 fd03884c	CPU: impossibile misurare, nessun sensore di temperatura trovato
 fdc48725	Scegli almeno una ventola da misurare e la CPU e/o la GPU.
-fe39437d	Suggerimento: dopo, misura nella pagina «Configurazione automatica» per creare le curve più silenziose adatte a questo PC (circa 20–30 min).
+7ff51f4b	Suggerimento: dopo, misura nella pagina «Configurazione automatica» per creare le curve più silenziose adatte a questo PC (circa 30–60 min; di più con un dissipatore a liquido).
 140786db	Circa 1–2 min per ventola. Nota la velocità di arresto, anche la velocità minima viene portata a un valore sicuro
 14e2760b	Misura prima le ventole non ancora misurate
 5f83a291	La temperatura a riposo della CPU è circa {0:F0}°C più alta di quando la configurazione automatica ha misurato (la stanza sembra più calda).
@@ -1971,6 +1971,7 @@ f4726ccb	In attesa che la temperatura si stabilizzi al {0:F0}%. Questo passo dec
 42c9f249	In attesa che la temperatura si stabilizzi al {0:F0}%… (passo {1} / {2}, trascorso {3}, al massimo {4:F0} min)
 10e83d72	Passi: {0} · circa {1}–{2} min (più a lungo con un dissipatore a liquido). Le pompe sono escluse.
 bc5be07b	• Il liquido di un dissipatore a liquido si scalda lentamente, quindi i passi che decidono la velocità necessaria vengono misurati fino a {0:F0} min, finché la temperatura si stabilizza.
+0d86f9d8	• Su un PC che resta vicino alla temperatura obiettivo anche alla massima velocità, si susseguono più passi di questo tipo, quindi può richiedere più tempo del previsto.
 0b51d73d	Avvio della configurazione automatica (circa {0}–{1} min).\n\n
 bbdc7d0b	Ora {0:F0} °C / ventola {1:F0}% / si stabilizzerà verso {2:F0} °C
 19569812	* I passi con ↑ si stavano ancora scaldando alla fine della misura. L'app ha stimato dove si stabilizzano e ha aggiunto un margine per calcolare la velocità necessaria
@@ -1979,3 +1980,7 @@ bbdc7d0b	Ora {0:F0} °C / ventola {1:F0}% / si stabilizzerà verso {2:F0} °C
 47437bdc	Passa lentamente tra i colori della palette. Resta un po' su un colore, poi scivola dolcemente al successivo (non reagisce al suono, nessun lampeggio)
 cb281e71	L'arcobaleno a 1× fa un giro in 30 s (10 s a 3×, 3 s a 10×); il respiro a 1× dura 6 s. Atmosfera a 1× passa al colore successivo ogni 8 s
 9409032e	Per il lavoro o la notte. Si illumina in modo morbido e discreto con gli strumenti
+cba95295	Colori di «Atmosfera» scelta per un dispositivo o una zona
+3332ccb8	Driver grafico in sostituzione (le temperature della GPU non vengono lette)
+c4cc7169	Zeph-Iris si è chiuso durante un aggiornamento (reinstallazione) del driver grafico, quindi il processo watchdog lo ha riavviato automaticamente. Il controllo delle ventole riprenderà quando il cambio del driver sarà concluso.
+4c8144f2	Il driver grafico è stato sostituito, quindi Zeph-Iris si è riavviato.

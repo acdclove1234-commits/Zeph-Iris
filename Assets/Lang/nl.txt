@@ -1708,7 +1708,7 @@ f42e11b9	Gestopt. De normale regeling is terug.
 f965efc0	Koeltest (huidige instellingen controleren)
 fd03884c	CPU: kon niet meten, geen temperatuursensor gevonden
 fdc48725	Kies minstens één ventilator om te meten, en de CPU en/of GPU.
-fe39437d	Tip: meet daarna op de pagina "Automatische instelling" om de stilste curves voor deze pc te maken (ca. 20–30 min).
+7ff51f4b	Tip: meet daarna op de pagina "Automatische instelling" om de stilste curves voor deze pc te maken (ca. 30–60 min; met waterkoeling langer).
 140786db	Ca. 1–2 min per ventilator. Zodra het stoptoerental bekend is, wordt ook het minimumtoerental op een veilige waarde gezet
 14e2760b	Nog niet gemeten ventilatoren eerst meten
 5f83a291	De CPU-temperatuur in rust is ongeveer {0:F0}°C hoger dan toen de automatische instelling mat (de kamer lijkt warmer).
@@ -1971,6 +1971,7 @@ f4726ccb	Wachten tot de temperatuur stabiliseert bij {0:F0}%. Deze stap bepaalt 
 42c9f249	Wachten tot de temperatuur stabiliseert bij {0:F0}%… (stap {1} / {2}, {3} verstreken, hooguit {4:F0} min)
 10e83d72	Stappen: {0} · ca. {1}–{2} min (met waterkoeling de langere tijd). Pompen doen niet mee.
 bc5be07b	• De koelvloeistof van een waterkoeling warmt langzaam op, dus de stappen die het benodigde toerental bepalen worden tot {0:F0} min gemeten, tot de temperatuur stabiel is.
+0d86f9d8	• Bij een pc die zelfs op volle snelheid dicht bij de doeltemperatuur zit, volgen meerdere van zulke stappen elkaar op, dus het kan langer duren dan geschat.
 0b51d73d	Automatische instelling wordt gestart (ca. {0}–{1} min).\n\n
 bbdc7d0b	Nu {0:F0} °C / ventilator {1:F0}% / stabiliseert naar verwachting op {2:F0} °C
 19569812	* Stappen met ↑ werden bij het meten nog warmer. De app heeft voorspeld waar ze stabiliseren en een marge opgeteld bij het bepalen van het benodigde toerental
@@ -1979,3 +1980,7 @@ bbdc7d0b	Nu {0:F0} °C / ventilator {1:F0}% / stabiliseert naar verwachting op {
 47437bdc	Gaat langzaam door de kleuren van het palet. Blijft even op één kleur en gaat dan vloeiend over naar de volgende (reageert niet op geluid, knippert niet)
 cb281e71	Regenboog op 1× doet 30 s per ronde (10 s op 3×, 3 s op 10×); ademen op 1× duurt 6 s per ademhaling. Sfeer gaat op 1× elke 8 s naar de volgende kleur
 9409032e	Voor werk of 's nachts. Licht zacht en ingetogen op met de instrumenten
+cba95295	Kleuren voor "Sfeer" gekozen bij een apparaat of zone
+3332ccb8	Grafisch stuurprogramma wordt vervangen (GPU-temperaturen worden niet gelezen)
+c4cc7169	Zeph-Iris stopte tegelijk met een update (herinstallatie) van het grafische stuurprogramma, dus het watchdog-proces heeft het automatisch herstart. De ventilatorregeling gaat verder zodra de wissel van het stuurprogramma klaar is.
+4c8144f2	Het grafische stuurprogramma is vervangen, dus Zeph-Iris is opnieuw gestart.

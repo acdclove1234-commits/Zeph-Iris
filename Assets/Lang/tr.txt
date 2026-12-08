@@ -1708,7 +1708,7 @@ f42e11b9	Durduruldu. Normal kontrol geri geldi.
 f965efc0	Soğutma testi (mevcut ayarları kontrol et)
 fd03884c	CPU: sıcaklık sensörü bulunamadığı için ölçülemedi
 fdc48725	Ölçülecek en az bir fan ile CPU ve/veya GPU'yu seçin.
-fe39437d	İpucu: ardından "Otomatik kurulum" sayfasında ölçerek bu PC'ye uygun en sessiz eğrileri oluşturun (yaklaşık 20–30 dk).
+7ff51f4b	İpucu: ardından "Otomatik kurulum" sayfasında ölçerek bu PC'ye uygun en sessiz eğrileri oluşturun (yaklaşık 30–60 dk; sıvı soğutucuyla daha uzun).
 140786db	Fan başına yaklaşık 1–2 dk. Durma devri bilinince en düşük devir de güvenli bir değere ayarlanır
 14e2760b	Henüz ölçülmemiş fanları önce ölç
 5f83a291	CPU boşta sıcaklığı, otomatik kurulumun ölçtüğü zamana göre yaklaşık {0:F0}°C daha yüksek (oda ısınmış görünüyor).
@@ -1971,6 +1971,7 @@ f4726ccb	%{0:F0} hızda sıcaklığın oturması bekleniyor. Gereken hız bu ad�
 42c9f249	%{0:F0} hızda sıcaklığın oturması bekleniyor… (adım {1} / {2}, geçen {3}, en fazla {4:F0} dk)
 10e83d72	Adımlar: {0} · yaklaşık {1}–{2} dk (sıvı soğutucuda uzun olan). Pompalar dahil değildir.
 bc5be07b	• Sıvı soğutucunun sıvısı yavaş ısınır; bu yüzden gereken hızı belirleyen adımlar, sıcaklık oturana kadar en fazla {0:F0} dk ölçülür.
+0d86f9d8	• Tam hızda bile hedef sıcaklığa yakın çalışan bir PC'de bu tür adımlar art arda gelir; bu yüzden tahminden uzun sürebilir.
 0b51d73d	Otomatik kurulum başlıyor (yaklaşık {0}–{1} dk).\n\n
 bbdc7d0b	Şu an {0:F0}°C / fan %{1:F0} / tahmini oturma {2:F0}°C
 19569812	* ↑ işaretli adımlar ölçüm biterken hâlâ ısınıyordu. Uygulama oturacakları sıcaklığı tahmin etti ve gereken hızı belirlerken pay ekledi
@@ -1979,3 +1980,7 @@ bbdc7d0b	Şu an {0:F0}°C / fan %{1:F0} / tahmini oturma {2:F0}°C
 47437bdc	Paletin renkleri arasında yavaşça geçiş yapar. Bir renkte bir süre kalır, sonra yumuşakça sonrakine geçer (sese tepki vermez, yanıp sönmez)
 cb281e71	Gökkuşağı 1× hızda bir turu 30 sn'de (3× hızda 10 sn, 10× hızda 3 sn), nefes 1× hızda bir nefesi 6 sn'de tamamlar. Ruh hâli 1× hızda her 8 sn'de bir sonraki renge geçer
 9409032e	Çalışırken veya gece için. Enstrümanlarla birlikte yumuşak ve sade yanar
+cba95295	Bir cihaz veya bölge için seçilen "Ruh hâli" renkleri
+3332ccb8	Grafik sürücüsü değiştiriliyor (GPU sıcaklıkları okunmuyor)
+c4cc7169	Zeph-Iris, grafik sürücüsü güncellemesiyle (yeniden kurulum) aynı anda kapandı; gözetleyici işlem onu otomatik olarak yeniden başlattı. Sürücü değişimi tamamlanınca fan kontrolü yeniden başlar.
+4c8144f2	Grafik sürücüsü değiştirildiği için Zeph-Iris yeniden başlatıldı.

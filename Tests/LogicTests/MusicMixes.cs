@@ -330,4 +330,119 @@ public static class MusicMixes
         }
         return m.Finish(s, duck: 0.3);
     }
+
+    /// <summary>トラップ 140 BPM: 1 小節に 1 回のキック（kicks = 2 なら 4 拍目の前にもう 1 回）の下に、小節いっぱい伸びる 808、3 拍目にスネア、16 分のハイハット</summary>
+    public static MixSong Trap(int kicks = 1)
+    {
+        double bpm = 140, p = 60 / bpm, bar = 4 * p, t0 = 0.5;
+        int bars = 16;
+        var m = new Mix(t0 + bars * bar + 1, 71);
+        var s = new MixSong { Name = kicks == 1 ? "trap140" : "trap140x2", Bpm = bpm };
+        double[] f808 = { 55, 55, 49, 41.2 };
+        for (int b = 0; b < bars; b++)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                double t = t0 + b * bar + k * p, kick = 0, sn = 0;
+                if (k == 0) kick = 0.8;
+                if (k == 2) sn = 0.45;
+                for (int q = 0; q < 4; q++) m.Dr.Hat(t + q * p / 4, q == 0 ? 0.04 : 0.02);
+                if (kick > 0) { m.K(t, kick); m.Mu.Tone(f808[b % 4], 0.22, t, t + bar * 0.97); }
+                if (k == 2 && kicks == 2) m.K(t + 0.75 * p, 0.7);
+                if (sn > 0) m.Dr.Snare(t, sn);
+                s.Beats.Add(new MixBeat(t, b, k, kick, sn, true, "a"));
+            }
+            m.Mu.PadChord(t0 + b * bar, t0 + (b + 1) * bar, Prog[(b / 2) % 4], 0.02, seed: b);
+        }
+        return m.Finish(s, duck: 0.2);
+    }
+
+    /// <summary>メタル 100 BPM: 8 分のツーバス、2・4 拍目にスネア、16 分の刻み（ひずんだ低いパワーコード）とベース</summary>
+    public static MixSong Metal()
+    {
+        double bpm = 100, p = 60 / bpm, bar = 4 * p, t0 = 0.5;
+        int bars = 14;
+        var m = new Mix(t0 + bars * bar + 1, 81);
+        var s = new MixSong { Name = "metal100", Bpm = bpm };
+        double[] roots = { 82.4, 82.4, 98, 73.4 };
+        for (int b = 0; b < bars; b++)
+        {
+            double root = roots[(b / 2) % 4];
+            for (int k = 0; k < 4; k++)
+            {
+                double t = t0 + b * bar + k * p, sn = k == 1 || k == 3 ? 0.5 : 0;
+                m.K(t, 0.75);
+                m.K(t + p / 2, 0.65);
+                if (sn > 0) m.Dr.Snare(t, sn);
+                m.Dr.Hat(t, 0.06); m.Dr.Hat(t + p / 2, 0.05);
+                for (int q = 0; q < 4; q++)
+                {
+                    double u = t + q * p / 4;
+                    Saw(m.Mu, root, 0.09, u + 0.005, u + p / 4 * 0.75);
+                    Saw(m.Mu, root * 1.498, 0.06, u + 0.005, u + p / 4 * 0.75);
+                }
+                m.Mu.Tone(root / 2, 0.1, t + 0.01, t + p - 0.02);
+                s.Beats.Add(new MixBeat(t, b, k, 0.75, sn, true, "a"));
+            }
+        }
+        return m.Finish(s, duck: 0.1);
+    }
+
+    /// <summary>ワンドロップ 75 BPM: 3 拍目だけにキックとスネア、裏拍のギターのカッティング、毎拍のベース</summary>
+    public static MixSong OneDrop()
+    {
+        double bpm = 75, p = 60 / bpm, bar = 4 * p, t0 = 0.5;
+        int bars = 12;
+        var m = new Mix(t0 + bars * bar + 1, 91);
+        var s = new MixSong { Name = "onedrop75", Bpm = bpm };
+        for (int b = 0; b < bars; b++)
+            for (int k = 0; k < 4; k++)
+            {
+                double t = t0 + b * bar + k * p, kick = 0, sn = 0;
+                if (k == 2) { kick = 0.7; sn = 0.3; }
+                for (int q = 0; q < 2; q++) m.Dr.Hat(t + q * p / 2, 0.03);
+                if (k == 1 || k == 3) m.Mu.Strum(t + p / 2, Prog[b % 4], 0.05, 0.01);
+                if (kick > 0) m.K(t, kick);
+                if (sn > 0) m.Dr.Snare(t, sn);
+                m.Mu.Tone(new[] { 98.0, 110, 82.4, 73.4 }[(b + k) % 4], 0.12, t, t + p * 0.8);
+                s.Beats.Add(new MixBeat(t, b, k, kick, sn, true, "a"));
+            }
+        return m.Finish(s, duck: 0.2);
+    }
+
+    /// <summary>スウィング 132 BPM（キックなし）: 毎拍のウォーキングベース（大きさ bass）、ライドのハイハット、piano なら和音のコンピング</summary>
+    public static MixSong Swing(double bass, bool piano)
+    {
+        double bpm = 132, p = 60 / bpm, bar = 4 * p, t0 = 0.5;
+        int bars = 24;
+        var m = new Mix(t0 + bars * bar + 1, 101);
+        var s = new MixSong { Name = $"swing132-{bass:F2}{(piano ? "-piano" : "")}", Bpm = bpm };
+        double[] walk = { 55, 61.7, 65.4, 73.4, 82.4, 73.4, 65.4, 61.7, 49, 55, 58.3, 65.4, 73.4, 82.4, 87.3, 98 };
+        var rng = new Random(7);
+        for (int b = 0; b < bars; b++)
+        {
+            var ch = Prog[(b / 2) % 4];
+            for (int k = 0; k < 4; k++)
+            {
+                double t = t0 + b * bar + k * p;
+                m.Mu.BassLine(t, t + p, 1 / p, new[] { walk[(b * 4 + k) % walk.Length] }, bass * (0.85 + 0.3 * rng.NextDouble()));
+                m.Dr.Hat(t, 0.06);
+                if (k == 1 || k == 3) m.Dr.Hat(t + 2 * p / 3, 0.04);
+                if (piano && (k == 1 || k == 3 || rng.NextDouble() < 0.25)) m.Mu.Strum(t + (rng.NextDouble() < 0.3 ? 2 * p / 3 : 0), ch, 0.05, 0.01);
+                s.Beats.Add(new MixBeat(t, b, k, 0, 0, true, "a"));
+            }
+        }
+        return m.Finish(s, duck: 0);
+    }
+
+    /// <summary>同じ曲を db（dB）だけ小さくしたもの（プレーヤーの音量を下げたとき）</summary>
+    public static MixSong Quieter(MixSong s, double db)
+    {
+        var q = new MixSong { Name = $"{s.Name}{db:+0;-0}dB", Bpm = s.Bpm };
+        float g = (float)Math.Pow(10, db / 20);
+        q.Buf = s.Buf.Select(x => x * g).ToArray();
+        q.Beats.AddRange(s.Beats);
+        q.Kicks.AddRange(s.Kicks);
+        return q;
+    }
 }

@@ -12,18 +12,28 @@ namespace ProFanController;
 /// （6.15.10 までは、テンポをつかむと予測した拍ごとに輪を出していた。キックのない拍・スネアの拍・間奏・話し声でも光り、
 /// 裏拍のキックでは光らず、テンポの見当が倍や半分・半拍ずれると、輪がみなずれていた）
 /// 輪を出す音（同じキックで 2 つ出さない。SameKickSec 秒以内）:
-///   すぐ出す: キックの出来事（強さ KickMinStrength 以上）で、最近 DrumContextSec 秒に確かめたキックが 2 つあり（ドラムが鳴っている）、
+///   すぐ出す: キックの出来事（強さ KickMinStrength 以上）で、最近 DrumContextSec 秒（ドラムのキックがありテンポが分かれば 2 小節）に確かめたキックが 2 つあり（ドラムが鳴っている）、
 ///     低音の山が最近のキックより BodyMinDb 以上・立ち上がり RiseMinDb 以上のもの。
 ///     低音の山は、確かめたキック 8 つの山の中央値が 0 より小さければ、その分だけ直す（銃声などで最近のキックの大きさが上がったまま）。
 ///     手がかりのない出来事（BodyDb・RiseDb が NaN。テストで作ったキックなど）は、すぐ出す
 ///   確かめてから出す: それ以外のキックは、ConfirmWinSec 秒先まで分析が届くのを待ち、キックの時刻の ConfirmBackSec 秒前からの
 ///     超低音（SubE）の山が下限以上で、中音（MidE）の山より SubOverMid 以上大きく、立ち上がりが SlowRiseMinDb 以上（または低音の山が
 ///     SlowBodyMinDb 以上）なら出す（輪の生まれた時刻 = max(キック, いま − SlowBackSec)。約 0.07 秒遅れる）。
+///     ベースの音が鳴っているときは、低音の山が SlowBodyFloorDb より小さい音（ベースの音）は落とす。テンポをつかんでいて最近ドラムのキックがあれば、超低音が中音より小さくても、
+///     低音の山 KitBodyMinDb 以上・立ち上がり RiseMinDb 以上なら通す（808 の上のキック）。
 ///     ベースの音・スネアの胴・ギター・ピアノ・話し声は、ここで落ちる。確かめたキックは、ドラムが鳴っている印にもする。
 ///     超低音の下限 = すぐ出したキックの超低音の山の中央値 × SubShare（強さの設定で値が変わるため。まだなければ DefaultSubMin）。
 ///     ドラムもテンポもないときの最初のキックは FirstSubMargin だけ高く、大きな音のあとは MaskSubRelief だけ低くする
+///   ドラムのキックとベースの音: キックのあと PitchCheckSec 秒の音の高さ（BassF0Hz）で見分ける。キックは「ドン」の高さが下がるので、高さが
+///     PitchLateSec 秒より後に分かり、下がっていく（または超低音が中音より KitSubOverMid 以上大きい）。高さが早く分かっても、下がり続ければキック（GlideSt）。
+///     高さがほとんど下がらなくても、超低音が強く、続けて同じ高さで鳴ればキック（RepeatNeed）。ベースの音はすぐ高さが分かり、変わらない。
+///     ベースの音が KickGateSec 秒（テンポが分かれば 2 小節）に WalkNotes 以上あり、ドラムのキックがなければ、キック・先回りの輪は出さない
+///     （キックのないウォーキングベース）。最近のキックより BigBodyDb 以上大きいキックは出す（ドラムが戻った最初のキック）
 ///   大きな出来事（映画・ゲーム）: 静かなところからの急な大きな音（立ち上がり BigRiseDb 以上・音量が 0.15 秒前より BigJumpDb 以上）か、
-///     ドラムの中で最近のキックより BigBodyDb 以上大きい音。強さ = 音の大きさ（LoudRel）。テンポをつかんでいなければ、話し声が続くほど弱める（TalkFatigue）。
+///     ドラムの中で最近のキックより BigBodyDb 以上大きい音。強さ = 音の大きさ（LoudRel）。テンポをつかんでいなければ、話し声が続くほど弱める
+///     （TalkFatigue。最近のならした音量より LouderDb 以上大きい音は弱めない）。
+///     雷（低音がふくらむ音）は、0.15 秒で 18 dB 以上上がり、ThunderLoudDb 以上なら出す（6.15.11 と同じ）。それより小さくても、最近の静かな音より
+///     ThunderOverBgDb 以上大きければ出す（音量を下げても出す。話し声の出だしでは出さないよう、超低音が強いか、最近のならした音量より LouderDb 以上大きい音だけ）。
 ///     確かめられなかったのに最近のキックより LoudNonKickDb 以上大きい音（銃声など）も、大きな出来事の時刻にする（輪は出さない）
 ///   先回り: テンポをつかんでいる（確かさ PatternConf 以上・拍の並びが新しい曲のもの）とき、1 小節を 8 分音符で 8 か所に分け、
 ///     PatternBars 小節続けて確かめたキックがあった場所で、直前の先回りが当たっている（外れたあと、確かめたキックがあった）なら、
@@ -137,6 +147,65 @@ public sealed class RippleEffect : IMusicEffect
     public const double SameKickSec = 0.09;
     /// <summary>輪の強さ: 低音の山 1 dB あたりの割合と、下限</summary>
     public const float AmpPerDb = 1f / 12, AmpMin = 0.45f;
+    /// <summary>
+    /// 確かめてから出すキックの、低音の山の下限（dB。最近のキックから）。ベースの音が鳴っている（BassLineNotes 以上）ときだけ使う。
+    /// これより小さいのはベースの音（ワンドロップのベースは −7〜−10 dB で、立ち上がりが大きいので通っていた）
+    /// </summary>
+    public const float SlowBodyFloorDb = -6f;
+    public const int BassLineNotes = 2;
+    /// <summary>
+    /// 最近ドラムのキックがあれば、中音が重なって超低音の山が中音より小さくても、低音の山がこれ以上・立ち上がり RiseMinDb 以上なら確かめに通す
+    /// （トラップの 808 の上のキック。6.15.11 は 2 割にしか輪が出なかった）
+    /// </summary>
+    public const float KitBodyMinDb = -4f;
+
+    // ---- ドラムのキックとベースの音の見分け方（音の高さの動き）
+    /// <summary>
+    /// キックのあと、音の高さ（AudioFrame.BassF0Hz）を見る時間（秒）。キックの「ドン」は高さが下がりながら鳴るので、
+    /// 高さが分かるのは PitchLateSec 秒より後で、KickPitchMaxHz 以下から半音の PitchDropSt 以上下がる。
+    /// ベースの音は PitchLateSec 秒より前に高さが分かり、そのまま変わらない（半音の PitchDropSt 以内）
+    /// </summary>
+    public const double PitchCheckSec = 0.16, PitchStepSec = 0.02, PitchLateSec = 0.08;
+    public const float KickPitchMaxHz = 90f, PitchDropSt = 0.5f;
+    /// <summary>
+    /// ゆっくり下がる「ドン」（高さが早く分かるキック）: GlideMaxHz 以下で分かった高さから、半音 GlideSt 以上下がり、
+    /// 半音 GlideStepSt 以上下がる刻みが GlideSteps 回以上あり、途中で半音 PitchDropSt 以上は上がらない。ベースの音は高さが変わらないので入らない
+    /// （これがないと、高さが 0.08 秒より前に分かるキックをベースの音と数え、ベースのある曲で輪が 1〜4 割に減っていた）。
+    /// 超低音が中音より KitSubOverMid 以上大きければ、半音 GlideSoftSt 下がればよい
+    /// </summary>
+    public const float GlideMaxHz = 120f, GlideSt = 1.5f, GlideSoftSt = 1.0f, GlideStepSt = 0.15f;
+    public const int GlideSteps = 2;
+    /// <summary>
+    /// 高さがほとんど下がらないキック: 超低音が中音より KitSubOverMid 以上大きいキックのうち、直前の RepeatOf 個のうち RepeatNeed 個と
+    /// 同じ高さ（半音の PitchDropSt 以内）なら、ドラムのキック（ドラムは毎回同じ高さで鳴る。ウォーキングベースは音ごとに高さが変わる）
+    /// </summary>
+    public const int RepeatOf = 2, RepeatNeed = 2;
+    /// <summary>高さが下がらないキック（ベースの音と同じ高さ）を、ドラムのキックとみなす超低音と中音の山の差</summary>
+    public const float KitSubOverMid = 0.2f;
+    /// <summary>ベースの音の出だし（AudioFrame.BassOnset。キックではない低音の出だし）とみなす、0.01 秒での上がり方</summary>
+    public const float BassOnsetJump = 0.25f;
+    /// <summary>ドラムのキックからこの秒数のうちのベースの音の出だしは数えない（キックの「ドン」の残り）</summary>
+    public const double KickTailSec = 0.45;
+    /// <summary>
+    /// ベースの音がこの数以上（KickGateSec 秒の中に）続き、その間にドラムのキックが 1 つもなければ、キック・先回りの輪を出さない
+    /// （キックのないジャズのウォーキングベースで、1 分に 50〜130 個の輪が出ていた）。爆発・雷の輪は出す
+    /// </summary>
+    public const int WalkNotes = 4;
+    /// <summary>ドラムのキックを探す時間（秒。テンポが分かれば 2 小節。ただしこれより短くしない）</summary>
+    public const double KickGateSec = 4.0;
+    /// <summary>雷: 最近の静かな音（RmsDb の下側をゆっくり追う）より、これだけ大きい音（dB）。6.15.11 は −20 dBFS で決めていて、音量を下げると出なかった</summary>
+    public const float ThunderOverBgDb = 24f;
+    /// <summary>雷とみなす、鳴っている超低音（AudioFrame.Sub）の下限（話し声の出だしは 0.4 くらい、雷は 0.7 以上）</summary>
+    public const float ThunderSubMin = 0.6f;
+    /// <summary>これ以上大きい音（dBFS）は、超低音・ならした音量を見ずに雷の候補にする（6.15.11 と同じ。大きな音で流した映画の銃声の連射など）</summary>
+    public const float ThunderLoudDb = -20f;
+    /// <summary>雷とみなす音の下限（dBFS。無音に近い音では出さない）</summary>
+    public const float ThunderMinDb = -60f;
+    /// <summary>話し声の中でも弱めない大きな音: 最近のならした音量（上がるとき LevelUpSec・下がるとき LevelDownSec 秒）より何 dB 大きいか</summary>
+    public const float LouderDb = 9f;
+    public const double LevelUpSec = 0.5, LevelDownSec = 3.0;
+    /// <summary>最近の静かな音を追う時定数（秒。上がるときはゆっくり、下がるときはすぐ）</summary>
+    public const double BgUpSec = 3.0, BgDownSec = 0.3;
 
     // ---- 先回り
     /// <summary>先回りするテンポの確かさの下限</summary>
@@ -208,6 +277,26 @@ public sealed class RippleEffect : IMusicEffect
     private readonly float[] _confA = new float[32];
     private int _confHead, _confN;
     private float _lastA = 1;
+    // 音の高さの動きを調べるのを待っているキックの時刻、最後のドラムのキックの時刻、ベースの音の時刻（直近 8 つ）
+    private readonly double[] _pitchPend = new double[16];
+    private int _pitchPendN;
+    private double _kitT = double.NegativeInfinity;
+    private readonly double[] _noteT = new double[8];
+    private int _noteHead, _noteN;
+    // 調べ終えたキックの時刻と、落ち着いた高さ（直近 4 つ。0 = 高さが分からなかった）
+    private readonly double[] _evT = new double[4];
+    private readonly float[] _evHz = new float[4];
+    private int _evHead, _evN;
+    // 最近のドラムのキックの時刻（直近 4 つ）
+    private readonly double[] _kickEvT = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
+    private int _kickEvHead;
+    // ベースの音の出だしを読んだ時刻と、そのときの値
+    private double _scanT = double.NegativeInfinity;
+    private float _scanV;
+    // 雷: RmsDb の下側をゆっくり追った値（dBFS）
+    private float _bgDb = float.NaN;
+    // 最近のならした音量（dBFS。LoudDb）
+    private float _levelDb = float.NaN;
 
     // 先回り: 場所ごとの、キックがあったかの記録（1 ビットが 1 小節。新しいほど下）と、その場所のキックの強さ
     private readonly int[] _hist = new int[Slots];
@@ -240,6 +329,11 @@ public sealed class RippleEffect : IMusicEffect
         _sendT = double.NaN;
         _pendKN = _bodyN = _bodyHead = _subN = _subHead = _confN = _confHead = 0;
         _lastA = 1;
+        _pitchPendN = _noteHead = _noteN = _kickEvHead = _evHead = _evN = 0;
+        Array.Fill(_kickEvT, double.NegativeInfinity);
+        _kitT = _scanT = double.NegativeInfinity;
+        _scanV = 0;
+        _bgDb = _levelDb = float.NaN;
         ResetPattern();
         _patPeriod = 0;
     }
@@ -252,13 +346,26 @@ public sealed class RippleEffect : IMusicEffect
         _speed = c.Locked ? 0.5 / (0.75 * c.Period) : FreeSpeed;
         bool locked = c.HasTempo && c.Locked;
         _talk.Update(c, locked);
+        CheckPitch(c);
         ReadKicks(c, locked);
+        float ld = c.Frame.LoudDb;
+        if (c.Frame.GateOpen && ld > -100)
+            _levelDb = float.IsNaN(_levelDb) ? ld : EffectContext.Follow(_levelDb, ld, c.Dt, LevelUpSec, LevelDownSec);
         Pattern(c);
         ConfirmPending(c);
         // 雷のように低音が膨らむ音は、キックの合図より音量の立ち上がりで拾う。
-        if (!locked && c.Frame.GateOpen && c.Frame.RmsDb >= -20f && c.Frame.SubE > c.Frame.MidE && c.T - _lastKickT > 0.35
+        // ThunderLoudDb 以上の音は 6.15.11 と同じ（まわりの音が大きくても出す）。
+        // それより小さい音は最近の静かな音とくらべる（音量を下げた映画でも出す）。話し声の出だしで出さないよう、鳴っている超低音が ThunderSubMin 以上で中音より大きいか、最近のならした音量より LouderDb 以上大きいときだけ
+        float rms = c.Frame.RmsDb;
+        bool thunder = !locked && c.Frame.GateOpen && c.Frame.SubE > c.Frame.MidE && c.T - _lastKickT > 0.35
+            && (rms >= ThunderLoudDb
+                || rms >= ThunderMinDb && !float.IsNaN(_bgDb) && rms - _bgDb >= ThunderOverBgDb
+                    && (c.Frame.Sub >= ThunderSubMin && c.Frame.Sub > c.Frame.Mid || LouderThanBefore(c, c.T)))
             && c.Features is { } frames && frames.Sample(c.T - 0.15, _kf)
-            && c.Frame.RmsDb - _kf.RmsDb >= 18f)
+            && rms - _kf.RmsDb >= 18f;
+        if (c.Frame.GateOpen && rms > -100)
+            _bgDb = float.IsNaN(_bgDb) ? rms : EffectContext.Follow(_bgDb, rms, c.Dt, BgUpSec, BgDownSec);
+        if (thunder)
         {
             Spawn(c, c.T, c.RelAt(c.Frame.LoudDb));
             _bigT = c.T;
@@ -299,11 +406,13 @@ public sealed class RippleEffect : IMusicEffect
             var e = ev[i];
             if (e.Kind != AudioEventKind.Kick || e.Strength < KickMinStrength) continue;
             float body = e.BodyDb, rise = e.RiseDb;
-            bool drums = e.T - _drumT2 <= DrumContextSec;
+            bool drums = e.T - _drumT2 <= DrumContext(c);
+            AddPitchCheck(e.T);
+            bool kit = KitOpen(c, e.T, body);
             // 銃声などで最近のキックの大きさが上がったままなら、確かめたキックの山の中央値（0 より小さいとき）で直す
             float bodyAdj = body;
             if (_bodyN >= 3 && !float.IsNaN(body)) bodyAdj = body - Math.Min(0f, Median(_bodyHist, _bodyN));
-            bool fast = drums && (float.IsNaN(bodyAdj) || bodyAdj >= BodyMinDb) && rise >= RiseMinDb;
+            bool fast = kit && drums && (float.IsNaN(bodyAdj) || bodyAdj >= BodyMinDb) && rise >= RiseMinDb;
             // 手がかりのない出来事（テストで作ったキックなど）は、そのまま輪にする
             if (float.IsNaN(body) && float.IsNaN(rise)) fast = true;
             float a = AmpOf(bodyAdj);
@@ -313,8 +422,9 @@ public sealed class RippleEffect : IMusicEffect
             {
                 if (!SameKick(e.T))
                 {
-                    // 大きな出来事（爆発・銃声・ジングルの頭など）: 音の大きさで。テンポをつかんでいなければ、話し声が続くほど弱める
-                    float ba = c.LoudRel(e.T) * (locked ? 1f : _talk.Scale(e.T, false));
+                    // 大きな出来事（爆発・銃声・ジングルの頭など）: 音の大きさで。テンポをつかんでいなければ、話し声が続くほど弱める。
+                    // ただし、直前の話し声よりはっきり大きい音（銃声など）は弱めない
+                    float ba = c.LoudRel(e.T) * (locked || LouderThanBefore(c, e.T) ? 1f : _talk.Scale(e.T, false));
                     if (ba >= 0.05f) { Spawn(c, e.T, ba); BigRings++; }
                 }
                 AddPending(e.T, a, body, bodyAdj, rise, shown: true, fast: false);
@@ -336,6 +446,165 @@ public sealed class RippleEffect : IMusicEffect
             if (fr.Sample(u, _kf)) now = Math.Max(now, _kf.LoudDb);
         if (fr.Sample(t - 0.15, _kf)) pre = _kf.LoudDb;
         return now - pre >= BigJumpDb;
+    }
+
+    /// <summary>
+    /// ドラムが鳴っているとみなす時間（秒）: DrumContextSec 秒。最近ドラムのキックがあり、テンポが分かれば 2 小節
+    /// （1 小節に 1 回のキックでも続けてつながる。ピアノの和音などでは長くしない）
+    /// </summary>
+    private double DrumContext(EffectContext c) =>
+        c.HasTempo && c.Period > 0 && c.T - _kitT <= KickGate(c) ? Math.Max(DrumContextSec, 8 * c.Period + 0.25) : DrumContextSec;
+
+    /// <summary>ドラムのキックを探す時間（秒）: KickGateSec 秒。テンポが分かれば 2 小節（それより短くしない）</summary>
+    private static double KickGate(EffectContext c) =>
+        c.HasTempo && c.Period > 0 ? Math.Max(KickGateSec, 8 * c.Period + 0.25) : KickGateSec;
+
+    /// <summary>
+    /// 時刻 t のキック（低音の山 body dB）で輪を出してよいか: ベースの音が続いている（WalkNotes 以上）のに、ドラムのキック（高さが下がる「ドン」）がない間は出さない。
+    /// ただし最近のキックより BigBodyDb 以上大きい音は出す（間奏のあと、ドラムが戻った最初のキック）
+    /// </summary>
+    private bool KitOpen(EffectContext c, double t, float body)
+    {
+        if (t - _kitT <= KickGate(c) || body >= BigBodyDb) return true;
+        return NotesNear(c, t) < WalkNotes;
+    }
+
+    /// <summary>時刻 t までの KickGate 秒にあったベースの音の数</summary>
+    private int NotesNear(EffectContext c, double t)
+    {
+        double win = KickGate(c);
+        int n = 0;
+        for (int i = 0; i < _noteN; i++) if (t - _noteT[i] <= win && _noteT[i] <= t + 0.5) n++;
+        return n;
+    }
+
+    private void AddPitchCheck(double t)
+    {
+        if (_pitchPendN == _pitchPend.Length)
+        {
+            Array.Copy(_pitchPend, 1, _pitchPend, 0, _pitchPendN - 1);
+            _pitchPendN--;
+        }
+        _pitchPend[_pitchPendN++] = t;
+    }
+
+    /// <summary>
+    /// キックのあとの音の高さの動きを見て、ドラムのキック（高さが下がっていく「ドン」）か、ベースの音（すぐ高さが分かり、変わらない）かを覚える
+    /// </summary>
+    private void CheckPitch(EffectContext c)
+    {
+        if (c.Features is not { } fr) { _pitchPendN = 0; return; }
+        double latest = fr.LatestT;
+        // 分析がまだ届いていない
+        if (!double.IsFinite(latest)) return;
+        int w = 0;
+        for (int q = 0; q < _pitchPendN; q++)
+        {
+            double t = _pitchPend[q];
+            if (latest < t + PitchCheckSec && c.T - t < 1.0) { _pitchPend[w++] = t; continue; }
+            if (latest < t + PitchCheckSec) continue;
+            float first = 0, next = 0, prev = 0, last = 0, sub = 0, mid = 0;
+            double firstAt = 0;
+            bool steady = true, joined = false, rose = false;
+            int drops = 0;
+            for (double u = PitchStepSec; u <= PitchCheckSec + 1e-9; u += PitchStepSec)
+            {
+                if (!fr.Sample(t + u, _kf)) continue;
+                float f0 = _kf.BassF0Hz;
+                if (!(f0 > 0)) continue;
+                if (prev > 0)
+                {
+                    float st = Semitones(prev, f0);
+                    if (st >= GlideStepSt) drops++;
+                    else if (st <= -PitchDropSt) rose = true;
+                }
+                prev = last = f0;
+                if (first <= 0) { first = f0; firstAt = u; continue; }
+                if (next <= 0) { next = f0; joined = u - firstAt < PitchStepSec * 1.5; }
+                if (Math.Abs(Semitones(f0, first)) > PitchDropSt) steady = false;
+            }
+            if (first <= 0) continue;
+            bool late = firstAt >= PitchLateSec - 1e-9 && first <= KickPitchMaxHz && next > 0;
+            // 超低音と中音の山（高さがすぐ分からず、続けて分かるようになった音は、超低音が中音より KitSubOverMid 以上大きければキック。ベースの音と同じ高さのキック）
+            for (double u = t - ConfirmBackSec; u <= t + ConfirmWinSec + 1e-9; u += 0.005)
+                if (fr.Sample(u, _kf)) { sub = Math.Max(sub, _kf.SubE); mid = Math.Max(mid, _kf.MidE); }
+            // 高さが早く分かっても、下がり続ける音はキック（ゆっくり下がる「ドン」。超低音が中音より大きければ GlideSoftSt でよい）
+            float fall = Semitones(first, last);
+            bool glide = first <= GlideMaxHz && !rose && drops >= GlideSteps
+                && (fall >= GlideSt || fall >= GlideSoftSt && sub - mid >= KitSubOverMid);
+            // 高さがほとんど下がらないキックでも、超低音が中音より大きく、毎回同じ高さで鳴るならドラム（ウォーキングベースは音ごとに高さが変わる）
+            bool repeat = sub - mid >= KitSubOverMid && SamePitchAsBefore(t, last);
+            if (glide || repeat || late && (Semitones(first, next) >= PitchDropSt || (joined && sub - mid >= KitSubOverMid)))
+            {
+                _kitT = Math.Max(_kitT, t);
+                _kickEvT[_kickEvHead] = t;
+                _kickEvHead = (_kickEvHead + 1) % _kickEvT.Length;
+            }
+            else if (firstAt < PitchLateSec - 1e-9 && steady)
+            {
+                // 前の音と高さが違えば、新しいベースの音
+                float before = fr.Sample(t - 0.04, _kf) ? _kf.BassF0Hz : 0;
+                if (!(before > 0) || Math.Abs(Semitones(before, first)) >= PitchDropSt) AddNote(t);
+            }
+        }
+        _pitchPendN = w;
+        // キックにしなかったベースの音の出だし（BassOnset が上がったところ）も数える
+        // 時刻が戻った（音の遅れの設定を変えたなど）ときは、読み直す
+        double from = double.IsFinite(_scanT) && _scanT <= latest + 0.1 ? Math.Max(_scanT, latest - 0.5) : latest - 0.5;
+        for (double u = from + 0.01; u <= latest + 1e-9; u += 0.01)
+        {
+            if (!fr.Sample(u, _kf)) continue;
+            if (_kf.BassOnset - _scanV >= BassOnsetJump && !NearKick(u)) AddNote(u);
+            _scanV = _kf.BassOnset;
+            _scanT = u;
+        }
+    }
+
+    /// <summary>時刻 u が、ドラムのキックのすぐあと（「ドン」の残りの高さの変わり目）か</summary>
+    private bool NearKick(double u)
+    {
+        foreach (double k in _kickEvT) if (u - k >= -0.02 && u - k <= KickTailSec) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// 時刻 t のキック（落ち着いた高さ hz）が、KickGate 秒のうちの直前 RepeatOf 個のキックのうち RepeatNeed 個と同じ高さ（半音の PitchDropSt 以内）か。
+    /// KickPitchMaxHz より高い音（ピアノの和音のくり返しなど）は数えない。調べたキックとして覚える
+    /// </summary>
+    private bool SamePitchAsBefore(double t, float hz)
+    {
+        if (hz > KickPitchMaxHz) hz = 0;
+        int same = 0;
+        for (int k = 1; k <= Math.Min(RepeatOf, _evN); k++)
+        {
+            int i = (_evHead - k + _evT.Length) % _evT.Length;
+            if (t - _evT[i] > KickGateSec || t - _evT[i] < SameKickSec) continue;
+            if (_evHz[i] > 0 && hz > 0 && Math.Abs(Semitones(_evHz[i], hz)) <= PitchDropSt) same++;
+        }
+        _evT[_evHead] = t;
+        _evHz[_evHead] = hz;
+        _evHead = (_evHead + 1) % _evT.Length;
+        if (_evN < _evT.Length) _evN++;
+        return same >= RepeatNeed;
+    }
+
+    /// <summary>ベースの音を覚える（0.1 秒以内の同じ音は 1 つ）</summary>
+    private void AddNote(double t)
+    {
+        int last = (_noteHead - 1 + _noteT.Length) % _noteT.Length;
+        if (_noteN > 0 && Math.Abs(_noteT[last] - t) < 0.1) return;
+        _noteT[_noteHead] = t;
+        _noteHead = (_noteHead + 1) % _noteT.Length;
+        if (_noteN < _noteT.Length) _noteN++;
+    }
+
+    private static float Semitones(float a, float b) => 12f * MathF.Log2(a / b);
+
+    /// <summary>時刻 t の音が、最近の音（話し声など。ならした音量 _levelDb）より LouderDb 以上大きいか（銃声・爆発）</summary>
+    private bool LouderThanBefore(EffectContext c, double t)
+    {
+        float now = c.LoudDbAt(t);
+        return now > -100 && !float.IsNaN(_levelDb) && now >= _levelDb + LouderDb;
     }
 
     /// <summary>分析が届いたキックを確かめる（超低音が強く、中音より大きい）。確かめたキックは輪にする（まだ出していなければ）</summary>
@@ -361,7 +630,7 @@ public sealed class RippleEffect : IMusicEffect
                 if (_subN < _subHist.Length) _subN++;
             }
             // しばらくキックがなく、テンポもつかんでいないときの最初のキックは、超低音の山が FirstSubMargin だけ大きいときだけ（話し声の子音などで始めない）
-            float need = p.T - _drumT <= DrumContextSec || c.Locked ? subMin : subMin + FirstSubMargin;
+            float need = p.T - _drumT <= DrumContext(c) || c.Locked ? subMin : subMin + FirstSubMargin;
             // 大きな音（銃声・爆発など）のあとは、曲のキックの超低音が隠れて小さく見えるので、下限を MaskSubRelief だけ下げる
             if (p.T - _bigT <= BigAdjustSec || (_bodyN >= 3 && Median(_bodyHist, _bodyN) <= -RefLowDb)) need -= MaskSubRelief;
             // 強く立ち上がったキックは、中音が重なっていても超低音の山で拾う。
@@ -369,10 +638,19 @@ public sealed class RippleEffect : IMusicEffect
             bool strongBody = c.HasTempo && c.Locked && !c.GridStale && c.Conf >= PatternConf
                 && Math.Abs(halfPhase - Math.Round(halfPhase)) * c.Period * 0.5 <= PatternTolSec
                 && p.RiseDb >= RiseMinDb && p.BodyAdj >= 0 && sub >= SubMin && sub >= mid - 0.025f;
-            bool ok = sub >= need && (sub - mid >= SubOverMid || strongBody) && !(p.RiseDb < SlowRiseMinDb && p.BodyAdj < SlowBodyMinDb);
-            if (ok) { if (p.T > _drumT) { _drumT2 = _drumT; _drumT = p.T; } }
+            // テンポをつかんでいて最近ドラムのキックがあれば、中音が重なっていても（808 の上のキックなど）、キックの大きさで立ち上がった音は拾う
+            bool kitBody = c.HasTempo && c.Locked && p.T - _kitT <= KickGate(c) && p.RiseDb >= RiseMinDb && p.BodyAdj >= KitBodyMinDb;
+            bool kit = KitOpen(c, p.T, p.BodyDb);
+            bool ok = kit && sub >= need && (sub - mid >= SubOverMid || strongBody || kitBody) && !(p.RiseDb < SlowRiseMinDb && p.BodyAdj < SlowBodyMinDb)
+                && !(p.BodyAdj < SlowBodyFloorDb && NotesNear(c, p.T) >= BassLineNotes);
+            if (ok)
+            {
+                if (p.T > _drumT) { _drumT2 = _drumT; _drumT = p.T; }
+                // 最近のキックよりずっと大きい、確かめたキック（ドラムが戻った最初のキック）も、ドラムのキックとして覚える
+                if (p.BodyDb >= BigBodyDb) _kitT = Math.Max(_kitT, p.T);
+            }
             // 最近のキックより大きいのにキックでなかった音（銃声など）: 最近のキックの大きさが上がったので、大きな出来事と同じに扱う
-            else if (p.BodyDb >= LoudNonKickDb) _bigT = Math.Max(_bigT, p.T);
+            else if (kit && p.BodyDb >= LoudNonKickDb) _bigT = Math.Max(_bigT, p.T);
             if (p.Shown) continue;
             if (ok)
             {
@@ -416,7 +694,7 @@ public sealed class RippleEffect : IMusicEffect
         {
             double ts = b.LastBeatT + (n - 2 * b.IndexAtLast) * h;
             int slot = (int)(((n - 2L * b.DownbeatOffset) % Slots + Slots) % Slots);
-            bool pred = _chain && (_hist[slot] & mask) == mask && sound;
+            bool pred = _chain && (_hist[slot] & mask) == mask && sound && KitOpen(c, ts, float.NaN);
             if (pred && !SameKick(ts) && ts > c.TPrev - 0.05)
             {
                 Spawn(c, ts, _slotA[slot] > 0 ? _slotA[slot] : _lastA);

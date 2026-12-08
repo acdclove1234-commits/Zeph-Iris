@@ -36,19 +36,24 @@ public partial class App
     /// アプリを正しく終了して（ファンは BIOS 制御に戻る）、すぐに起動し直す。
     /// PawnIO はハードウェアを開くときにしか読み込まれないので、入れたあとはこれで使えるようになる
     /// </summary>
-    public void RestartApplication(string extraArguments = "")
+    /// <param name="quiet">起動し直せなかったとき、画面に出さずにログだけ残す（自動で起動し直すとき）</param>
+    /// <returns>起動し直しを始めた（このアプリは終わる）</returns>
+    public bool RestartApplication(string extraArguments = "", bool quiet = false)
     {
-        if (_exiting || _cleanupStarted) return;
+        if (_exiting || _cleanupStarted) return false;
         Logger.Info("アプリを起動し直します（PawnIO の読み込みなど）");
         // 新しいアプリは、このアプリが終わる（二重起動の防止の印を離す）まで最大 30 秒待ってから始まる
         // 新しいアプリを起動できなかったら、終わらずに動き続ける（終わると、ファンが BIOS の設定のまま誰も起動し直さない）
         if (StartSelf(extraArguments.Length > 0 ? $"{RestartArgument} {extraArguments}" : RestartArgument) is { } why)
         {
-            MessageBox.Show(L($"アプリを起動し直せませんでした（{why}）。このまま動かし続けます。いったん終了してから、もう一度起動してください。"),
-                AppIdentity.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            if (quiet) Logger.Warn($"アプリを起動し直せませんでした: {why}");
+            else
+                MessageBox.Show(L($"アプリを起動し直せませんでした（{why}）。このまま動かし続けます。いったん終了してから、もう一度起動してください。"),
+                    AppIdentity.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
         ExitApplication();
+        return true;
     }
 
     /// <summary>セットアップの画面で PawnIO を自動で入れて起動し直したときの引数（もう一度は自動で入れない）</summary>

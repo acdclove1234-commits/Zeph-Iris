@@ -39,7 +39,21 @@ public sealed class SignalGen
     }
 
     /// <summary>
-    /// キック: 周波数が 140 Hz から 50 Hz へ下がるサイン波（ドン）＋ 最初の 2 ミリ秒のノイズ（カチッ。3 kHz 以下）
+    /// キックの「ドン」の高さ: 最後の高さ End Hz・最初に上乗せする高さ Sweep Hz・下がる時定数 Tau 秒（ふだんは 140 Hz から 50 Hz へ 25 ミリ秒で下がる）。
+    /// テストで変えるときは KickShapeScope を使い、終わったら元に戻す
+    /// </summary>
+    public static (double End, double Sweep, double Tau) KickPitch = (50, 90, 0.025);
+
+    /// <summary>キックの高さの動きを一時的に変える（Dispose で元に戻す）</summary>
+    public sealed class KickShapeScope : IDisposable
+    {
+        private readonly (double, double, double) _old = KickPitch;
+        public KickShapeScope(double end, double sweep, double tau) => KickPitch = (end, sweep, tau);
+        public void Dispose() => KickPitch = _old;
+    }
+
+    /// <summary>
+    /// キック: 周波数が 140 Hz から 50 Hz へ下がるサイン波（ドン。KickPitch で変えられる）＋ 最初の 2 ミリ秒のノイズ（カチッ。3 kHz 以下）
     /// </summary>
     public void Kick(double t0, double amp = 0.8, bool click = true)
     {
@@ -47,10 +61,11 @@ public sealed class SignalGen
         KickTimes.Add(s0 / (double)Fs);
         int n = (int)(0.40 * Fs);
         double a = 1 - Math.Exp(-2 * Math.PI * 3000 / Fs), lp = 0;
+        var (kEnd, kSweep, kTau) = KickPitch;
         for (int i = 0; i < n; i++)
         {
             double t = i / (double)Fs;
-            double phase = 2 * Math.PI * (50 * t + 90 * 0.025 * (1 - Math.Exp(-t / 0.025)));
+            double phase = 2 * Math.PI * (kEnd * t + kSweep * kTau * (1 - Math.Exp(-t / kTau)));
             double env = Math.Exp(-t / 0.15) * Fade(i, n);
             double v = amp * env * Math.Sin(phase);
             if (click && t < 0.002)

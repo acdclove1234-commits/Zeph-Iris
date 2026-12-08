@@ -29,7 +29,8 @@ public partial class App
     private static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromHours(20);
 
     /// <summary>起動したとき: 更新したあとなら知らせ、1 分後から 6 時間ごとに新しい版を確かめる（設定でオフにできる）</summary>
-    private void StartUpdateChecks(AppController controller, bool recovered)
+    /// <param name="driverCrash">落ちた直前にグラフィックスドライバーが入れ直されていた（前の版に戻す案内は出さない）</param>
+    private void StartUpdateChecks(AppController controller, bool recovered, bool driverCrash = false)
     {
         _startedRecovered = recovered;
         var cfg = controller.Config.Update;
@@ -61,11 +62,26 @@ public partial class App
             controller.Commit(recordUndo: false);
         }
         // 更新したばかりの版が予期せず終了して、見張りプロセスが起動し直したとき: 前の版に戻せることを知らせる
-        if (recovered && CanRollBack)
+        // （グラフィックスドライバーの入れ直しのログは、入れ直しが終わってから書かれるので、30 秒待ってからもう一度確かめる。
+        // 入れ直しと重なって落ちたのなら、この版の不具合とは限らないので、戻す案内は出さない）
+        if (recovered && CanRollBack && !driverCrash)
         {
-            Logger.Warn($"更新したばかりの版（{now}）が予期せず終了しました（前の版 {cfg.PreviousVersion}）");
-            _window?.ShowAlert(L($"更新したばかりの版（{now}）が予期せず終了しました。何度も続くときは、前の版（{cfg.PreviousVersion}）に戻せます。"),
-                AlertLevel.Warning, L("前の版に戻す"), () => _window?.BeginRollback());
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30));
+                bool driver = SystemLog.DisplayDriverInstalledWithin(TimeSpan.FromMinutes(3));
+                _ = Dispatcher.InvokeAsync(() =>
+                {
+                    if (driver)
+                    {
+                        Logger.Warn($"更新したばかりの版（{now}）が予期せず終了しましたが、グラフィックスドライバーの入れ直しと重なっていたため、前の版に戻す案内は出しません");
+                        return;
+                    }
+                    Logger.Warn($"更新したばかりの版（{now}）が予期せず終了しました（前の版 {cfg.PreviousVersion}）");
+                    _window?.ShowAlert(L($"更新したばかりの版（{now}）が予期せず終了しました。何度も続くときは、前の版（{cfg.PreviousVersion}）に戻せます。"),
+                        AlertLevel.Warning, L("前の版に戻す"), () => _window?.BeginRollback());
+                });
+            });
         }
         // 前の更新でダウンロードしたインストーラーを消す（インストーラーが終わりきるのを待ってから）
         _ = Task.Run(async () =>
@@ -153,7 +169,8 @@ public partial class App
             var info = await AppUpdater.CheckAsync(CancellationToken.None);
             var cfg = controller.Config.Update;
             cfg.LastChecked = DateTime.Now;
-            AvailableUpdate = info is not null && AppUpdater.IsNewer(info.Version, AppUpdater.CurrentVersion) ? info : null;
+            // ベータ（6.15.11-beta.3 など）には、同じ版の正式版も知らせる
+            AvailableUpdate = info is not null && AppUpdater.IsUpdate(info.Version, AppUpdater.CurrentVersion, AppUpdater.CurrentPrerelease) ? info : null;
             Logger.Info(AvailableUpdate is { } found
                 ? $"新しい版があります: {found.Version.ToString(3)}（{found.AssetName}・{found.Size} バイト）"
                 : $"新しい版はありません（いまの版 {AppUpdater.CurrentVersion.ToString(3)}・GitHub の最新 {info?.Version.ToString(3) ?? "なし"}）");
@@ -198,7 +215,8 @@ public partial class App
             // 新しい版が起動しなかったら、外から前の版に戻す見守りを用意する。用意できなければ更新しない
             // （いまはこの版がファンを制御しているので、ここでやめても安全。インストーラーを手で実行すれば更新はできる）。
             // 古い版へ戻すとき（GitHub から前の版を入れ直すとき）は使わない（古い版は見守りへの知らせを書かないことがあり、
-            // 見守りが「起動しなかった」と思って、戻したのをまた元に戻してしまうため）
+            // 見守りが「起動しなかった」と思って、戻したのをまた元に戻してしまうため）。
+            // ベータから同じ版の正式版へのときも使わない（版の数字が同じで、見守りが古いベータと新しい版を見分けられないため）
             if (AppUpdater.IsNewer(info.Version, AppUpdater.CurrentVersion) && StartUpdateGuard(info.Version) is { } why)
             {
                 installer.HeldOpen.Dispose();

@@ -1708,7 +1708,7 @@ f42e11b9	Stopped. Normal control is back.
 f965efc0	Cooling test (check the current settings)
 fd03884c	CPU: could not measure because no temperature sensor was found
 fdc48725	Choose at least one fan to measure, and the CPU and/or GPU.
-fe39437d	Tip: afterwards, measure on the "Auto setup" page to build the quietest curves that suit this PC (about 20–30 min).
+7ff51f4b	Tip: afterwards, measure on the "Auto setup" page to build the quietest curves that suit this PC (about 30–60 min; longer with a liquid cooler).
 140786db	About 1–2 min per fan. Once the stop speed is known, the minimum speed is also set to a safe value
 14e2760b	Measure fans not measured yet first
 5f83a291	The CPU idle temperature is about {0:F0}°C higher than when auto setup measured it (the room seems warmer).
@@ -1971,6 +1971,7 @@ f4726ccb	Waiting for the temperature to settle at {0:F0}%. This step decides the
 42c9f249	Waiting for the temperature to settle at {0:F0}%… (step {1} / {2}, {3} elapsed, up to {4:F0} min)
 10e83d72	Steps: {0} · about {1}–{2} min (the longer time with a liquid cooler). Pumps are excluded.
 bc5be07b	• A liquid cooler's coolant warms up slowly, so the steps that decide the speed you need are measured for up to {0:F0} min until the temperature settles.
+0d86f9d8	• On a PC that runs close to the target temperature even at full speed, several such steps come one after another, so it can take longer than the estimate.
 0b51d73d	Starting auto setup (about {0}–{1} min).\n\n
 bbdc7d0b	Now {0:F0}°C / fan {1:F0}% / expected to settle at {2:F0}°C
 19569812	* Steps marked ↑ were still warming up when measured. The app predicted where they settle and added a margin when working out the speed you need
@@ -1979,3 +1980,7 @@ bbdc7d0b	Now {0:F0}°C / fan {1:F0}% / expected to settle at {2:F0}°C
 47437bdc	Slowly shifts through the palette colors. It stays on one color for a while, then glides smoothly to the next (does not react to sound, no flashing)
 cb281e71	Rainbow at 1× takes 30 s per cycle (10 s at 3×, 3 s at 10×); breathing at 1× takes 6 s per breath. Mood at 1× moves to the next color every 8 s
 9409032e	For work or night time. Lights up softly and subtly with the instruments
+cba95295	Colors for "Mood" chosen for a device or zone
+3332ccb8	Graphics driver being replaced (GPU temperatures are not being read)
+c4cc7169	Zeph-Iris closed at the same time as a graphics driver update (reinstall), so the watchdog process restarted it automatically. Fan control resumes once the driver change has settled.
+4c8144f2	The graphics driver was replaced, so Zeph-Iris restarted.

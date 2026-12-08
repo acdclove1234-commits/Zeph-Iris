@@ -1708,7 +1708,7 @@ f42e11b9	Parado. O controle normal voltou.
 f965efc0	Teste de resfriamento (conferir as configurações atuais)
 fd03884c	CPU: não foi possível medir, sem sensor de temperatura
 fdc48725	Escolha pelo menos uma ventoinha a medir e a CPU e/ou a GPU.
-fe39437d	Dica: depois, meça na página "Configuração automática" para criar as curvas mais silenciosas para este PC (cerca de 20–30 min).
+7ff51f4b	Dica: depois, meça na página "Configuração automática" para criar as curvas mais silenciosas para este PC (cerca de 30–60 min; mais com water cooler).
 140786db	Cerca de 1–2 min por ventoinha. Sabendo onde param, a velocidade mínima também é ajustada para um valor seguro
 14e2760b	Medir primeiro as ventoinhas ainda não medidas
 5f83a291	A temperatura da CPU em repouso está cerca de {0:F0}°C mais alta do que quando a configuração automática mediu (o cômodo parece mais quente).
@@ -1971,6 +1971,7 @@ f4726ccb	Esperando a temperatura estabilizar em {0:F0}%. Esta etapa decide a rot
 42c9f249	Esperando a temperatura estabilizar em {0:F0}%… (etapa {1} / {2}, {3} decorrido, no máximo {4:F0} min)
 10e83d72	Etapas: {0} · cerca de {1}–{2} min (o tempo maior com water cooler). Bombas ficam de fora.
 bc5be07b	• O líquido de um water cooler esquenta devagar, então as etapas que decidem a rotação necessária são medidas por até {0:F0} min, até a temperatura estabilizar.
+0d86f9d8	• Em um PC que fica perto da temperatura alvo mesmo na rotação máxima, várias dessas etapas vêm uma após a outra, então pode demorar mais que o estimado.
 0b51d73d	Iniciando a configuração automática (cerca de {0}–{1} min).\n\n
 bbdc7d0b	Agora {0:F0} °C / ventoinha {1:F0}% / deve estabilizar em {2:F0} °C
 19569812	* As etapas com ↑ ainda estavam esquentando ao fim da medição. O app previu onde estabilizam e somou uma margem ao definir a rotação necessária
@@ -1979,3 +1980,7 @@ bbdc7d0b	Agora {0:F0} °C / ventoinha {1:F0}% / deve estabilizar em {2:F0} °C
 47437bdc	Passa devagar pelas cores da paleta. Fica um tempo em uma cor e depois passa suavemente para a próxima (não reage ao som, sem piscar)
 cb281e71	O arco-íris em 1× leva 30 s por volta (10 s em 3×, 3 s em 10×); a respiração em 1× leva 6 s. Clima em 1× passa para a próxima cor a cada 8 s
 9409032e	Para trabalhar ou à noite. Acende de forma suave e discreta com os instrumentos
+cba95295	Cores do "Clima" escolhido em um dispositivo ou zona
+3332ccb8	Driver gráfico sendo substituído (as temperaturas da GPU não estão sendo lidas)
+c4cc7169	O Zeph-Iris fechou junto com uma atualização (reinstalação) do driver gráfico, então o processo vigia o reiniciou automaticamente. O controle das ventoinhas volta quando a troca do driver terminar.
+4c8144f2	O driver gráfico foi substituído, então o Zeph-Iris foi reiniciado.

@@ -54,9 +54,30 @@ public static class AppUpdater
         }
     }
 
+    /// <summary>いま動いているアプリの、プレリリースの印（6.15.11-beta.3 なら "beta.3"。正式版は空）</summary>
+    public static string CurrentPrerelease =>
+        PrereleaseOf(System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(AppUpdater).Assembly)?.InformationalVersion);
+
+    /// <summary>"6.15.11-beta.3+abc" のような版の文字から、プレリリースの印（"beta.3"）を取り出す（なければ空）</summary>
+    public static string PrereleaseOf(string? informational)
+    {
+        string s = informational ?? "";
+        int plus = s.IndexOf('+');
+        if (plus >= 0) s = s[..plus];
+        int dash = s.IndexOf('-');
+        return dash < 0 ? "" : s[(dash + 1)..].Trim();
+    }
+
     /// <summary>latest がいまの版より新しいか（メジャー.マイナー.ビルドで比べる）</summary>
     public static bool IsNewer(Version latest, Version current)
         => new Version(latest.Major, latest.Minor, Math.Max(0, latest.Build)) > new Version(current.Major, current.Minor, Math.Max(0, current.Build));
+
+    /// <summary>
+    /// latest（正式版のリリース。ParseRelease はプレリリースを使わない）へ更新するか: 新しい版か、
+    /// いまがベータなどのプレリリースで、同じ版の正式版が出たとき（6.15.11-beta.3 → 6.15.11）
+    /// </summary>
+    public static bool IsUpdate(Version latest, Version current, string currentPrerelease)
+        => IsNewer(latest, current) || (currentPrerelease.Length > 0 && !IsNewer(current, latest));
 
     /// <summary>「v6.7.1」「6.7.1」から版を読む（読めなければ null）</summary>
     public static Version? ParseTag(string? tag)

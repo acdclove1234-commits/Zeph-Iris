@@ -1,6 +1,45 @@
 Zeph-Iris change log (newest first)
 ===================================
 
+■ What's new in v6.15.12 (safer fan auto setup, Mood settings carried over, music lighting fixes)
+  - Fan auto setup waits on the steps that decide the fan speed you need until the temperature has nearly
+    stopped rising, and adds a margin for any rise that is left.
+  - If you stop the lowest step before 4 minutes, that step is not used, so no curve that is too low is made.
+  - The time estimate and the progress bar allow for several steps close to the target. The first-setup tip
+    and the guides now say about 30-60 minutes.
+  - When updating from 6.15.10 with Mood as the overall style and other music styles on some devices or zones,
+    those parts stopped reacting to sound. The overall style now stays music, and only the parts that showed
+    Mood use Mood. This also works for devices that OpenRGB finds a little later.
+  - As since 6.15.11, on graphics cards Mood stays on one colour, like the other effects without sound.
+    To make it move, turn on "Animate rainbow and breathing too" for the card (not offered on cards that flicker easily).
+  - When updating from 6.15.10 with a device on Mood and another style on some of its zones, the other zones
+    now keep Mood.
+  - The Mood palette can also be chosen when Mood is set on a device or zone.
+  - The old Mood shortcut from 6.15.10 uses the same palette as before.
+  - Beta builds are now offered the stable release of the same version.
+  - Color change on beat sets the strength of each beat flash by comparing it with the louder parts of the same
+    song. Turning down the player or a video site no longer keeps the beat flashes dim: they return to full
+    strength after a short while. Quiet intros still flash weaker than the loud parts, as in 6.15.11.
+  - Ripple now rings on kicks under a long 808 (as in trap), on metal double-kick drums and on kicks only on beat 3.
+  - Ripple no longer rings on walking bass notes without a kick drum or on reggae bass notes.
+  - Ripple shows clear rings for thunder in movies played quietly and for gunshots over voice chat.
+  - On memory modules, Ripple and Sparkle also flash on kick beats. Sparkle turns whiter with hi-hats and
+    snares. Graphics cards keep the 6.15.11 look.
+  - The app could close when a graphics driver was updated or reinstalled. It now stops reading the GPU while the
+    driver is replaced, then restarts itself to read the GPU again, which makes this much less likely. Meanwhile,
+    fans that follow GPU temperatures run faster to stay safe. If the app does close during a driver reinstall, it
+    no longer suggests going back to the previous version.
+  - Syncopated songs with kicks off the beat keep the beat lock while the beat AI hears the same beat. Before, the
+    lock was often lost mid-song and the light drifted off the beat. When the sound stops, the lock is still let
+    go right away.
+  - Songs with most kicks between the beats no longer flash half a beat off for long stretches. The app used to
+    tell the beat from the off-beat by the kicks alone; now, when the snare is on the beat, it keeps that beat.
+  - Songs faster than 140 BPM no longer switch back and forth between flashing every beat and every other beat,
+    losing the beat each time. The app keeps following the fast beat and flashes only on the every-other beats
+    the beat AI chose.
+  - In songs with a wavering tempo, a lock confirmed by the beat AI is no longer lost each time the tempo is picked
+    up again.
+
 ■ What's new in v6.15.11 (fewer, more distinct music styles)
   - There are now seven music styles. Pulse, Strobe and Tempo follow switch to Color change on beat. Mix and
     Energy switch to Spectrum, per-device and zone Mix settings switch to Auto, and Movies & games switches to Custom.

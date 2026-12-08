@@ -31,6 +31,8 @@ public partial class App : Application
     private bool _paused;
     private bool _trayHintShown;
     private volatile string _statusJson = "{}";
+    // LED のデバイスが初めて見つかった時刻（Environment.TickCount64。まだなら -1。ムードの移行の続きを、いつまで待つか）
+    private long _rgbListedTick = -1;
     private readonly Dictionary<string, DateTime> _lastBalloon = new();
 
     public bool WebRunning => _web?.Running == true;
@@ -248,6 +250,16 @@ public partial class App : Application
             if (w is null) return;
             w.OnSnapshot(s);
             if (controller.Config.Rgb.Enabled) Rgb.Update(w.RgbTemperature(s), s.Emergency);
+            // 6.15.10 からの移行の続き: デバイスが見つかったら、ムードで光っていた設定のないデバイス・ゾーンをムードにする
+            // （あとから見つかったデバイスにも付けるので、見つかってからしばらくは続ける）
+            var rgbDevices = Rgb.Devices;
+            if (rgbDevices.Count > 0 && _rgbListedTick < 0) _rgbListedTick = Environment.TickCount64;
+            double listedSec = _rgbListedTick < 0 ? 0 : (Environment.TickCount64 - _rgbListedTick) / 1000.0;
+            if (controller.Config.Rgb.PendingMood is not null && AppConfig.ApplyPendingMood(controller.Config.Rgb, rgbDevices, listedSec))
+            {
+                controller.Commit(recordUndo: false);
+                w.ReloadLightingDevices();
+            }
             CheckRgbConnection(controller.Config.Rgb);
             w.ForwardSnapshotToWizard(s);
             _widget?.SetProfile(s.Profile);
@@ -302,6 +314,18 @@ public partial class App : Application
         };
         UpdateTrayProfiles();
 
+        // グラフィックスドライバーの入れ替えを見張る（入れ替え中は GPU を読まない。Core/DisplayDriverWatch.cs）
+        DisplayDriverWatch.Start();
+        // 落ちて見張りが起動し直したとき: グラフィックスドライバーの入れ替えの途中かもしれない（入れ替えで落ちたなら、
+        // 見張りはすぐに起動し直すので、まだ終わっていないことがある。ログに残るのは入れ替えが終わってから）。
+        // 少し待ってからハードウェアを開く（その間ファンは見張りが書いた安全な回転数のまま）
+        // ドライバーの入れ替えで起動し直したときも、入れ替えは何段階かで進むことがあるので同じように待つ
+        bool driverRestart = e.Args.Contains(DriverRestartArgument, StringComparer.OrdinalIgnoreCase);
+        if (recovered || driverRestart) DisplayDriverWatch.AssumeRecentChange();
+        // 直前に Windows がグラフィックスドライバーを入れ直していたら、それが原因とみる（案内の文を変える）
+        bool driverCrash = recovered && SystemLog.DisplayDriverInstalledWithin(TimeSpan.FromMinutes(2));
+        // ここから後にドライバーが入れ替わったら、落ち着いてから起動し直す（DriverRestartCheck）
+        DisplayDriverWatch.MarkStart();
         controller.Start();
         Logger.Info($"起動 (args: {string.Join(' ', e.Args)})");
 
@@ -311,6 +335,7 @@ public partial class App : Application
         {
             controller.Tick(DateTime.Now);
             UpdateQuickStatus();
+            DriverRestartCheck();
         };
         _ticker.Start();
 
@@ -356,7 +381,20 @@ public partial class App : Application
             else
                 window.ShowAlert(L($"設定ファイルが壊れていたため、バックアップ（{when}）から復旧しました。壊れたファイルは config.broken_*.json として残しています。"), AlertLevel.Warning);
         }
-        if (recovered)
+        // 落ちた直前に Windows がグラフィックスドライバーを入れ直していた（この版の不具合とは限らないので、前の版に戻す案内は出さない）
+        if (driverCrash)
+        {
+            Logger.Warn("予期せず終了した直前に、グラフィックスドライバーが入れ直されていました");
+            string msg = L("グラフィックスドライバーの更新（入れ直し）と重なって Zeph-Iris が終了したため、見張りプロセスが自動で起動し直しました。ドライバーの入れ替えが落ち着いてから、ファンの制御を再開します。");
+            window.ShowAlert(msg, AlertLevel.Warning, L("ログを開く"), () => SystemTool.Open(Logger.Directory));
+            tray.ShowBalloon(AppIdentity.Name, L("予期せず終了したため、自動で起動し直しました。"), AlertLevel.Warning);
+            Notifier.Notify(AppIdentity.Name, msg, AlertLevel.Warning);
+        }
+        else if (driverRestart)
+        {
+            window.ShowAlert(L("グラフィックスドライバーが入れ替わったため、Zeph-Iris を起動し直しました。"), AlertLevel.Info);
+        }
+        if (recovered && !driverCrash)
         {
             string msg = L("Zeph-Iris が予期せず終了したため、見張りプロセスが自動で起動し直しました。ファンは安全な回転数にしてから制御を再開しています。原因はログで確認できます。");
             window.ShowAlert(msg, AlertLevel.Warning, L("ログを開く"), () => SystemTool.Open(Logger.Directory));
@@ -375,7 +413,36 @@ public partial class App : Application
         });
         _ = CheckInstallAsync();
         // 更新したあとなら知らせ、新しい版を定期的に確かめる（App.Update.cs）
-        StartUpdateChecks(controller, recovered);
+        // ドライバーの入れ替えで落ちたときは、前の版に戻す案内を出さない（更新の成功には数えない。ほかの原因で落ちたのかもしれないため）
+        StartUpdateChecks(controller, recovered, driverCrash);
+    }
+
+    /// <summary>グラフィックスドライバーが入れ替わったので起動し直した（起動し直したあとで知らせる）</summary>
+    public const string DriverRestartArgument = "--driver-restart";
+    /// <summary>起動し直しを次に試してよい時刻（起動し直せなかったときは 60 秒あける）</summary>
+    private DateTime _driverRestartNotBefore;
+    private string? _driverRestartWaitLogged;
+
+    /// <summary>
+    /// 1 秒ごと: アプリが起動してからグラフィックスドライバーが入れ替わり、落ち着いたら、アプリを起動し直す。
+    /// LibreHardwareMonitor の NVML は同じプロセスの中では開き直せない（前のセッションを使い続け、古いハンドルで呼ぶと落ちる）ため。
+    /// 入れ替えの間は入れ替わったメーカーの GPU を読まず（HardwareHub）、ほかのファンの制御は続けている。
+    /// 一時停止中・更新中・お片付け中は待つ（GPU を読まないだけなので、待っても危なくない）
+    /// </summary>
+    private void DriverRestartCheck()
+    {
+        if (_exiting || !DisplayDriverWatch.ChangedSinceStart || DisplayDriverWatch.Unsettled || DateTime.Now < _driverRestartNotBefore) return;
+        string? wait = _paused ? "一時停止中" : UpdateStarted ? "更新中" : _cleanupStarted ? "お片付け中" : null;   // no-loc（ログだけ）
+        if (wait is not null)
+        {
+            if (_driverRestartWaitLogged != wait) Logger.Info($"グラフィックスドライバーが入れ替わりましたが、{wait}なので、起動し直すのを待ちます");
+            _driverRestartWaitLogged = wait;
+            return;
+        }
+        Logger.Info("グラフィックスドライバーが入れ替わったため、アプリを起動し直します");
+        // 画面を出していなければ、起動し直したあとも出さない（ゲームなどの前に出てこないように）
+        string args = _window?.IsVisible == true ? DriverRestartArgument : $"--minimized {DriverRestartArgument}";
+        if (!RestartApplication(args, quiet: true)) _driverRestartNotBefore = DateTime.Now.AddSeconds(60);
     }
 
     private System.Windows.Media.ImageSource? _windowIcon;
@@ -957,7 +1024,7 @@ public partial class App : Application
                 break;
             // 6.15.10 までの「ムード」（ショートカットなど）は、音に反応しない同じ名前の光り方にする
             case "music" when MusicStyles.StandaloneMode(arg) is { } standalone:
-                _controller.Config.Rgb.Mode = standalone;
+                AppConfig.SelectStandaloneStyle(_controller.Config.Rgb, standalone);
                 _controller.Config.Rgb.Enabled = true;
                 _controller.Config.Rgb.LightsOff = false;
                 _controller.Commit(recordUndo: false);

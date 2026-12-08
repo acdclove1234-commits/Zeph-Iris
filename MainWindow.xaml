@@ -1984,16 +1984,20 @@
                                 </DockPanel>
                             </StackPanel>
 
-                            <!-- 色の組み合わせ（ムード。MainWindow.Lighting.cs の RefreshLightingUi） -->
+                            <!-- 色の組み合わせ（ムード。デバイス・ゾーンのムードにも使う。MainWindow.Lighting.cs の RefreshModePaletteRow） -->
                             <DockPanel x:Name="ModePaletteRow" Margin="0,6,0,0" Visibility="Collapsed">
                                 <TextBlock Text="色の組み合わせ" Style="{StaticResource RowLabelTop}"/>
-                                <ItemsControl x:Name="ModePaletteChoices" ItemTemplate="{StaticResource PaletteChipTemplate}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <WrapPanel/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
+                                <StackPanel>
+                                    <ItemsControl x:Name="ModePaletteChoices" ItemTemplate="{StaticResource PaletteChipTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="ModePaletteNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="Collapsed"
+                                               Text="デバイス・ゾーンで選んだ「ムード」の色です"/>
+                                </StackPanel>
                             </DockPanel>
 
                             <!-- 速さ（レインボー・呼吸・雷・波などの動きのある光り方） -->

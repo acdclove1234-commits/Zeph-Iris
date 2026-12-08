@@ -42,6 +42,21 @@ public static class UpdaterTests
         T.Check(now.Build >= 0 && now.Revision == -1, $"current version has three parts ({now})");
     }
 
+    /// <summary>ベータ（6.15.11-beta.3）には、同じ版の正式版 6.15.11 を勧める。正式版には勧めない。古い版はどちらにも勧めない</summary>
+    public static void TestBetaOfferedSameStableVersion()
+    {
+        var v = new Version(6, 15, 11);
+        T.Check(AppUpdater.PrereleaseOf("6.15.11-beta.3") == "beta.3" && AppUpdater.PrereleaseOf("6.15.11-beta.3+0123abc") == "beta.3"
+            && AppUpdater.PrereleaseOf("6.15.11+0123abc") == "" && AppUpdater.PrereleaseOf("6.15.11") == "" && AppUpdater.PrereleaseOf(null) == "",
+            "the pre-release tag is read from the informational version (build metadata after + is ignored)");
+        T.Check(AppUpdater.IsUpdate(v, v, "beta.3"), "6.15.11-beta.3 is offered the stable 6.15.11");
+        T.Check(!AppUpdater.IsUpdate(v, v, ""), "6.15.11 is not offered 6.15.11 again");
+        T.Check(!AppUpdater.IsUpdate(new Version(6, 15, 10), v, "beta.3") && !AppUpdater.IsUpdate(new Version(6, 15, 10), v, ""),
+            "an older stable version is never offered");
+        T.Check(AppUpdater.IsUpdate(new Version(6, 15, 12), v, "") && AppUpdater.IsUpdate(new Version(6, 15, 12), v, "beta.3"),
+            "a newer version is offered to both");
+    }
+
     public static void TestReleaseRead()
     {
         var info = AppUpdater.ParseRelease(Release());

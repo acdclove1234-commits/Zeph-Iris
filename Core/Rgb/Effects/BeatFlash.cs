@@ -32,6 +32,8 @@ namespace ProFanController;
 ///       （曲が止まったあとの足音・銃声など。GridFitMin）も光らない（前の曲の拍の速さで、弱く光り続けていた）
 ///   光の値 = Level × a × exp(−光り始めからの秒数 / τ)、Level = LevelBase + LevelAmp × FlashAmp（強さの設定）、τ = TauBeats 拍
 /// つかめていないときのキックの光は、直近の大きな音とくらべた音の大きさで弱める（EffectContext.RelAt。銃声の大小が同じ明るさに見えた）。
+/// つかんでいるときの拍の強さは、曲の最近の大きい拍とくらべた音量でも変える（LoudRelative。プレーヤーの音量では変わらない。
+/// 最初は 6.15.11 の音量の目安とくらべ、静かなところが続いても、くらべる相手はゆっくりしか下げない）。
 /// 前の光より FlashLimiter.RaiseDb 以上大きい音は、GapSec の間でも光る（小さな銃声のすぐあとの爆発が光らなかった）。
 /// 話し声が続くときは、つかめていないときのキックの光を弱くしていく（TalkFatigue。前の光よりはっきり大きい音は弱めない）。
 /// 「激しい点滅を抑える」がオンなら、光り始めを 1 秒に 3 回まで（FlashLimiter。超えた光は 0.35 倍。前の光よりはっきり大きい音は 1 回だけ通す）。
@@ -100,6 +102,24 @@ public sealed class BeatFlash
         /// （録音 8 曲で、暗いコマの割合が 6.15.10 の 31% から 33% に増えたのが 29% になった）
         /// </summary>
         internal static double LockedTauBeats = 0.33;
+        /// <summary>
+        /// 拍の光の強さに掛ける音量の倍率を、その曲の大きい拍とくらべて決める（false = 6.15.11 の dBFS の値で決める。調べる用）。
+        /// 6.15.11 は dBFS の値で決めたので、プレーヤーの音量を下げたり、音量をそろえる動画サイトの音では、どの拍も 0.6 倍に下がっていた
+        /// </summary>
+        internal static bool LoudRelative = true;
+        /// <summary>
+        /// 音量の倍率 = LoudTop × 10^(−(基準 − 拍の音量 − LoudDeadDb) × LoudSlope / 20)（LoudFloor 以上）。基準は最近の大きいキックの音量（dBFS）で、
+        /// 大きい拍が来たら 1 拍で LoudRiseDb まで上げる。小さい拍が続くと、その音量へ LoudSlowSec 秒（LoudFarDb より離れていれば LoudFastSec 秒）の時定数で近づく。
+        /// 近づくのはキックが来ている間だけ（1 回に LoudStepMaxSec 秒まで。曲の間の無音では下げない）。
+        /// LoudTop は 6.15.11 で大きな音で流したときの、盛り上がりの拍の倍率（音圧の高い曲で 1）に合わせた
+        /// </summary>
+        internal static float LoudTop = 1f, LoudFloor = 0.6f, LoudDeadDb = 1f, LoudRiseDb = 1.5f, LoudSlope = 2f, LoudFarDb = 5f;
+        internal static double LoudSlowSec = 30, LoudFastSec = 6, LoudStepMaxSec = 1.0;
+        /// <summary>
+        /// 最初の基準（dBFS）: 6.15.11 で倍率が 1 になる音量。ふつうの音量の曲の静かな前奏は、6.15.11 と同じく弱く光る
+        /// （曲の最初の拍を基準にすると、前奏が自分とくらべられて、盛り上がりと同じ明るさになっていた）
+        /// </summary>
+        internal static float LoudPriorDb = -10f;
     }
 
     /// <summary>光らせるキックの強さの下限（BeatDriver.FlashMinStrength と同じ）</summary>
@@ -135,6 +155,9 @@ public sealed class BeatFlash
     private readonly TalkFatigue _talk = new();
     // 新しい光の音量（dB。つかんでいるときの拍の光など、分からなければ NaN）
     private float _flashDb = float.NaN;
+    // 最近の大きいキックの音量（dBFS。NaN = まだない）と、それを測った時刻
+    private float _loudRefDb = float.NaN;
+    private double _loudRefT = double.NegativeInfinity;
     // 前のコマの時刻（時刻が戻ったかを見る）
     private double _lastT = double.NegativeInfinity;
     // このコマで、テンポをつかんでいる（拍の頭で光らせる）
@@ -173,6 +196,8 @@ public sealed class BeatFlash
         _talk.Reset();
         _flashDb = float.NaN;
         _silentT = double.NaN;
+        _loudRefDb = float.NaN;
+        _loudRefT = double.NegativeInfinity;
         Value = 0;
         BeatStarted = KickStarted = Drumless = false;
     }
@@ -393,8 +418,37 @@ public sealed class BeatFlash
         if (c.Features is not { } ring || !ring.Sample(t + Tune.KickEnvAtSec, _kickFrame)) return kick ? 1f : Tune.LockedSnareAmp;
         float envelope = kick ? Math.Clamp((_kickFrame.KickEnv - Tune.KickEnvLo) / Tune.KickEnvSpan, Tune.KickWeightMin, 1f) : Tune.LockedSnareAmp;
         // 自動調整で同じ高さになったキックにも、元の音量の差を残す。
-        float loudness = Math.Clamp(MathF.Pow(10f, (_kickFrame.LoudDb + 10f) / 20f), 0.6f, 1f);
+        // 曲の中の大きい拍とくらべるので、プレーヤーの音量では変わらない（LoudRelative）
+        float loudness = Tune.LoudRelative ? Loudness(_kickFrame.LoudDb, t, kick) : Math.Clamp(MathF.Pow(10f, (_kickFrame.LoudDb + 10f) / 20f), 0.6f, 1f);
         return envelope * loudness;
+    }
+
+    /// <summary>拍の音量 db（dBFS）の倍率。最近の大きいキックの音量（基準）とくらべる（learn = キック。基準を覚え直す。スネアはくらべるだけ）</summary>
+    private float Loudness(float db, double t, bool learn)
+    {
+        if (!(db > -100)) return Tune.LoudTop;
+        // 最初は LoudPriorDb とくらべる（ふつうの音量なら 6.15.11 と同じ明るさ）
+        float r = float.IsNaN(_loudRefDb) ? Math.Max(db, Tune.LoudPriorDb) : _loudRefDb;
+        if (learn)
+        {
+            if (!float.IsNaN(_loudRefDb))
+            {
+                if (db > r) r = Math.Min(db, r + Tune.LoudRiseDb);
+                else
+                {
+                    // 小さい拍が続くと、その音量へ近づく（大きく離れていれば、プレーヤーの音量を下げたとみなして早く）
+                    double dt = Math.Clamp(t - _loudRefT, 0, Tune.LoudStepMaxSec);
+                    double tau = r - db > Tune.LoudFarDb ? Tune.LoudFastSec : Tune.LoudSlowSec;
+                    r = db + (r - db) * (float)Math.Exp(-dt / tau);
+                }
+            }
+            _loudRefDb = r;
+            _loudRefT = Math.Max(_loudRefT, t);
+        }
+        float below = Math.Max(0, r - db - Tune.LoudDeadDb) * Tune.LoudSlope;
+        // 6.15.11 の dBFS で決めた倍率より暗くはしない（ふつうの音量で、6.15.11 より拍の光が弱くならない）
+        float legacy = Math.Clamp(MathF.Pow(10f, (db + 10f) / 20f), 0.6f, 1f);
+        return Math.Max(legacy, Math.Max(Tune.LoudFloor, Tune.LoudTop * MathF.Pow(10f, -below / 20f)));
     }
 
     /// <summary>いま光っている拍を閉じる: 音が届かなかったら、その拍の位置の強さを下げ、光も音のない拍の強さにする</summary>
@@ -438,6 +492,7 @@ public sealed class BeatFlash
         _gridKickT += d;
         _gridSnareT += d;
         _slotT += d;
+        _loudRefT += d;
         _silentT = double.NaN;
         _limiter.Reset();
     }

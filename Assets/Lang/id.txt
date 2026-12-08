@@ -1708,7 +1708,7 @@ f42e11b9	Dihentikan. Kontrol normal sudah kembali.
 f965efc0	Uji pendinginan (periksa pengaturan saat ini)
 fd03884c	CPU: tidak dapat diukur karena sensor suhu tidak ditemukan
 fdc48725	Pilih minimal satu kipas untuk diukur, serta CPU dan/atau GPU.
-fe39437d	Tips: setelah selesai, ukur di halaman "Penyiapan otomatis" untuk membuat kurva paling senyap yang cocok untuk PC ini (sekitar 20–30 menit).
+7ff51f4b	Tips: setelah selesai, ukur di halaman "Penyiapan otomatis" untuk membuat kurva paling senyap yang cocok untuk PC ini (sekitar 30–60 menit; lebih lama dengan water cooling).
 140786db	Sekitar 1–2 menit per kipas. Setelah kecepatan berhentinya diketahui, kecepatan minimum juga diatur ke nilai aman
 14e2760b	Ukur dulu kipas yang belum diukur
 5f83a291	Suhu CPU saat idle sekitar {0:F0}°C lebih tinggi dibanding saat pengaturan otomatis mengukur (ruangan tampaknya lebih hangat).
@@ -1971,6 +1971,7 @@ f4726ccb	Menunggu suhu stabil pada {0:F0}%. Langkah ini menentukan putaran yang 
 42c9f249	Menunggu suhu stabil pada {0:F0}%… (langkah {1} / {2}, berjalan {3}, paling lama {4:F0} menit)
 10e83d72	Langkah: {0} · sekitar {1}–{2} menit (lebih lama dengan water cooling). Pompa tidak termasuk.
 bc5be07b	• Cairan pendingin water cooling memanas perlahan, jadi langkah yang menentukan putaran yang dibutuhkan diukur hingga {0:F0} menit sampai suhunya stabil.
+0d86f9d8	• Pada PC yang mendekati suhu target bahkan pada kecepatan penuh, beberapa langkah seperti itu berurutan, jadi bisa lebih lama dari perkiraan.
 0b51d73d	Memulai penyiapan otomatis (sekitar {0}–{1} menit).\n\n
 bbdc7d0b	Saat ini {0:F0}°C / kipas {1:F0}% / diperkirakan stabil di {2:F0}°C
 19569812	* Langkah bertanda ↑ masih menghangat saat diukur. Aplikasi memperkirakan suhu stabilnya dan menambahkan margin saat menentukan putaran yang dibutuhkan
@@ -1979,3 +1980,7 @@ bbdc7d0b	Saat ini {0:F0}°C / kipas {1:F0}% / diperkirakan stabil di {2:F0}°C
 47437bdc	Berganti perlahan melalui warna-warna palet. Bertahan sebentar di satu warna, lalu berpindah mulus ke warna berikutnya (tidak bereaksi terhadap suara, tanpa kedip)
 cb281e71	Pelangi pada 1× butuh 30 dtk per putaran (10 dtk pada 3×, 3 dtk pada 10×); napas pada 1× butuh 6 dtk per tarikan. Suasana pada 1× pindah ke warna berikutnya tiap 8 dtk
 9409032e	Untuk bekerja atau malam hari. Menyala lembut dan tidak mencolok mengikuti instrumen
+cba95295	Warna untuk "Suasana" yang dipilih pada perangkat atau zona
+3332ccb8	Driver grafis sedang diganti (suhu GPU tidak dibaca)
+c4cc7169	Zeph-Iris berhenti bersamaan dengan pembaruan (pemasangan ulang) driver grafis, jadi proses pengawas memulainya ulang secara otomatis. Kendali kipas dilanjutkan setelah penggantian driver selesai.
+4c8144f2	Driver grafis telah diganti, jadi Zeph-Iris dimulai ulang.

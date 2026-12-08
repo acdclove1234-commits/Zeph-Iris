@@ -45,6 +45,18 @@ public static class Watchdog
     /// <summary>見張りからの案内を画面に出す方法（App が設定する。Core は画面の部品を直接使わない）</summary>
     public static Action<string>? ShowMessage { get; set; }
 
+    /// <summary>直前に Windows がグラフィックスドライバーを入れ直したか（Program が設定する。システムのログを読む部品は本体にだけある）</summary>
+    public static Func<bool>? DisplayDriverChangedRecently { get; set; }
+
+    /// <summary>本体がメモリの読み書きの違反（0xC0000005）で落ちた</summary>
+    private static bool _parentAccessViolation;
+
+    /// <summary>本体を起動し直した（グラボのファンを書き直す待ちは、起動した本体に任せてやめる）</summary>
+    private static volatile bool _restarted;
+
+    /// <summary>グラボのファンを、あとで書き直す待ちを始めた（1 回だけ）</summary>
+    private static int _gpuRetryStarted;
+
     /// <summary>見張りプロセスが、終わってよいと伝えていないのに終了した（別スレッドから呼ばれる。引数は終了コード）</summary>
     public static event Action<int>? UnexpectedExit;
 
@@ -206,7 +218,10 @@ public static class Watchdog
         int code = -1;
         try { code = parent.ExitCode; } catch { /* 取得できないこともある */ }
         Logger.Error($"見張り: 本体が予期せず終了しました（終了コード {code}）。ファンを安全な回転数にします");
-        Recover(alreadySafe ? null : ApplySafeDuties, LoadConfig, RecordCrash, RestartApp, ShowStopped);
+        // メモリの読み書きの違反で落ちた（グラフィックスドライバーの入れ替えで、古いハンドルを使って落ちたときもこれ）:
+        // ドライバーを入れ直したログは入れ直しが終わるまで残らないので、念のためグラボのドライバーは呼ばない
+        _parentAccessViolation = code == unchecked((int)0xC0000005);
+        Recover(alreadySafe ? null : ApplySafeDuties, LoadConfig, RecordCrash, () => { RestartApp(); _restarted = true; }, ShowStopped);
     }
 
     /// <summary>
@@ -285,7 +300,8 @@ public static class Watchdog
         ShowMessage?.Invoke(
             L($"Zeph-Iris が予期せず終了しました。\n\nファンは安全な回転数（{cfg.Safety.WatchdogSafeDuty:F0}%、ポンプは 100%）に固定しています。{why}\n") +
             L("PC を再起動すると BIOS の制御に戻ります（Zeph-Iris を起動し直すと、アプリの制御で動きます）。\n\nログ: ") + Logger.Directory +
-            RollbackHint(cfg, DateTime.Now));
+            // グラフィックスドライバーの入れ直しと重なって落ちたのなら、この版の不具合とは限らないので、前の版に戻す方法は書かない
+            (DisplayDriverChangedRecently?.Invoke() == true ? "" : RollbackHint(cfg, DateTime.Now)));
     }
 
     /// <summary>更新したばかりの版で落ち続けたときの、前の版に戻す方法（更新したばかりでなければ空）</summary>
@@ -435,22 +451,104 @@ public static class Watchdog
             }
             // 2. グラボのファン（ドライバーを呼ぶ。読み取りの更新はせず、書き込みだけにして呼ぶ回数を減らす）
             var gpu = fans.Where(f => f.Fan.IsGpuFan).ToList();
-            if (gpu.Count > 0)
+            // グラフィックスドライバーを入れ直している最中（本体はそれで落ちたのかもしれない）は、グラボのドライバーを呼ばない
+            // （呼ぶと見張りまで落ちて、本体を起動し直せなくなる。グラボは自分の保護で守られる）
+            // （見張りが動いている間に入れ替わったときも、開いておいたグラボのハンドルは古いので使わない）
+            bool driverSign = DisplayDriverWatch.Unsettled || DisplayDriverWatch.ChangedSinceStart || DisplayDriverChangedRecently?.Invoke() == true;
+            if (gpu.Count > 0 && (_parentAccessViolation || driverSign))
             {
-                try
-                {
-                    _gpuComputer ??= Open(new Computer { IsGpuEnabled = true });
-                    Write(gpu, Controls(_gpuComputer, updateGpu: false), cfg);
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error($"見張り: グラボのファンに安全な回転数を書けません（グラボは自分の保護で守られます）: {ex.Message}");
-                }
+                Logger.Warn("見張り: グラフィックスドライバーの入れ替えで落ちたかもしれないので、グラボのファンには書きません（グラボは自分の保護で守られます）");
+                gpu.Clear();
+                // 入れ替えの印がなく、メモリの読み書きの違反で落ちただけなら、ドライバーが落ち着くのを待ってから書き直す
+                // （ほかの理由で落ちたのなら、グラボのファンが落ちた本体の最後の値のまま残らないように）
+                if (!driverSign) StartGpuRetry();
             }
+            if (gpu.Count > 0) WriteGpu(gpu, cfg, fresh: false);
         }
         catch (Exception ex)
         {
             Logger.Error($"見張り: 安全な回転数を設定できません: {ex}");
+        }
+    }
+
+    /// <summary>グラボのファンに安全な回転数を書く。fresh = 前に開いたハンドルを使わず、開き直す</summary>
+    private static void WriteGpu(List<(FanConfig Fan, bool IsPump)> gpu, AppConfig cfg, bool fresh)
+    {
+        try
+        {
+            if (fresh || _gpuComputer is null) _gpuComputer = Open(new Computer { IsGpuEnabled = true });
+            Write(gpu, Controls(_gpuComputer, updateGpu: false), cfg);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error($"見張り: グラボのファンに安全な回転数を書けません（グラボは自分の保護で守られます）: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 本体がメモリの読み書きの違反で落ちて、グラボのファンを書かなかったとき: 少し待ってドライバーが落ち着いていれば、開き直して書く。
+    /// 本体が動いていたら（見張りが起動し直した・ユーザーが起動した）、書かずにやめる（起動した本体が制御する）。
+    /// 待つあいだにドライバーが入れ替わったときも書かない。前面のスレッドなので、書き終わるまで見張りは終わらない（最長およそ 3 分）
+    /// </summary>
+    private static void StartGpuRetry()
+    {
+        if (Interlocked.Exchange(ref _gpuRetryStarted, 1) != 0) return;
+        new Thread(() =>
+        {
+            try
+            {
+                var start = DateTime.UtcNow;
+                while (true)
+                {
+                    if (_restarted || AppRunning()) return;
+                    var waited = DateTime.UtcNow - start;
+                    if (waited >= TimeSpan.FromSeconds(45) && !DisplayDriverWatch.Unsettled) break;
+                    if (waited >= TimeSpan.FromMinutes(3))
+                    {
+                        Logger.Warn("見張り: グラフィックスドライバーが落ち着かないので、グラボのファンは書き直しません（グラボは自分の保護で守られます）");
+                        return;
+                    }
+                    Thread.Sleep(1000);
+                }
+                var cfg = LoadConfig();
+                var gpu = cfg.Profiles.SelectMany(p => p.Fans)
+                    .Where(f => f.IsGpuFan && cfg.Safety.AllowGpuFanControl && !string.IsNullOrEmpty(f.ControlId))
+                    .GroupBy(f => f.ControlId, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => (Fan: g.First(), IsPump: g.Any(x => x.IsPump)))
+                    .ToList();
+                if (gpu.Count == 0 || _restarted || AppRunning()) return;
+                // 待つあいだにドライバーが入れ替わった: 古いハンドルで落ちることがあるので、グラボのドライバーは呼ばない
+                if (DisplayDriverWatch.ChangedSinceStart || DisplayDriverChangedRecently?.Invoke() == true)
+                {
+                    Logger.Warn("見張り: 待つあいだにグラフィックスドライバーが入れ替わったので、グラボのファンは書き直しません（グラボは自分の保護で守られます）");
+                    return;
+                }
+                Logger.Info("見張り: グラフィックスドライバーが落ち着いたので、グラボのファンを安全な回転数にします");
+                WriteGpu(gpu, cfg, fresh: true);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"見張り: グラボのファンを書き直せません: {ex.Message}");
+            }
+            finally
+            {
+                Logger.Flush(); // このスレッドが終わるとすぐ見張りが終わるので、ログを書き終えておく
+            }
+        }) { IsBackground = false, Name = "WatchdogGpuRetry" }.Start();
+    }
+
+    /// <summary>本体がもう動いている（ユーザーやタスクで起動し直した。グラボのファンはその本体が制御する）</summary>
+    private static bool AppRunning()
+    {
+        try
+        {
+            if (!Mutex.TryOpenExisting(AppIdentity.SingleInstance, out var m)) return false;
+            m.Dispose();
+            return true;
+        }
+        catch
+        {
+            return true; // 確かめられないときは、書かない側にする
         }
     }
 

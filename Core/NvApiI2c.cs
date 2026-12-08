@@ -59,6 +59,8 @@ public sealed class NvApiI2c : II2cBlockWriter, IDisposable
     private delegate int I2CWriteExFn(IntPtr gpu, ref I2CInfoV3 info, out uint unknown);
 
     private readonly IntPtr _gpu;
+    /// <summary>ハンドルを取ったときのグラフィックスドライバーの世代（入れ替わったら、このハンドルでは呼ばない）</summary>
+    private int _driverGeneration;
     private readonly byte _address;
     private readonly I2CWriteExFn _write;
     private readonly IntPtr _buffer;   // 先頭 1 バイトがレジスタ、続きがデータ
@@ -86,6 +88,8 @@ public sealed class NvApiI2c : II2cBlockWriter, IDisposable
     /// </summary>
     public static NvApiI2c? Open(int gpuIndex, byte address, ushort subVendor)
     {
+        // ハンドルを取る前の NVIDIA のドライバーの世代（取っている間に入れ替わったら、古いハンドルとして扱う）
+        int generation = DisplayDriverWatch.VendorGeneration(DisplayDriverWatch.Nvidia);
         try
         {
             var init = Get<InitializeFn>(IdInitialize);
@@ -96,7 +100,7 @@ public sealed class NvApiI2c : II2cBlockWriter, IDisposable
             var handles = new IntPtr[MaxGpus];
             if (enumGpus(handles, out int count) != 0 || gpuIndex < 0 || gpuIndex >= count) return null;
             if (pci(handles[gpuIndex], out uint dev, out uint sub, out _, out _) != 0 || (sub & 0xFFFF) != subVendor) return null;
-            return new NvApiI2c(handles[gpuIndex], address, write) { SubVendor = (ushort)(sub & 0xFFFF), DeviceId = dev, SubSystemId = sub };
+            return new NvApiI2c(handles[gpuIndex], address, write) { SubVendor = (ushort)(sub & 0xFFFF), DeviceId = dev, SubSystemId = sub, _driverGeneration = generation };
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
         {
@@ -113,6 +117,9 @@ public sealed class NvApiI2c : II2cBlockWriter, IDisposable
     public bool WriteBlock(byte register, ReadOnlySpan<byte> data)
     {
         if (_disposed || data.Length > MaxData) return false;
+        // グラフィックスドライバーの入れ替え中・入れ替わったあとは呼ばない（古いハンドルで呼ぶと落ちることがある。
+        // 入れ替わったら、アプリが起動し直して開き直す）
+        if (DisplayDriverWatch.IsHeld(DisplayDriverWatch.Nvidia) || DisplayDriverWatch.VendorGeneration(DisplayDriverWatch.Nvidia) != _driverGeneration) return false;
         _scratch[0] = register;
         data.CopyTo(_scratch.AsSpan(1));
         Marshal.Copy(_scratch, 0, _buffer, 1 + data.Length);

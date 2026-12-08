@@ -368,9 +368,12 @@ public static class LegacyTests
             // 理論値: 78.5 = 40 + 26/(0.3+0.7d) → d = (26/38.5 - 0.3)/0.7 = 0.536
             Console.WriteLine($"     必要な回転数 {need:F1}%（理論値 53.6%）");
             Check(r.AbortReason is null && r.Steps.Count >= 4, "auto-tune finished with steps");
-            Check(r.Steps.All(st => Math.Abs(st.SteadyTemp - Steady(st.Duty)) < 2.0), "measured steady temps close to model");
+            // 目標 + 6°C を超えた段は 90 秒で切り上げ、まだ上がる分を高めに見る（必要な回転数を下げる向きには効かない）
+            Check(r.Steps.Where(st => st.SteadyTemp < 80 + 6).All(st => Math.Abs(st.SteadyTemp - Steady(st.Duty)) < 2.0)
+                  && r.Steps.All(st => st.SteadyTemp > Steady(st.Duty) - 2.0), "measured steady temps close to model");
             Check(!insuff && Math.Abs(need - 53.6) < 6, "required duty close to theory");
-            Check(seconds < 20 * 60, $"finished within 20 min ({seconds / 60} min)");
+            // 必要な回転数が決まる段は、傾きでも落ち着いたと分かるまで待つ（読み取りが揺れると長くなる）。ふつうの目安の時間に収まる
+            Check(seconds <= AutoSetupPlan.TuneSec, $"finished within the usual estimate ({seconds / 60} min ≤ {AutoSetupPlan.TuneSec / 60:F0})");
             Check(Math.Abs(r.IdleTemp - 45) < 2, $"idle temp measured ({r.IdleTemp:F1})");
         }
 

@@ -175,8 +175,11 @@ public sealed class RgbZoneVm : ObservableObject
     }
     public IReadOnlyList<ChoiceOption> LightModeOptions => IsFanPart ? LightOverrideChoices.PartModes : LightOverrideChoices.ZoneModes;
     public IReadOnlyList<ColorOption> ColorOptions { get => _colorOptions; private set => Set(ref _colorOptions, value); }
-    /// <summary>色を選べる光り方（デバイスと同じ・固定色・呼吸）</summary>
-    public bool ShowColor => _lightModeId == LightOverrideChoices.SameId || RgbModes.UsesColor(_lightModeId);
+    /// <summary>色を選べる光り方（デバイスと同じ・固定色・呼吸。ムードは色の組み合わせが「選んだ色」の系統のとき）</summary>
+    public bool ShowColor => _lightModeId == LightOverrideChoices.SameId || RgbLightModes.UsesColor(_lightModeId, _modePalette);
+    /// <summary>ムードの色の組み合わせ（全体の設定。ムードで色を選べるかを決める）</summary>
+    public string ModePalette { get => _modePalette; set { if (Set(ref _modePalette, value ?? "")) Raise(nameof(ShowColor)); } }
+    private string _modePalette = "";
 
     /// <summary>OpenRGB のゾーン名（設定の保存にも使う）</summary>
     public required string Name { get; init; }
@@ -395,8 +398,20 @@ public sealed class RgbDeviceVm : ObservableObject
     }
     public IReadOnlyList<ChoiceOption> LightModeOptions => LightOverrideChoices.DeviceModes;
     public IReadOnlyList<ColorOption> ColorOptions { get => _colorOptions; private set => Set(ref _colorOptions, value); }
-    /// <summary>色を選べる光り方（固定色・呼吸）</summary>
-    public bool ShowColor => RgbModes.UsesColor(_lightModeId);
+    /// <summary>色を選べる光り方（固定色・呼吸。ムードは色の組み合わせが「選んだ色」の系統のとき）</summary>
+    public bool ShowColor => RgbLightModes.UsesColor(_lightModeId, _modePalette);
+    /// <summary>ムードの色の組み合わせ（全体の設定。ゾーンの行にも渡す）</summary>
+    public string ModePalette
+    {
+        get => _modePalette;
+        set
+        {
+            if (!Set(ref _modePalette, value ?? "")) return;
+            Raise(nameof(ShowColor));
+            foreach (var z in Zones) z.ModePalette = _modePalette;
+        }
+    }
+    private string _modePalette = "";
 
     /// <summary>光り方と色を設定から読み込む（このときは Edited を呼ばない）</summary>
     internal void LoadLight(RgbDeviceSettings s)
@@ -579,7 +594,7 @@ public sealed class RgbDeviceVm : ObservableObject
             {
                 if (zones[k] <= 0) continue;
                 string name = device.ZoneName(k);
-                var z = new RgbZoneVm { Name = name, Leds = zones[k], EffectOptions = options, ShowEffect = _showEffect };
+                var z = new RgbZoneVm { Name = name, Leds = zones[k], EffectOptions = options, ShowEffect = _showEffect, ModePalette = _modePalette };
                 z.Load(settings.ZoneFor(name));
                 z.Edited = () => NotifyEdited(nameof(Zones));
                 Zones.Add(z);
@@ -592,7 +607,7 @@ public sealed class RgbDeviceVm : ObservableObject
                     for (int f = 0; f < fans; f++)
                     {
                         string part = RgbZoneSplit.PartName(name, f);
-                        var p = new RgbZoneVm { Name = part, Leds = each + (f < extra ? 1 : 0), EffectOptions = options, ShowEffect = _showEffect, IsFanPart = true, FanIndex = f + 1 };
+                        var p = new RgbZoneVm { Name = part, Leds = each + (f < extra ? 1 : 0), EffectOptions = options, ShowEffect = _showEffect, IsFanPart = true, FanIndex = f + 1, ModePalette = _modePalette };
                         p.Load(settings.ZoneFor(part));
                         p.Edited = () => NotifyEdited(nameof(Zones));
                         Zones.Add(p);
@@ -888,7 +903,7 @@ internal static class LightingRules
     {
         var m = cfg.Music ?? new MusicConfig();
         return RgbModes.UsesColor(cfg.Mode)
-            || (RgbModes.UsesPalette(cfg.Mode) && Palettes.UsesStaticColor(cfg.ModePalette))
+            || (RgbLightModes.UsesModePalette(cfg) && Palettes.UsesStaticColor(cfg.ModePalette))
             || (cfg.Mode == RgbModes.Music && (Palettes.UsesStaticColor(m.Palette) || m.IdleEffect is IdleEffects.Static or IdleEffects.Breathing))
             || cfg.OnStop == RgbStopBehaviors.Static;
     }
@@ -1267,7 +1282,7 @@ public partial class MainWindow
         // 選んだ光り方で使う設定だけを表示する
         bool music = rgb.Mode == RgbModes.Music;
         SpeedRow.Visibility = VisibleIf(RgbModes.UsesSpeed(rgb.Mode));
-        ModePaletteRow.Visibility = VisibleIf(RgbModes.UsesPalette(rgb.Mode));
+        RefreshModePaletteRow();
         PunchRow.Visibility = VisibleIf(LightingRules.UsesPunch(rgb.MusicStyle));
         RefreshTuningDefaults();
         TempoRow.Visibility = VisibleIf(LightingRules.UsesTempo(rgb.MusicStyle));
@@ -1570,6 +1585,13 @@ public partial class MainWindow
         if (!same) RebuildRgbDeviceRows();
     }
 
+    /// <summary>デバイスの設定を画面の外で変えたとき（移行の続き）: デバイスの行と表示を作り直す</summary>
+    public void ReloadLightingDevices()
+    {
+        RebuildRgbDeviceRows();
+        RefreshLightingUi();
+    }
+
     /// <summary>接続中の一覧が入れ替わったら取り込む（「接続テスト」を押さなくても一覧が出るように）</summary>
     private void RefreshRgbDevicesFromSync()
     {
@@ -1616,6 +1638,7 @@ public partial class MainWindow
             if (d.LedCount <= 0 || !seen.Add(d.Name)) continue;
             var s = rgb.SettingsFor(d.Name);
             var vm = RgbDeviceVm.Create(RgbDeviceVm.AsDriven(d, rgb, LiveRgbStatus()));
+            vm.ModePalette = rgb.ModePalette;
             vm.Load(rgb.SwapRedGreen.Contains(d.Name), s.Effect, s.Mirror, s.Reverse, s.MaxFps, s.LatencyMs, s.AnimateOnGpu);
             vm.LoadCalibration(s);
             vm.LoadLight(s);
@@ -1781,6 +1804,21 @@ public partial class MainWindow
         CurrentApp.ApplyLightingNow();
         ScheduleCommit();
         UpdateMissingDevicesText();
+        RefreshModePaletteRow();
+    }
+
+    /// <summary>
+    /// ムードの色の組み合わせの欄: 全体だけでなく、デバイス・ゾーンでムードを選んだときも出す（ほかに選ぶ場所がないため）。
+    /// 色の欄・行の色の選択も、ムードの色の組み合わせが「選んだ色」の系統なら出す
+    /// </summary>
+    private void RefreshModePaletteRow()
+    {
+        var rgb = Config.Rgb;
+        bool used = RgbLightModes.UsesModePalette(rgb);
+        ModePaletteRow.Visibility = VisibleIf(used);
+        ModePaletteNote.Visibility = VisibleIf(used && !RgbModes.UsesPalette(rgb.Mode));
+        ColorRow.Visibility = VisibleIf(LightingRules.UsesStaticColor(rgb));
+        foreach (var vm in _rgbDeviceRows) vm.ModePalette = rgb.ModePalette;
     }
 
     private void ShowDeviceHint(string text)

@@ -21,6 +21,10 @@ public static class AutoTuneSoakTests
         public double LoadOffset { get; init; } = 16;
         public double IdleDie { get; init; } = 45;
         public double IdleOffset { get; init; } = 3;
+        /// <summary>中くらいの遅れ（コールドプレート・ヒートシンク・GPU クーラー）の時定数（秒）</summary>
+        public double TauMid { get; init; } = 40;
+        /// <summary>回転数で変わる温度のうち、中くらいの遅れで動く割合（0: ダイと冷却液だけ）</summary>
+        public double MidShare { get; init; }
 
         public double SteadyAt(double duty)
         {
@@ -30,6 +34,27 @@ public static class AutoTuneSoakTests
                 if (duty <= s[i].Duty)
                     return s[i - 1].Temp + (duty - s[i - 1].Duty) / (s[i].Duty - s[i - 1].Duty) * (s[i].Temp - s[i - 1].Temp);
             return s[^1].Temp;
+        }
+
+        /// <summary>今の温度（冷却液・中くらいの遅れ・ダイ）</summary>
+        public sealed class State
+        {
+            public double Cool, Mid, Die;
+        }
+
+        public State Start() => new() { Cool = IdleDie - IdleOffset, Die = IdleDie };
+
+        /// <summary>
+        /// dt 秒進める。回転数で変わる分（全開との差）のうち MidShare の割合は中くらいの遅れ、残りは冷却液の遅れで動く。
+        /// ダイは「冷却液 + 中くらいの分 + 負荷の差」を速い遅れで追う
+        /// </summary>
+        public void Step(State st, double duty, bool loaded, double dt)
+        {
+            double extra = loaded ? SteadyAt(duty) - SteadyAt(100) : 0;
+            double coolGoal = loaded ? SteadyAt(duty) - MidShare * extra - LoadOffset : IdleDie - IdleOffset;
+            st.Cool += (coolGoal - st.Cool) * (1 - Math.Exp(-dt / TauCool));
+            st.Mid += (MidShare * extra - st.Mid) * (1 - Math.Exp(-dt / TauMid));
+            st.Die += (st.Cool + st.Mid + (loaded ? LoadOffset : IdleOffset) - st.Die) * (1 - Math.Exp(-dt / TauDie));
         }
     }
 
@@ -42,6 +67,19 @@ public static class AutoTuneSoakTests
         Name = $"AIO τ={tauMinutes:F0} min",
         TauCool = tauMinutes * 60,
         Steady = new[] { (5.0, 82.0), (30, 66.0), (40, 63.2), (50, 61.4), (65, 59.8), (80, 58.8), (100, 58.0) },
+    };
+
+    /// <summary>
+    /// 遅れが 3 つある簡易水冷: ダイ 5 秒・コールドプレートやヒートシンク tauMid 秒・冷却液 tauMinutes 分。
+    /// 回転数で変わる分の半分が中くらいの遅れで動く。最初の 3 分は中くらいの遅れがほぼ落ち着き、冷却液だけがまだ温まっている
+    /// </summary>
+    private static Cooler Aio3(double tauMinutes, double tauMid) => new()
+    {
+        Name = $"AIO τ={tauMinutes:F0} min + {tauMid:F0} s",
+        TauCool = tauMinutes * 60,
+        TauMid = tauMid,
+        MidShare = 0.5,
+        Steady = Aio().Steady,
     };
 
     /// <summary>空冷（ヒートシンクの時定数 90 秒）: 全開で 62°C、25% で 80.5°C</summary>
@@ -59,25 +97,26 @@ public static class AutoTuneSoakTests
     /// stopInLowestAfter: いちばん低い段に入ってからこの秒数で、ユーザーが中止する
     /// </summary>
     private static (AutoTuneResult R, double Seconds) Simulate(Cooler c, double target, double minDuty,
-        double noise = 0.4, bool quantize = true, int seed = 11, double interval = 1, double? stopInLowestAfter = null)
+        double noise = 0.4, bool quantize = true, int seed = 11, double interval = 1, double? stopInLowestAfter = null,
+        Action<double, AutoTuner>? watch = null)
     {
         var tuner = new AutoTuner(new FanEngine(), new() { ("f1", "Radiator") }, "cpuT", "CPU Package", "load", target, 97, minDuty);
         var t0 = new DateTime(2026, 11, 18, 10, 0, 0);
         var rnd = new Random(seed);
-        double cool = c.IdleDie - c.IdleOffset, die = c.IdleDie, s = 0, lowestAt = -1;
+        var st = c.Start();
+        double s = 0, lowestAt = -1;
         for (; s < 4 * 3600 && tuner.Current != AutoTuner.Phase.Done; s += interval)
         {
             bool loaded = tuner.Current is not AutoTuner.Phase.Idle;
             double duty = tuner.Current is AutoTuner.Phase.Warmup or AutoTuner.Phase.Steps ? tuner.CurrentDuty : 30;
-            double coolGoal = loaded ? c.SteadyAt(duty) - c.LoadOffset : c.IdleDie - c.IdleOffset;
-            cool += (coolGoal - cool) * (1 - Math.Exp(-interval / c.TauCool));
-            die += (cool + (loaded ? c.LoadOffset : c.IdleOffset) - die) * (1 - Math.Exp(-interval / c.TauDie));
-            double reading = die + Gauss(rnd) * noise;
+            c.Step(st, duty, loaded, interval);
+            double reading = st.Die + Gauss(rnd) * noise;
             if (quantize) reading = Math.Round(reading);
             var snap = new EngineSnapshot(t0.AddSeconds(s), "標準",
                 new List<FanStatus> { new("Radiator", "f1", "Fan", FanState.Manual, duty, duty, 600 + duty * 12, Array.Empty<CurveStatus>()) },
                 new Dictionary<string, float?> { ["cpuT"] = (float)reading, ["load"] = loaded ? 97f : 3f }, false, false, false);
             tuner.OnSnapshot(snap);
+            watch?.Invoke(s, tuner);
             if (stopInLowestAfter is double stop && tuner.Current == AutoTuner.Phase.Steps && tuner.CurrentDuty <= minDuty + 1e-9)
             {
                 if (lowestAt < 0) lowestAt = s;
@@ -103,15 +142,15 @@ public static class AutoTuneSoakTests
     /// <summary>そのカーブで 60 分間全力の負荷をかけたときの、最後の 5 分の温度と回転数の平均（ファンは 1 秒に 2% ずつ追いかける）</summary>
     private static (double Temp, double Duty) HoldWithCurve(Cooler c, IReadOnlyList<CurvePoint> curve)
     {
-        double cool = c.IdleDie - c.IdleOffset, die = c.IdleDie, duty = curve[0].Duty, sumT = 0, sumD = 0;
+        var st = c.Start();
+        double duty = curve[0].Duty, sumT = 0, sumD = 0;
         int n = 0;
         for (int s = 0; s < 3600; s++)
         {
-            double want = DutyAt(curve, die);
+            double want = DutyAt(curve, st.Die);
             duty += Math.Clamp(want - duty, -2, 2);
-            cool += (c.SteadyAt(duty) - c.LoadOffset - cool) * (1 - Math.Exp(-1 / c.TauCool));
-            die += (cool + c.LoadOffset - die) * (1 - Math.Exp(-1 / c.TauDie));
-            if (s >= 3300) { sumT += die; sumD += duty; n++; }
+            c.Step(st, duty, loaded: true, 1);
+            if (s >= 3300) { sumT += st.Die; sumD += duty; n++; }
         }
         return (sumT / n, sumD / n);
     }
@@ -245,6 +284,86 @@ public static class AutoTuneSoakTests
                 $"stopped {stop:F0} s into the lowest step: {(low3 is null ? "not kept, no curve" : $"kept at {low3.SafeTemp:F1} °C (truth {c.SteadyAt(5):F1})")}");
         }
     }
+
+    /// <summary>
+    /// 遅れが 3 つある簡易水冷（中くらいの遅れ 25〜60 秒）: 曲線がその速い変化に合っても、傾きがまだ大きいうちは
+    /// 「落ち着いた」としない。以前は 3 分で曲線だけを見て決め、いちばん低い段を 3〜7°C 低く、余裕なしで記録していた
+    /// </summary>
+    public static void TestMiddleLagMeasured()
+    {
+        foreach (var (tau, mid) in new[] { (6.0, 25.0), (8.0, 40.0), (10.0, 60.0) })
+        {
+            var c = Aio3(tau, mid);
+            var (r, seconds) = Simulate(c, 80, minDuty: 5);
+            T.Info($"{c.Name}: {seconds / 60:F1} min — {Describe(r, c)}");
+            T.Check(r.AbortReason is null && r.NeedKnown(80), $"{c.Name}: run completed ({r.AbortReason ?? "ok"})");
+            var low = r.Steps.Single(st => st.Duty == 5);
+            T.Check(low.SafeTemp >= c.SteadyAt(5) - 0.5,
+                $"{c.Name}: lowest step {low.SteadyTemp:F1} °C (+{low.SoakMargin:F1}) vs true {c.SteadyAt(5):F1}, kept {low.Seconds:F0} s");
+            var (need, insufficient) = AutoTuner.RequiredDuty(r.Steps, 80);
+            double trueNeed = 5 + (82 - 78.5) / (82 - 66) * 25;
+            T.Check(!insufficient && need >= trueNeed - 2, $"{c.Name}: need {need:F1}% is not below the true {trueNeed:F1}%");
+            T.Check(seconds <= AutoSetupPlan.TuneLongSec, $"{c.Name}: within the long estimate ({seconds / 60:F1} min ≤ {AutoSetupPlan.TuneLongSec / 60:F0})");
+            var curve = AutoTuner.BuildCurve(r.Steps, r.IdleTemp, 80, 5);
+            var (hold, duty) = HoldWithCurve(c, curve);
+            T.Check(hold <= 80, $"{c.Name}: the curve holds 80 °C ({hold:F1} °C at {duty:F0}%): {CurveText(curve)}");
+        }
+    }
+
+    /// <summary>
+    /// 遅れが 3 つある簡易水冷で、いちばん低い段の 1.5〜5 分でユーザーが中止した: 4 分より前なら残さず、カーブも作らない。
+    /// 4 分からは、余裕を足して落ち着く温度 − 1°C 以上で残す
+    /// （以前は 90 秒で曲線が合っただけで残し、4〜7°C 低いカーブを適用できた）
+    /// </summary>
+    public static void TestStopEarlyMiddleLag()
+    {
+        foreach (var c in new[] { Aio3(6, 25), Aio3(10, 40) })
+        foreach (double stop in new[] { 90.0, 120, 180, 240, 300 })
+        {
+            var (r, _) = Simulate(c, 80, minDuty: 5, stopInLowestAfter: stop);
+            var low = r.Steps.SingleOrDefault(st => st.Duty == 5);
+            string what = low is null ? "not kept, no curve" : $"kept at {low.SafeTemp:F1} °C (truth {c.SteadyAt(5):F1}, measured {low.MeasuredTemp:F1})";
+            T.Check(stop < 240 ? low is null && !r.NeedKnown(80) : low is not null && low.SafeTemp >= c.SteadyAt(5) - 1.0,
+                $"{c.Name}, stopped {stop:F0} s into the lowest step: {what}");
+        }
+    }
+
+    /// <summary>
+    /// 全開でも目標の近くまで温まる簡易水冷（目標 75°C・全開で 71°C）: どの段も必要な回転数が決まる段として長く待つ。
+    /// それでも長いほうの目安の時間に収まり、進み具合のバーは戻らず、長く止まったままにならない
+    /// </summary>
+    public static void TestManyDecisiveSteps()
+    {
+        foreach (var (c, min) in new[]
+                 {
+                     (new Cooler { Name = "AIO near target τ=8 min", TauCool = 480, Steady = NearTarget }, 30.0),
+                     (new Cooler { Name = "AIO near target τ=10 min + 40 s", TauCool = 600, TauMid = 40, MidShare = 0.5, Steady = NearTarget }, 30),
+                     (new Cooler { Name = "AIO near target τ=10 min, down to 5%", TauCool = 600, Steady = NearTarget }, 5),
+                 })
+        {
+            var marks = new List<(double S, double P)>();
+            var (r, seconds) = Simulate(c, 75, minDuty: min, watch: (s, t) => marks.Add((s, t.Progress)));
+            T.Info($"{c.Name}: {seconds / 60:F1} min — {Describe(r, c)}");
+            T.Check(r.AbortReason is null && r.NeedKnown(75), $"{c.Name}: run completed");
+            T.Check(seconds <= AutoSetupPlan.TuneLongSec, $"{c.Name}: within the long estimate ({seconds / 60:F1} min ≤ {AutoSetupPlan.TuneLongSec / 60:F0})");
+            bool forward = marks.Zip(marks.Skip(1)).All(z => z.Second.P >= z.First.P);
+            // バーが 0.5% も動かない、いちばん長い時間
+            double stall = 0, since = 0, at = 0;
+            foreach (var (s, p) in marks)
+            {
+                if (p >= at + 0.005) { at = p; since = s; }
+                stall = Math.Max(stall, s - since);
+            }
+            T.Check(forward && stall <= 180, $"{c.Name}: progress never goes back ({forward}), longest stall {stall:F0} s");
+            var curve = AutoTuner.BuildCurve(r.Steps, r.IdleTemp, 75, min);
+            var (hold, duty) = HoldWithCurve(c, curve);
+            T.Check(hold <= 75, $"{c.Name}: the curve holds 75 °C ({hold:F1} °C at {duty:F0}%): {CurveText(curve)}");
+        }
+    }
+
+    /// <summary>全開で 71°C、30% で 77°C、5% で 80°C（目標 75°C のすぐ近く）</summary>
+    private static readonly (double Duty, double Temp)[] NearTarget =
+        { (5.0, 80.0), (30, 77.0), (40, 75.0), (50, 73.8), (65, 72.6), (80, 71.6), (100, 71.0) };
 
     /// <summary>
     /// 不具合の報告にあった測定値（簡易水冷・目標 80°C・最低回転 5%）から作るカーブ:

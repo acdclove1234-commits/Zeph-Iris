@@ -61,8 +61,9 @@ and Iris, the rainbow (the LEDs).
        BIOS control after a restart until you open the app.
      - At the end, three profiles are made for you: Silent / Standard / Performance.
 
-  4. (Recommended) Run "Auto setup" [自動セットアップ] once (about 20-30 minutes). It measures your PC and
-     makes the quietest curves that still keep it cool; you check the result before it is applied.
+  4. (Recommended) Run "Auto setup" [自動セットアップ] once (about 30-60 minutes; longer with a liquid
+     cooler). It measures your PC and makes the quietest curves that still keep it cool; you check the
+     result before it is applied.
 
 
 ■ Everyday use

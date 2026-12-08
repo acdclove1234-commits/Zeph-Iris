@@ -304,6 +304,9 @@ public sealed class PnyEpicXGpu
                 return gpu;
             }
             if (!allowUnverified && NotVerifiedBoards.Contains(index)) return null;
+            // NVIDIA のドライバーの入れ替え中・入れ替わったあとは NvAPI を呼ばない（このあいだは OpenRGB を通す。
+            // 落ち着いてアプリが起動し直したら、また直接書き込みを試す）
+            if (DisplayDriverWatch.IsHeld(DisplayDriverWatch.Nvidia)) return null;
             var bus = NvApiI2c.Open(index, Address, PnySubVendor);
             if (bus is null) return null;
             bool verified = IsVerifiedBoard(bus.DeviceId, bus.SubSystemId);
@@ -396,6 +399,13 @@ public sealed class PnyEpicXGpu
     private void WriteFrame(bool full)
     {
         if (_faulted) return;
+        // グラフィックスドライバーの入れ替え中・入れ替わったあとは書かない（失敗に数えない。OpenRGB にも切り替えない。
+        // 落ち着いたら全部書き直す。入れ替わったときはアプリが起動し直して開き直す）
+        if (DisplayDriverWatch.IsHeld(DisplayDriverWatch.Nvidia))
+        {
+            lock (_gate) _forceFull = true;
+            return;
+        }
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         int writes = 0;
         bool ok;
