@@ -701,15 +701,29 @@ public static class SceneTaggerTests
     public static void TestResultFromBeforeResetIsIgnored()
     {
         using var gate = new ManualResetEventSlim(true);
-        using var tg = new SceneTagger((w, s) => { gate.Wait(); return VocalScores(w, s); }, 48000);
+        using var entered = new ManualResetEventSlim();
+        using var tg = new SceneTagger((w, s) =>
+        {
+            entered.Set();
+            gate.Wait();
+            return VocalScores(w, s);
+        }, 48000);
         var f = new Feeder();
         f.Run(tg, 7);
         T.Check(tg.Current.Group == SceneGroup.Vocal, $"vocal scene before the reset ({tg.Current.Group})");
 
         // AI が計算している間に取り直す: その結果（歌）は使わない
+        // Busy は依頼を出した時点で立つ。実際に計算に入る前の Reset では依頼自体が破棄される。
+        entered.Reset();
         gate.Reset();
         int guard = 0;
         while (!tg.Busy && guard++ < 1000) f.Hop(tg);
+        if (!entered.Wait(3000))
+        {
+            gate.Set();
+            T.Check(false, "the worker entered inference before reset");
+            return;
+        }
         T.Check(tg.Busy, "an inference is in flight");
         int gen0 = tg.Generation;
         var shown = tg.Current;

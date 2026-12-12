@@ -408,8 +408,8 @@ public sealed class BeatAssist : IDisposable
         if (off > on * KickSideRatio && off > 0)
         {
             // スネアが今の位置にあれば、キックが裏拍に多いだけ（シンコペーション）: ずらさない
-            var (mOn, mOff) = MidBalance(g, tNow);
-            if (mOn > MidVetoRatio * mOff && mOn > 0)
+            var (mOn, mOff, accents) = BandBalance(_midV, g, tNow, double.NegativeInfinity);
+            if (mOn > MidVetoRatio * mOff || accents.HasBackbeat(mOff))
             {
                 Log?.Invoke($"キックは半拍後ろ（{off / Math.Max(on, 1e-9):F2} 倍）だが、スネアは今の位置（{mOn / Math.Max(mOff, 1e-9):F2} 倍）: ずらさない");   // no-loc（ログだけ）
                 return g;
@@ -422,7 +422,10 @@ public sealed class BeatAssist : IDisposable
 
     /// <summary>直近 KickCheckSec 秒（曲が変わったあとなら、新しい曲の分だけ）の、拍の位置の低音の合計と、半拍ずらした位置の低音の合計</summary>
     private (double On, double Off) KickBalance((double Period, double BeatT) g, double tNow, double from = double.NegativeInfinity)
-        => BandBalance(_lowV, g, tNow, from);
+    {
+        var (on, off, _) = BandBalance(_lowV, g, tNow, from);
+        return (on, off);
+    }
 
     /// <summary>
     /// 追跡が同じテンポでロックしていて、AI と半拍だけずれているとき: キックが AI の位置をはっきり支えていなければ、追跡の位置のままにする。
@@ -435,30 +438,30 @@ public sealed class BeatAssist : IDisposable
         if (tNow - _songT < SongKickMinSec) return false;   // 曲が変わったばかり: キックで決めきれない（前の曲のキックで決めない）
         if (Math.Abs(pt / g.Period - 1) >= PeriodTol || Math.Abs(Wrap((lt - g.BeatT) / g.Period)) < 0.35) return false;
         // スネアが AI の位置をはっきり支えていれば、AI に合わせる（キックが裏拍に多い曲で、追跡が裏拍に乗っていた）
-        var (mOn, mOff) = MidBalance(g, tNow);
+        var (mOn, mOff, _) = BandBalance(_midV, g, tNow, double.NegativeInfinity);
         if (mOn > MidKeepRatio * mOff && mOn > 0) return false;
         var (on, off) = KickBalance(g, tNow);
         return !(on > off * KickSideRatio);
     }
 
-    /// <summary>KickBalance と同じ範囲（直近 KickCheckSec 秒・曲が変わったあとなら新しい曲の分だけ）の、拍の位置の中音（スネア）の合計と、半拍ずらした位置の中音の合計</summary>
-    private (double On, double Off) MidBalance((double Period, double BeatT) g, double tNow)
-        => BandBalance(_midV, g, tNow, double.NegativeInfinity);
-
-    private (double On, double Off) BandBalance(double[] band, (double Period, double BeatT) g, double tNow, double from)
+    private (double On, double Off, BeatAccents Accents) BandBalance(double[] band, (double Period, double BeatT) g, double tNow, double from)
     {
         double p = g.Period, on = 0, off = 0;
-        if (!(p > 0)) return (0, 0);
+        var accents = new BeatAccents();
+        if (!(p > 0)) return (0, 0, accents);
         // 表と裏の両方を観測し終えた組だけを比べる。
         double lo = Math.Max(Math.Max(tNow - KickCheckSec, _songT), from) + KickWindowSec;
         double end = tNow - KickWindowSec - p / 2;
         double last = g.BeatT + Math.Floor((end - g.BeatT) / p) * p;
         for (double t = last; t >= lo; t -= p)
         {
-            on += PeakAround(band, t);
-            off += PeakAround(band, t + p / 2);
+            double peak = PeakAround(band, t);
+            double offPeak = PeakAround(band, t + p / 2);
+            accents.Add(peak, offPeak);
+            on += peak;
+            off += offPeak;
         }
-        return (on, off);
+        return (on, off, accents);
     }
 
     private double PeakAround(double[] band, double t)
@@ -539,6 +542,11 @@ public sealed class BeatAssist : IDisposable
         bool locked = tracker.Lock != BeatLock.Unlocked && pt > 0 && double.IsFinite(lt);
         if (!locked) return false;
         if (Math.Abs(pt / g.Period - 1) < PeriodTol && Math.Abs(Wrap((lt - g.BeatT) / g.Period)) < PhaseTol) return true;
+        // 間引きの境目では、推定周期のわずかな揺れで AI の拍数が倍になる。
+        // すでに 1 拍おきでロックし、その拍が AI の拍に重なる間は同じテンポを保つ。
+        if (HalveAboveBpm > 0 && Math.Abs(60 / g.Period / HalveAboveBpm - 1) < PeriodTol
+            && Math.Abs(pt / (2 * g.Period) - 1) < PeriodTol
+            && Math.Abs(Wrap((lt - g.BeatT) / g.Period)) < PhaseTol) return true;
         if (Math.Abs(2 * pt / g.Period - 1) >= PeriodTol || Math.Abs(Wrap((lt - g.BeatT) / pt)) >= PhaseTol) return false;
         tracker.PublishHalf(g.BeatT);
         return true;
@@ -587,7 +595,12 @@ public sealed class BeatAssist : IDisposable
         var downs = r.Downbeats.Count == 0 || r.Downbeats[0] >= cutT ? r.Downbeats : r.Downbeats.Where(t => t >= cutT).ToList();
         // 前の曲の拍を除いたあと、新しい曲の拍が少ないときは使わない（新しい曲の拍がたまるのを待って早めに調べ直す。FastEverySec）
         if (cut && !EnoughSongBeats(beats, r.WindowEndT)) { _disagree = 0; _lastAgreed = false; return; }
-        if (EstimateGrid(beats, downs, r.WindowEndT) is not { } g0) { _disagree = 0; _lastAgreed = !cut; return; }
+        // 小節の頭が不明なときは、窓の最後が偶数拍か奇数拍かで点灯位置が変わるのを防ぐ。
+        IReadOnlyList<double> anchors = downs;
+        if (downs.Count == 0 && tracker.Lock != BeatLock.Unlocked && double.IsFinite(tracker.GridLastBeatT)
+            && tracker.PeriodSec > 0 && 60 / tracker.PeriodSec <= HalveAboveBpm)
+            anchors = new[] { tracker.GridLastBeatT };
+        if (EstimateGrid(beats, anchors, r.WindowEndT) is not { } g0) { _disagree = 0; _lastAgreed = !cut; return; }
         var g = PhaseByKicks(g0, _lowT[(_lowPos - 1 + _lowT.Length) % _lowT.Length]);
         double pt = tracker.PeriodSec;
         bool locked = tracker.Lock != BeatLock.Unlocked && pt > 0 && double.IsFinite(tracker.GridLastBeatT);

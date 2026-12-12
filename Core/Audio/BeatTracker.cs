@@ -7,6 +7,38 @@
 
 namespace ProFanController;
 
+/// <summary>2・4 拍目だけに強いスネアがある場合も、毎拍のキックのクリック音と比較する。</summary>
+internal struct BeatAccents
+{
+    private double _even, _odd, _offEven, _offOdd;
+    private int _count;
+
+    public void Add(double peak, double offPeak)
+    {
+        if ((_count++ & 1) == 0)
+        {
+            _even += peak;
+            _offEven += offPeak;
+        }
+        else
+        {
+            _odd += peak;
+            _offOdd += offPeak;
+        }
+    }
+
+    public readonly bool HasBackbeat(double offTotal)
+    {
+        // 少なくとも各側 3 拍。強い側は弱い側の 3 倍以上で、裏の平均に近いこと。
+        if (_count < 6) return false;
+        double even = _even / ((_count + 1) / 2);
+        double odd = _odd / (_count / 2);
+        double strong = Math.Max(even, odd);
+        return strong > 3 * Math.Min(even, odd) && strong > 0.8 * offTotal / _count
+            && Math.Min(_offEven, _offOdd) > 0.3 * offTotal;
+    }
+}
+
 /// <summary>テンポの追跡の状態</summary>
 public enum BeatLock
 {
@@ -335,6 +367,7 @@ public sealed class BeatTracker
     private int _halfRun;
     // ロック中に、「半拍ずらした位置のほうが拍らしい」が続いている回数（CheckSide）
     private int _sideRun;
+    private double _sideMidLevel;
     /// <summary>調べる用: true なら CheckSide のたびに比べた値を DiagLog に出す</summary>
     internal static bool SideDiag { get; set; }
     // 試して合わなかったテンポを抑える重み（1 = 抑えない）
@@ -538,6 +571,8 @@ public sealed class BeatTracker
         _externalPeriod = period;
         _externalTempoUntil = tempoUntil;
         _pubHalfAnchor = double.NaN;
+        _sideMidLevel = 0;
+        _sideRun = 0;
         _aiHoldUntil = double.NegativeInfinity;
         _candidateCount = _halfRun = 0;
         _nextBeat = next;
@@ -574,6 +609,7 @@ public sealed class BeatTracker
     {
         _externalTempoUntil = double.NegativeInfinity;
         _pubHalfAnchor = double.NaN;
+        _sideMidLevel = 0;
         Array.Clear(_odf);
         Array.Clear(_low);
         Array.Clear(_acc);
@@ -654,6 +690,8 @@ public sealed class BeatTracker
     {
         _externalTempoUntil = _aiHoldUntil = double.NegativeInfinity;
         _pubHalfAnchor = double.NaN;
+        _sideMidLevel = 0;
+        _sideRun = 0;
         ForgetTempoMemory();
         if (!Tune.SongReverify) return;
         bool again = _tNow - _songT < Tune.SongMinGapSec;
@@ -882,7 +920,8 @@ public sealed class BeatTracker
         }
 
         if (_period <= 0) return;
-        if (_hasGrid && _lock != BeatLock.Unlocked && CheckSide()) return;
+        bool keepSide = false;
+        if (_hasGrid && _lock != BeatLock.Unlocked && CheckSide(out keepSide)) return;
         if (!_hasGrid)
         {
             AcquirePhase(allowGlide: false);
@@ -901,6 +940,7 @@ public sealed class BeatTracker
             // 裏拍へすべってそのまま居続けないように）
             double d = Math.Abs(best - cur) / (double)p;
             d = Math.Min(d, 1 - d);
+            if (d >= 0.35 && keepSide) return;
             double need = d >= 0.35 ? Math.Max(ReacquireRatio, Tune.HalfShiftRatio) : ReacquireRatio;
             if (_phaseScore[best] > need * Math.Max(1e-9, _phaseScore[cur])) AcquirePhase(allowGlide: true);
         }
@@ -913,8 +953,9 @@ public sealed class BeatTracker
     /// 半拍ずらした位置の低音が SideLowRatio 倍以上、全体も SideOdfRatio 倍以上強いときを数え、SideConfirmSec 分たまったら半拍ずらす。
     /// テンポと拍の番号はそのまま
     /// </summary>
-    private bool CheckSide()
+    private bool CheckSide(out bool keepSide)
     {
+        keepSide = false;
         if (Tune.SideLowRatio <= 0) { _sideRun = 0; return false; }
         int window = (int)Math.Min(_count - 2, Math.Round(Tune.SideWindowSec * _f));
         int beats = (int)(window / _period);
@@ -922,6 +963,7 @@ public sealed class BeatTracker
         double last = _nextBeat - _period;
         while (last > _n - 1) last -= _period;
         double lowOn = 0, lowOff = 0, odfOn = 0, odfOff = 0, midOn = 0, midOff = 0;
+        var accents = new BeatAccents();
         for (int k = 0; k < beats; k++)
         {
             double pos = last - k * _period;
@@ -930,12 +972,25 @@ public sealed class BeatTracker
             lowOff += Math.Max(LowAt(j - 1), Math.Max(LowAt(j), LowAt(j + 1)));
             odfOn += Math.Max(OdfAt(i - 1), Math.Max(OdfAt(i), OdfAt(i + 1)));
             odfOff += Math.Max(OdfAt(j - 1), Math.Max(OdfAt(j), OdfAt(j + 1)));
-            midOn += Math.Max(MidAt(i - 1), Math.Max(MidAt(i), MidAt(i + 1)));
-            midOff += Math.Max(MidAt(j - 1), Math.Max(MidAt(j), MidAt(j + 1)));
+            double mid = MidPeak(i);
+            midOn += mid;
+            double offMid = MidPeak(j);
+            midOff += offMid;
+            accents.Add(mid, offMid);
         }
-        // スネアが今の位置にあれば、キックが裏拍に多いだけ（シンコペーション）: ずらさない
-        bool off = lowOff >= Tune.SideLowRatio * Math.Max(1e-9, lowOn) && odfOff >= Tune.SideOdfRatio * Math.Max(1e-9, odfOn)
-                   && !(Tune.SideMidVeto > 0 && midOn > Tune.SideMidVeto * midOff);
+        // 間奏でドラムが弱まり、伴奏だけが裏に残るときは、半拍移動の根拠を持ち越さない。
+        double level = (midOn + midOff) / beats;
+        if (_closedFrames == 0)
+            _sideMidLevel = _sideMidLevel == 0 ? level : _sideMidLevel + UpdateSec / 24 * (level - _sideMidLevel);
+        keepSide = Tune.SideMidVeto > 0 && lowOff > 2 * lowOn && accents.HasBackbeat(midOff);
+        if (level < 0.4 * _sideMidLevel)
+        {
+            _sideRun = 0;
+            return false;
+        }
+        bool midVeto = Tune.SideMidVeto > 0 && midOn > Tune.SideMidVeto * midOff;
+        bool off = !keepSide && !midVeto && lowOff >= Tune.SideLowRatio * Math.Max(1e-9, lowOn)
+                   && odfOff >= Tune.SideOdfRatio * Math.Max(1e-9, odfOn);
         if (SideDiag) DiagLog?.Invoke($"sidecheck t {_tNow:F1} low ×{lowOff / Math.Max(1e-9, lowOn):F2} all ×{odfOff / Math.Max(1e-9, odfOn):F2} run {_sideRun}");
         // 比べた値は曲の中で上下するので、続いた回数ではなく「当てはまった回数 − 当てはまらなかった回数」をためる
         // （拍に乗っているときは低音が 0.9 倍以下で当てはまらないので、たまらない）
@@ -1798,6 +1853,8 @@ public sealed class BeatTracker
     {
         _externalTempoUntil = _aiHoldUntil = double.NegativeInfinity;
         _pubHalfAnchor = double.NaN;
+        _sideMidLevel = 0;
+        _sideRun = 0;
         _silenceDone = true;
         _memPeriod = 0; // 曲の切れ目: 覚えているテンポを忘れる
         _memBeats = 0;
@@ -1920,6 +1977,8 @@ public sealed class BeatTracker
     private double LowAt(long i) => i > _n || i <= _n - _count || i < 0 ? 0 : _low[(int)(i % _len)];
 
     private double MidAt(long i) => i > _n || i <= _n - _count || i < 0 ? 0 : _mid[(int)(i % _len)];
+
+    private double MidPeak(long i) => Math.Max(MidAt(i - 1), Math.Max(MidAt(i), MidAt(i + 1)));
 
     private double AccAt(long i) => i > _n || i <= _n - _count || i < 0 ? 0 : _acc[(int)(i % _len)];
 

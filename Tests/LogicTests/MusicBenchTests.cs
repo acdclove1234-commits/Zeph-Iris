@@ -18,7 +18,7 @@ public static class MusicBench
 
     /// <summary>16 分音符で書いたドラムの並び（1 小節 = 16 マス。32 マスなら 2 小節の繰り返し）。'x' = 鳴らす。swing は 2 つ目の 16 分の遅れ（0〜1/3 拍）</summary>
     public static List<double> Pattern(SignalGen g, double bpm, double from, double to, string kick, string snare, string hats,
-        double swing = 0, double jitterMs = 0, double driftTo = 0, int seed = 1, double kickAmp = 0.7, double snareAmp = 0.4, double hatAmp = 0.06)
+        double swing = 0, double jitterMs = 0, double driftTo = 0, int seed = 1, double kickAmp = 0.7, double snareAmp = 0.4, double hatAmp = 0.06, bool kickClick = true)
     {
         var rng = new Random(seed);
         double Gauss() => Math.Sqrt(-2 * Math.Log(1 - rng.NextDouble())) * Math.Cos(2 * Math.PI * rng.NextDouble());
@@ -33,7 +33,7 @@ public static class MusicBench
             int s = step % kick.Length;
             if (s % 4 == 0) beats.Add(t);
             double at = t + (s % 2 == 1 ? swing * p / 2 : 0) + (jitterMs > 0 ? Gauss() * jitterMs / 1000 : 0);
-            if (kick[s] == 'x') g.Kick(at, kickAmp);
+            if (kick[s] == 'x') g.Kick(at, kickAmp, click: kickClick);
             if (snare[s] == 'x') g.Snare(at, snareAmp);
             else if (snare[s] == 'g') g.Snare(at, snareAmp * 0.25);
             if (hats[s] == 'x') g.Hat(at, hatAmp);

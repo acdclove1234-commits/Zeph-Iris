@@ -1,6 +1,11 @@
 Zeph-Iris change log (newest first)
 ===================================
 
+■ What's new in v6.15.13 (steadier music lighting)
+  - Snares on beats two and four help keep lighting on the beat when the kick plays on the offbeat.
+  - In fast songs, lighting that flashes every other beat is less likely to switch beats across a quiet passage.
+  - Near 140 BPM, lighting switches less often between flashing on every beat and every other beat.
+
 ■ What's new in v6.15.12 (safer fan auto setup, Mood settings carried over, music lighting fixes)
   - Fan auto setup waits on the steps that decide the fan speed you need until the temperature has nearly
     stopped rising, and adds a margin for any rise that is left.
