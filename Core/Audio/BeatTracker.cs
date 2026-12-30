@@ -510,6 +510,8 @@ public sealed class BeatTracker
 
     /// <summary>この時刻（音の時刻）までは、拍の AI が今の並びを確かめている（確かさが下がってもロックを外さない。音が止まれば外す）</summary>
     private double _aiHoldUntil = double.NegativeInfinity;
+    // AI が乗り換えさせる前のテンポ（AI の確かめが続く間は、くし形のフィルターがそのテンポに戻そうとしても戻らない）
+    private double _rejectedPeriod;
     /// <summary>
     /// 拍の AI（または覚えた曲）が今の並びと同じ拍を見ていると知らせる。untilT（音の時刻）まで、確かさが下がってもロックを外さない
     /// （シンコペーションの曲は、キックが拍の上にないので確かさが下がり、AI が合っていると言っていても外していた）
@@ -567,6 +569,7 @@ public sealed class BeatTracker
         while (next - period > _n) next -= period;
         if (_hasGrid && _period > 0) _nextIdx += (long)Math.Round((next - _nextBeat) / period);
         DiagLog?.Invoke($"steer t {_tNow:F2} period {60 / periodSec:F1} (was {(_period > 0 ? 60 * _f / _period : 0):F1})");
+        _rejectedPeriod = _period > 0 && Math.Abs(Math.Log(period / _period)) >= CloseLogRatio ? _period : 0;
         _period = period;
         _externalPeriod = period;
         _externalTempoUntil = tempoUntil;
@@ -609,6 +612,7 @@ public sealed class BeatTracker
     {
         _externalTempoUntil = double.NegativeInfinity;
         _pubHalfAnchor = double.NaN;
+        _rejectedPeriod = 0;
         _sideMidLevel = 0;
         Array.Clear(_odf);
         Array.Clear(_low);
@@ -690,6 +694,7 @@ public sealed class BeatTracker
     {
         _externalTempoUntil = _aiHoldUntil = double.NegativeInfinity;
         _pubHalfAnchor = double.NaN;
+        _rejectedPeriod = 0;
         _sideMidLevel = 0;
         _sideRun = 0;
         ForgetTempoMemory();
@@ -893,6 +898,15 @@ public sealed class BeatTracker
                 return;
             }
         }
+        else if (_rejectedPeriod > 0 && _tNow < _externalTempoUntil && _lock != BeatLock.Unlocked
+                 && Math.Abs(_period / _externalPeriod - 1) < BeatAssist.PeriodTol
+                 && Math.Abs(Math.Log(tf / _rejectedPeriod)) < CloseLogRatio)
+        {
+            // AI が乗り換えさせたテンポのまま確かめが続く間は、AI が退けたテンポには戻らない
+            // （シンコペーションのキックの間隔が別のテンポに見える曲で、くし形のフィルターがすぐ元に戻していた）
+            _candidateCount = 0;
+            _halfRun = 0;
+        }
         else
         {
             _halfRun = 0;
@@ -942,6 +956,8 @@ public sealed class BeatTracker
             d = Math.Min(d, 1 - d);
             if (d >= 0.35 && keepSide) return;
             double need = d >= 0.35 ? Math.Max(ReacquireRatio, Tune.HalfShiftRatio) : ReacquireRatio;
+            // 拍の AI が確かめた並びのうちは、大きく取り直さない（シンコペーションのキックに引かれて、AI の拍から外れていた）
+            if (AiHolding() && d >= 0.2) return;
             if (_phaseScore[best] > need * Math.Max(1e-9, _phaseScore[cur])) AcquirePhase(allowGlide: true);
         }
     }
@@ -1853,6 +1869,7 @@ public sealed class BeatTracker
     {
         _externalTempoUntil = _aiHoldUntil = double.NegativeInfinity;
         _pubHalfAnchor = double.NaN;
+        _rejectedPeriod = 0;
         _sideMidLevel = 0;
         _sideRun = 0;
         _silenceDone = true;

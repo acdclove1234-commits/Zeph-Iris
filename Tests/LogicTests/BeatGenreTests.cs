@@ -227,6 +227,12 @@ public static class BeatGenreTests
                 if (spec.Name is "fast rock 158 with a gap" or "punk 184")
                     T.Check(result.Locked >= 0.95 && result.OnBeat >= 0.95 && result.WrongTempo <= 0.02 && result.ParitySwitches == 0,
                         $"{spec.Name} ({ai}): keep the same alternate beats across the quiet passage");
+                if (spec.Name.StartsWith("drum & bass") && ai != BeatGenre.Ai.None)
+                    T.Check(result.Locked >= 0.95 && result.OnBeat >= 0.95 && result.ParitySwitches == 0,
+                        $"{spec.Name} ({ai}): syncopated kicks do not pull the grid off the AI beats");
+                if (spec.Name == "funk 105 syncopated" && ai != BeatGenre.Ai.None)
+                    T.Check(result.Locked >= 0.55 && result.OnBeat >= 0.95 && result.WrongTempo <= 0.02,
+                        $"{spec.Name} ({ai}): the kick spacing does not bring back the tempo the AI rejected");
                 if (spec.Name == "trap 140 half-time" && ai != BeatGenre.Ai.None)
                     T.Check(result.Locked >= 0.95 && result.OnBeat >= 0.95 && result.OctaveSwitches <= 1 && result.WrongTempo <= 0.02,
                         $"{spec.Name} ({ai}): keep a consistent pulse near the halving threshold");

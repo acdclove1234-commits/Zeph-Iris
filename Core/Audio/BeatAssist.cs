@@ -567,6 +567,9 @@ public sealed class BeatAssist : IDisposable
         Memory.AddBeats(beats.Select(t => t + shift), r.Downbeats.Where(t => t >= from && t <= to).Select(t => t + shift));
     }
 
+    /// <summary>ロックを外したあと、スネアで AI の拍を認めるときの、低音の下限（裏に対する表の倍率）と追跡のテンポの確かさの下限</summary>
+    private const double ReleaseKickFloor = 0.7, ReleaseTempoConf = 0.8;
+
     private void Decide(Result r, BeatTracker tracker)
     {
         Runs++;
@@ -627,7 +630,11 @@ public sealed class BeatAssist : IDisposable
         if (afterRelease)
         {
             var (on, off) = KickBalance(g, tLast, _releaseT);
-            if (!(on > KickSideRatio * off && on > 0))
+            // キックが拍の上になくても（シンコペーション）、キックが裏に偏っておらず、スネアが拍の上にあり、
+            // 追跡が一定のテンポを聞いている（話し声ではない）なら使う
+            var (mOn, mOff, _) = BandBalance(_midV, g, tLast, _releaseT);
+            bool snareOk = on > 0 && on >= ReleaseKickFloor * off && mOn > MidKeepRatio * mOff && tracker.TempoConfidence >= ReleaseTempoConf;
+            if (!(on > KickSideRatio * off && on > 0) && !snareOk)
             {
                 Log?.Invoke("ロックを外したあとの低音が AI の拍の上にない: 合わせない");   // no-loc（ログだけ）
                 return;
