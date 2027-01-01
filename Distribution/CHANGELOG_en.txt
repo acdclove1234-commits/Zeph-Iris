@@ -1,6 +1,11 @@
 Zeph-Iris change log (newest first)
 ===================================
 
+■ What's new in v6.16.1 (rainbow fix)
+  - On motherboard ARGB headers whose LED count has not been set in OpenRGB, both rainbow modes showed almost a
+    single colour on the fans, because one rainbow was stretched over the header's maximum (such as 100 LEDs).
+    The rainbow now repeats about every 10 LEDs. Headers set to fewer LEDs than the maximum look the same as before.
+
 ■ What's new in v6.16.0 (one music lighting effect)
   - Music sync now has a single effect, Sparkle, tuned so the beat is easier to see. The style picker is gone,
     along with Beat colours, Ripple, Light by instrument, Spectrum, Level meter and Roles by part, and the

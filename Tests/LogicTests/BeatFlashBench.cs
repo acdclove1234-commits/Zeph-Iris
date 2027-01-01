@@ -239,6 +239,11 @@ public static class BeatFlashBenchTests
         return res;
     }
 
+    /// <summary>デバイスごとに、「きらめき」が強く光った時刻（曲の始めから何秒か）と、そのとき明るくなった量（RealSongTests で使う）</summary>
+    internal static List<(string Device, List<(double T, double Amp)> Flashes)> FlashTimes(float[] mid, float[] side, int fs, string[] devices, string intensity, BeatThis model) =>
+        RunSong("", mid, side, fs, new[] { MusicStyles.Sparkle }, string.Join(",", devices), intensity, model, out _)
+            .Select((r, i) => (devices[i], r.Flashes.Select(f => (f.T, f.Amp)).ToList())).ToList();
+
     private static void Draw(Lane L, AudioEngine e, double t, double lastT)
     {
         var input = L.In;
@@ -374,7 +379,7 @@ public static class BeatFlashBenchTests
         return "other";
     }
 
-    private static readonly Dictionary<(Type, string), System.Reflection.PropertyInfo?> Props = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(Type, string), System.Reflection.PropertyInfo?> Props = new();
 
     private static object Prop(object o, string name)
     {

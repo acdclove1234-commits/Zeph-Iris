@@ -542,6 +542,62 @@ public static class EffectsTests
         T.Check(values.Count == 1, "slow devices: no temporal dithering");
     }
 
+    /// <summary>
+    /// LED の本当の数が分からない端子（上限の 100 個のまま）でも、レインボー（流れる・固定）が、付いている前の 8 個の LED に虹の全部の色を出す
+    /// （直す前は 100 個で 1 周なので、8 個のファンはほとんど 1 色に見えた）。数を決めた端子は、これまでどおり端子全体で 1 周
+    /// </summary>
+    public static void TestRainbowShowsOnUnsetHeaders()
+    {
+        static double Hue(Rgb c)
+        {
+            double r = c.R, g = c.G, b = c.B, max = Math.Max(r, Math.Max(g, b)), d = max - Math.Min(r, Math.Min(g, b));
+            if (d <= 0) return 0;
+            double h = max == r ? (g - b) / d : max == g ? 2 + (b - r) / d : 4 + (r - g) / d;
+            return (h * 60 + 360) % 360;
+        }
+        // 色相の円で、いちばん広いすきま以外の広さ（虹の全部の色なら 300 度くらい）
+        static double Spread(IEnumerable<Rgb> leds)
+        {
+            var h = leds.Select(Hue).OrderBy(x => x).ToList();
+            double gap = h[0] + 360 - h[^1];
+            for (int i = 1; i < h.Count; i++) gap = Math.Max(gap, h[i] - h[i - 1]);
+            return 360 - gap;
+        }
+        static Rgb[] Draw(string mode, bool loose, bool perDevice, double t)
+        {
+            var dev = new RgbDevice(0, "Board", 310, 0, new[] { 1, 100, 100, 9, 100 }, "HID: x")
+            {
+                ZoneNames = new[] { "RGB LED 1 Header", "Addressable Header 1", "Addressable Header 2", "PCB", "Addressable Header 3" },
+                LooseZones = new[] { false, loose, loose, false, loose },
+            };
+            var cfg = new RgbConfig { Mode = perDevice ? RgbModes.Static : mode, Gamma = false, Speed = 1 };
+            var input = new RenderInput { Cfg = cfg, T = t, TEval = t, Device = new RgbDeviceSettings { LightMode = perDevice ? mode : "" } };
+            var o = new Rgb[310];
+            new DeviceRenderer(dev).Render(input, o);
+            return o;
+        }
+        foreach (string mode in new[] { RgbModes.Rainbow, RgbModes.RainbowStatic })
+        foreach (bool perDevice in new[] { false, true })
+        {
+            string label = mode + (perDevice ? " chosen for the device" : "");
+            var unset = Draw(mode, true, perDevice, 3.3);
+            var set = Draw(mode, false, perDevice, 3.3);
+            foreach (int start in new[] { 1, 101, 210 })
+            {
+                double s = Spread(unset.Skip(start).Take(8));
+                T.Check(s >= 240, $"{label}: the first 8 LEDs of an unset header show the whole rainbow (from LED {start}: {s:F0} degrees)");
+            }
+            // くり返しの継ぎ目でも、隣の LED との色の差は同じ（虹が途中で切れない）
+            double step = Enumerable.Range(1, 99).Max(i => Spread(new[] { unset[i], unset[i + 1] }));
+            T.Check(step <= 45, $"{label}: no seam where the rainbow repeats (largest step {step:F0} degrees)");
+            T.Check(Spread(set.Skip(1).Take(8)) < 40 && Spread(set.Skip(1).Take(100)) > 340, $"{label}: a header with a set count still holds one rainbow");
+            T.Check(unset.Skip(201).Take(9).SequenceEqual(set.Skip(201).Take(9)), $"{label}: fixed zones are unchanged");
+        }
+        // 流れる虹は、くり返しても同じ向き・同じ速さで流れる（1 秒に 12 度）
+        double move = (Hue(Draw(RgbModes.Rainbow, true, false, 4.3)[1]) - Hue(Draw(RgbModes.Rainbow, true, false, 3.3)[1]) + 360) % 360;
+        T.Check(Math.Abs(move - 12) < 2, $"the rainbow flows at the same speed ({move:F1} degrees per second)");
+    }
+
     public static void TestNonMusicModesKeepTheirLook()
     {
         string[] modes = { RgbModes.Static, RgbModes.RainbowStatic, RgbModes.Temperature, RgbModes.Rainbow, RgbModes.Breathing };

@@ -130,6 +130,8 @@ public sealed class DeviceRenderer
     private string _layoutKey = "";
     private string _caseKey = "";
     private double[] _pos = Array.Empty<double>();
+    // レインボー（流れる・固定）の位置。LED の本当の数が分からないゾーンだけ、_pos と違う（RainbowPositions）
+    private double[] _rainbowPos = Array.Empty<double>();
     // 色合わせ（LED ごとの赤・緑・青の倍率。デバイスとゾーンの色合わせ・明るさを掛けたもの）
     private LinColor[] _gain = Array.Empty<LinColor>();
     private bool _hasGain;
@@ -394,7 +396,7 @@ public sealed class DeviceRenderer
                 ActiveEffect = "";
                 break;
             default:
-                RgbEffects.FillLinear(ModeFor(cfg.Mode, settings), cfg, _staticRgb, TimeFor(cfg.Mode, settings, input.T), SmoothTemperature(cfg, input), _pos, _main);
+                RgbEffects.FillLinear(ModeFor(cfg.Mode, settings), cfg, _staticRgb, TimeFor(cfg.Mode, settings, input.T), SmoothTemperature(cfg, input), PosFor(cfg.Mode), _main);
                 ActiveEffect = "";
                 break;
         }
@@ -566,10 +568,39 @@ public sealed class DeviceRenderer
                 c.Jx[start + j] = x * Math.Max(0f, ne - 1);
             }
         }
+        _rainbowPos = Device.LooseZones is null ? _pos : RainbowPositions(c);
         if (Device.LooseZones is not null) SplitLoose(c, zoneSet, settings);
         c.LedCount = n;
         c.LayoutVersion++;
         _layoutN = n;
+    }
+
+    /// <summary>光り方 mode で使う、LED ごとの位置</summary>
+    private double[] PosFor(string mode) => mode is RgbModes.Rainbow or RgbModes.RainbowStatic ? _rainbowPos : _pos;
+
+    /// <summary>いくつに分けるか（LED の本当の数が分からないゾーンだけ 2 以上。1 つ TileLeds 個ほど）</summary>
+    private int TilesOf(int k, int count)
+    {
+        int zone = _segZones[k].Zone;
+        return zone >= 0 && Device.IsLoose(_zx.Parents[zone]) ? Math.Max(1, (int)Math.Round(count / (double)LedSegment.TileLeds)) : 1;
+    }
+
+    /// <summary>
+    /// レインボーの LED ごとの位置。LED の本当の数が分からないゾーンは、TileLeds 個ほどごとに虹 1 周をくり返す
+    /// （上限の 100 個で 1 周にすると、付いている前の何個かには虹の一部しか出ず、ほとんど 1 色に見える）。
+    /// 虹は 1 周でつながるので、継ぎ目は見えない。ケースの配置で場所を決めたゾーンは、ケース全体の虹の一部なのでそのまま
+    /// </summary>
+    private double[] RainbowPositions(EffectContext c)
+    {
+        var pos = (double[])_pos.Clone();
+        for (int k = 0; k < c.SegmentCount; k++)
+        {
+            var s = c.Segments[k];
+            int tiles = TilesOf(k, s.Count);
+            if (tiles < 2 || s.Placed) continue;
+            for (int j = 0; j < s.Count; j++) pos[s.Start + j] = (double)j * tiles / s.Count % 1;
+        }
+        return pos;
     }
 
     /// <summary>LED の本当の数が分からないゾーン（RgbDevice.LooseZones）を、TileLeds 個ほどずつに分ける（LED ごとの位置 P・X はそのまま）</summary>
@@ -579,8 +610,8 @@ public sealed class DeviceRenderer
         for (int k = 0; k < c.SegmentCount; k++)
         {
             var s = c.Segments[k];
-            int zone = _segZones[k].Zone, tiles = (int)Math.Round(s.Count / (double)LedSegment.TileLeds);
-            if (zone < 0 || tiles < 2 || !Device.IsLoose(_zx.Parents[zone])) { list.Add(s); continue; }
+            int tiles = TilesOf(k, s.Count);
+            if (tiles < 2) { list.Add(s); continue; }
             // 左右対称は、自分で選んだときだけ（長さが分からないので、中央も分からない）
             bool mirror = !s.Placed && (zoneSet[k]?.Mirror ?? settings.Mirror ?? false);
             for (int q = 0; q < tiles; q++)
@@ -893,7 +924,7 @@ public sealed class DeviceRenderer
             // 温度は、全体が温度モードならならした値、そうでなければ段にした値（RgbTemperatureFilter）をそのまま使う
             double? temp = s.Mode == RgbModes.Temperature ? (cfg.Mode == RgbModes.Temperature ? _tempSmooth : input.Temperature) : null;
             if (temp is double tv && double.IsNaN(tv)) temp = input.Temperature;
-            RgbEffects.FillLinear(ModeFor(s.Mode, settings), cfg, _planColor[k] ?? _staticRgb, TimeFor(s.Mode, settings, input.T), temp, _pos.AsSpan(start, len), dst);
+            RgbEffects.FillLinear(ModeFor(s.Mode, settings), cfg, _planColor[k] ?? _staticRgb, TimeFor(s.Mode, settings, input.T), temp, PosFor(s.Mode).AsSpan(start, len), dst);
         }
     }
 
