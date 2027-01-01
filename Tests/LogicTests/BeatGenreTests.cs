@@ -282,11 +282,13 @@ public static class BeatGenreTests
             tracker.Process(1, 1, 1, true, true, now, 1);
             tracker.Steer(2 * period, now + offset * period);
             using var assist = new BeatAssist((_, _) => (new(), new()), 48000);
-            var beats = Enumerable.Range(0, 41).Select(i => now - (40 - i) * period).ToList();
             for (int i = 0; i < 2; i++)
             {
-                assist.Deliver(new BeatAssist.Result(beats, new(), now, 0), assist.Generation);
-                assist.Tick(now + 0.01 * i, tracker, true);
+                // ほとんど同じ音の結果が続けて届いても、食い違いは 1 回と数えるので、間（10 拍）をあける
+                double end = now + 10 * i * period;
+                var beats = Enumerable.Range(0, 41).Select(k => end - (40 - k) * period).ToList();
+                assist.Deliver(new BeatAssist.Result(beats, new(), end, 0), assist.Generation);
+                assist.Tick(end, tracker, true);
             }
             T.Check(assist.Steered == expectedSteers, $"{bpm} BPM, offset {offset}: {assist.Steered} corrections, expected {expectedSteers}");
         }

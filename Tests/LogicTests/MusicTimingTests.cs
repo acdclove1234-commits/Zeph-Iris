@@ -266,7 +266,7 @@ public static class MusicTimingTests
             cfg.Mode = RgbModes.Music;
         }
         double bias = MusicTiming.ReferenceBias();
-        T.Info($"style {cfg.MusicStyle}, preset {cfg.Music.Preset}, intensity {cfg.Music.Intensity}, audio delay {cfg.Music.AudioDelayMs} ms, reference bias {bias * 1000:F1} ms");
+        T.Info($"style {cfg.MusicStyle}, intensity {cfg.Music.Intensity}, audio delay {cfg.Music.AudioDelayMs} ms, reference bias {bias * 1000:F1} ms");
         var allLocked = new List<double>();
         var allFree = new List<double>();
         var eventLag = new Dictionary<AudioEventKind, List<double>>();

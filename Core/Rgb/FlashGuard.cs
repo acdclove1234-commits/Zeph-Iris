@@ -28,8 +28,7 @@ public sealed class FlashGuard
     public const float CapRise = 0.17f;
     /// <summary>
     /// QuarterMinLeds 個以上の LED のデバイスは、全体・ゾーンのほかに 4 分の 1 ずつの区域も見る（長いテープの一部だけが強く点滅するとき:
-    /// スネアの粒・音量メーターやスペクトラムの帯の先など。録音 7 曲で、4 分の 1 の区域の強い点滅は 1 秒に最大 4〜6 回 → 3 回。
-    /// 代わりに音量メーターの「光った拍」が 62% → 59% に下がる。6.15.x のときの測定）。
+    /// スネアの片側の光など。録音 7 曲で、4 分の 1 の区域の強い点滅は 1 秒に最大 4〜6 回 → 3 回。6.15.x のときの測定）。
     /// オフにできるのは調べる用（アプリは変えない）
     /// </summary>
     internal static bool Quarters { get; set; } = true;
@@ -102,7 +101,7 @@ public sealed class FlashGuard
             _start[k] = Math.Clamp(zones[k - 1].Start, 0, n);
             _len[k] = Math.Clamp(zones[k - 1].Length, 0, n - _start[k]);
         }
-        // 長いデバイスは 4 分の 1 ずつも見る（音量メーター・スペクトラムの帯の先、スネアの粒など、一部だけが強く点滅するとき）
+        // 長いデバイスは 4 分の 1 ずつも見る（スネアの片側の光など、一部だけが強く点滅するとき）
         for (int q = 0; q < nq; q++)
         {
             int s = q * n / 4, e = (q + 1) * n / 4;

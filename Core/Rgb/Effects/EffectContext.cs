@@ -8,7 +8,7 @@
 namespace ProFanController;
 
 /// <summary>
-/// 音楽連動の光り方 1 つ分の約束ごと。光り方はデバイスごとに 1 つずつ作り、状態（残光・波紋など）を持つ。
+/// 音楽連動の光り方 1 つ分の約束ごと。光り方はデバイスごとに 1 つずつ作り、状態（残光など）を持つ。
 /// 毎コマ: Update を 1 回 → ゾーン（LED のまとまり）ごとに Render。
 /// 毎コマの処理では new しない（配列は Reset のときに用意しておく）
 /// </summary>
@@ -34,8 +34,14 @@ public interface IMusicEffect
 /// ケースの中の場所を決めたゾーンの、帯の長さ（LED の数として数える。0 なら Count から決める）。
 /// 場所を決めたゾーンは、どれもケース全体を 1 本の帯（この長さ）として、その一部を光らせる
 /// </param>
-public readonly record struct LedSegment(int Start, int Count, bool Mirror, bool Reverse, bool Ring = false, float Span = 0, MusicRole Role = MusicRole.All)
+/// <param name="Tile">
+/// LED の本当の数が分からないゾーン（RgbDevice.LooseZones）を TileLeds 個ずつに分けた 1 つ。どこまで LED が付いていても同じように見えるように、1 つずつに光を出す
+/// </param>
+public readonly record struct LedSegment(int Start, int Count, bool Mirror, bool Reverse, bool Ring = false, float Span = 0, bool Tile = false)
 {
+    /// <summary>Tile の LED の数の目安（短いファン・ポンプの 8 個でも、かたまりの一部は見える長さ）</summary>
+    public const int TileLeds = 10;
+
     /// <summary>
     /// 「始まりから端まで」の LED の数（左右対称なら半分）。メーターや帯の長さはこの数で数える
     /// </summary>
@@ -75,21 +81,6 @@ public sealed class EffectContext
     /// コマの間の一瞬のキックを取りこぼさないために、残光・ピークの保持にはこちらを使う
     /// </summary>
     public AudioFrame Peak = new();
-    /// <summary>Peak.BassE になった時刻（ピークからの経過時間だけ残光を減らすのに使う）</summary>
-    public double BassPeakT;
-    /// <summary>Peak.LoudVU になった時刻（音量メーターのピークの点を止め始める時刻）</summary>
-    public double LoudPeakT;
-    /// <summary>Peak.Punch[k] になった時刻（帯ごと）</summary>
-    public readonly double[] PunchPeakT = new double[AudioFrame.BandCount];
-    /// <summary>
-    /// 前のコマから今のコマまでの間の音量（LoudVU）を、時刻の順に並べたもの（2 ミリ秒ごとの決まった時刻。
-    /// 分析結果の記録がなければ今のコマの値だけ）。音量メーターのピークの点を、本当の時刻の順に動かすのに使う
-    /// </summary>
-    public readonly double[] LoudT = new double[MaxWindowSamples];
-    public readonly float[] LoudV = new float[MaxWindowSamples];
-    public int LoudCount;
-    /// <summary>LoudT・LoudV に入れられる数の上限</summary>
-    public const int MaxWindowSamples = 160;
     /// <summary>分析結果の記録（なければ null。コマの間の時刻の音を読むのに使う）</summary>
     public FeatureRing? Features;
 
@@ -132,8 +123,6 @@ public sealed class EffectContext
     /// <summary>ビートの計算（任意の時刻のビートの光を求めるのに使う）</summary>
     public BeatDriver? Beats;
     public BeatState Beat = BeatState.None;
-    /// <summary>曲の部分ごとに目立つ楽器（楽器の AI。使っていなければ場面なし）。移り変わりは Scene.Progress(T)</summary>
-    public MusicScene Scene = MusicScene.None;
     /// <summary>前のコマから今のコマまでに起きた出来事（時刻 T は本当に鳴った時刻）</summary>
     public List<AudioEvent> Events = new();
 
@@ -148,8 +137,8 @@ public sealed class EffectContext
     /// <summary>更新の遅いデバイス用の、ゆっくりした版の光り方を使っている</summary>
     public bool Slow;
     /// <summary>
-    /// 更新の遅いデバイス（グラボ・メモリなど。1 秒に 4〜10 回しか送れない）。デバイスの光り方を自分で選んでいて Slow でなくても true。
-    /// 楽器ごとの役割は、このデバイスでは一瞬の光を見せられないので、曲の部分ごとの目立つ楽器の色だけにする（RoleEffect）
+    /// 更新の遅いデバイス（グラボ・メモリなど。1 秒に 4〜10 回しか送れない）。一瞬の光を見せられないので、
+    /// 曲の部分ごとの目立つ楽器の色と、拍のふくらみだけにする
     /// </summary>
     public bool SlowDevice;
     /// <summary>
@@ -158,7 +147,7 @@ public sealed class EffectContext
     public bool FixedBrightness;
     /// <summary>
     /// アプリが直接書き込むグラボ（PnyEpicXGpu。SlowDevice でもある）。1 秒に 10 回までだが、明るさを変えても一部だけ書き換わって
-    /// ちかちかすることがない（メモリなど I2C のデバイスは、明るさをほぼ一定にする）
+    /// ちかちかすることがない（メモリなど I2C のデバイスは、下地をもう少し明るくする。DeviceRenderer.SlowMinBrightness）
     /// </summary>
     public bool DirectWrite;
     /// <summary>光り方が「このコマは定期便を待たずに早めに送ってほしい」とき true にする（遅いデバイスの拍のふくらみなど。毎コマ false に戻る）</summary>
@@ -170,8 +159,6 @@ public sealed class EffectContext
     public bool SendEvenIfSmall;
     /// <summary>色をクロスフェードせず一度に切り替える（途中の色を送るとちかちかするデバイス用）</summary>
     public bool NoFade;
-    /// <summary>流れる速さの倍率（ResolvedMusic.Speed）</summary>
-    public float Speed = 1;
 
     // ---- ビート（BeatDriver が書く） ----
     /// <summary>テンポを使ってよい（テンポの追跡が Auto で、テンポが分かっている）</summary>
@@ -180,6 +167,8 @@ public sealed class EffectContext
     public bool Locked;
     /// <summary>拍の並びが前の曲のもの（曲が変わったと知らされたあと、まだ新しい曲で拍の位置を取り直していない。BeatState.Stale）</summary>
     public bool GridStale;
+    /// <summary>曲のテンポをつかんでいる（拍の先読みをしない設定（TempoModes.KickOnly）でも true。先読みするかではなく、曲か映画・話し声かの判定に使う）</summary>
+    public bool SongLocked;
     /// <summary>テンポの確かさ（0〜1。HasTempo でなければ 0）</summary>
     public float Conf;
     /// <summary>拍の中のどこか（0 = 拍の頭）</summary>
@@ -193,7 +182,7 @@ public sealed class EffectContext
     /// <summary>このコマの間に、予測したビートの頭をまたいだ（BeatCrossT がその時刻）</summary>
     public bool BeatCrossed;
     public double BeatCrossT;
-    /// <summary>このコマで「ビートの合図」（色を進める・波紋を出すきっかけ）があった（TriggerT がその時刻）</summary>
+    /// <summary>このコマで「ビートの合図」（色を進める・光るきっかけ）があった（TriggerT がその時刻）</summary>
     public bool Trigger;
     public double TriggerT;
     public float TriggerStrength;
@@ -201,11 +190,6 @@ public sealed class EffectContext
     public int TriggerCount;
     /// <summary>ビートの光（0〜1。強さの設定 FlashAmp と、点滅の制限をかけた後）</summary>
     public float Fl;
-    /// <summary>
-    /// Fl のうち予測した拍の光を、その拍で実際に鳴った音の強さ倍にしたもの（キック 1・スネア・音のない拍。
-    /// 遅いデバイスの「ビートで色替え」だけが使う。キックのない拍まで同じ強さで光らないように）
-    /// </summary>
-    public float FlHit;
     /// <summary>
     /// 曲の盛り上がり（0〜1。SectionMeter）。いまの部分の音量（1.5 秒でならす）が、曲の大きいところから何 dB 下か。
     /// 静かな A メロで 0.3〜0.6、サビで 1 くらい。自動の音量調整は数秒で静かな部分も「最大」に合わせるので、その前の値で見る
@@ -220,23 +204,6 @@ public sealed class EffectContext
     /// <summary>盛り上がりに合わせた明るさの倍率（静かな部分で min、盛り上がりで 1）</summary>
     public float SectionGain(float min) => min + (1 - min) * Section;
 
-    /// <summary>
-    /// 拍の間の光を控えめにする倍率: テンポをつかんでいるとき、拍の頭の前後 0.12 拍は 1、0.25 拍より離れると 1 − duck × テンポの確かさ。
-    /// 低音・キックで光る光り方で、8 分・16 分のベースやキックの光を拍の光より小さくして、拍を目立たせる
-    /// （拍の光と拍の間の光がほぼ同じ明るさだと、どこが拍か分からず、せわしなく見える）
-    /// </summary>
-    public float OffBeatDuck(float duck) => OffBeatDuckAt(T, duck);
-
-    /// <summary>OffBeatDuck を、時刻 t（コマの間のピークの時刻など）の拍の位置で求める</summary>
-    public float OffBeatDuckAt(double t, float duck)
-    {
-        if (!Locked || duck <= 0) return 1;
-        double phase = Period > 0 ? Phase + (t - T) / Period : Phase;
-        double ph = phase - Math.Floor(phase);
-        double d = Math.Min(ph, 1 - ph);
-        float s = Smoothstep((float)((d - 0.12) / 0.13));
-        return 1 - duck * Conf * s;
-    }
     /// <summary>
     /// 前のコマから今のコマまでの間で、ビートの光がいちばん強かった値と、その時刻。
     /// 光はビートの瞬間に最大なので、1 秒に 8 回しか描かなくても、残光はこの値から減らす
@@ -264,7 +231,7 @@ public sealed class EffectContext
     /// <summary>小さいゾーン（6 個未満）があるか</summary>
     public bool HasSmallSegment;
 
-    /// <summary>デバイスごとの乱数（きらめきの場所選び）</summary>
+    /// <summary>デバイスごとの乱数（ハイハットの粒の場所選び）</summary>
     public XorShift32 Rng = new(0x9E3779B9);
 
     /// <summary>
@@ -293,30 +260,17 @@ public sealed class EffectContext
     /// <summary>音の強さ I（0〜1）→ 明るさ（光の量。いちばん暗いときの明るさ F0 を下限にする）</summary>
     public float Ilin(float i) => OutputStage.Ilin(i, F0, Gamma);
 
-    /// <summary>
-    /// この光り方で、楽器の AI の場面の色を使う（DeviceRenderer が光り方ごとに入れる。ScenePalettes.Applies）。
-    /// false なら、色は選んだパレットのまま（今までとまったく同じ）
-    /// </summary>
-    public bool SceneOn;
-
-    /// <summary>
-    /// 色を引くパレット（選んだパレット Pal と、場面の色の混ぜ合わせ。場面の移り変わりは Scene.Progress(T)。
-    /// どのデバイスも同じ時刻の計算なので、デバイスごとに色がずれない）。
-    /// 色を一度に切り替えるデバイス（NoFade）は、移り変わりの半分で一度に切り替える
-    /// </summary>
-    public PaletteView View => SceneOn ? PaletteView.Of(Pal, Scene, T, NoFade) : new PaletteView(Pal);
-
     /// <summary>パレットの位置 x の色（光の量）</summary>
-    public LinColor PalAt(double x) => View.At(x, Gamma);
+    public LinColor PalAt(double x) => Pal.At(x, Gamma);
 
     /// <summary>パレットの位置 x の色（OKLab。白と混ぜるときなど）</summary>
-    public Lab PalLabAt(double x) => View.LabAt(x);
+    public Lab PalLabAt(double x) => Pal.LabAt(x);
 
     /// <summary>いまの色（ビートで進む色。クロスフェード中なら途中の色）を、パレットの位置を off だけずらして引く</summary>
-    public LinColor ColorAt(double off) => Color.Sample(View, off, T, Gamma);
+    public LinColor ColorAt(double off) => Color.Sample(Pal, off, T, Gamma);
 
     /// <summary>いまの色を OKLab で（白と混ぜるときなど）</summary>
-    public Lab ColorLabAt(double off) => Color.SampleLab(View, off, T);
+    public Lab ColorLabAt(double off) => Color.SampleLab(Pal, off, T);
 
     /// <summary>u（0〜1）を、始めと終わりがゆっくりな曲線にする: u²(3 − 2u)</summary>
     public static float Smoothstep(double u)
@@ -491,7 +445,7 @@ public sealed class ColorFade
     public float ProgressAt(double t) => Progress(t);
 
     /// <summary>時刻 t の色（光の量）。パレットの位置を off だけずらして引く</summary>
-    public LinColor Sample(in PaletteView pal, double off, double t, bool gamma)
+    public LinColor Sample(ColorPalette pal, double off, double t, bool gamma)
     {
         float s = Progress(t);
         if (s >= 1) return pal.At(_c + off, gamma);   // クロスフェードしていないときは表を引くだけ
@@ -499,14 +453,14 @@ public sealed class ColorFade
     }
 
     /// <summary>時刻 t の色（OKLab）</summary>
-    public Lab SampleLab(in PaletteView pal, double off, double t)
+    public Lab SampleLab(ColorPalette pal, double off, double t)
     {
         float s = Progress(t);
         if (s >= 1) return pal.LabAt(_c + off);
         return Lab.Lerp(From(pal, off), pal.LabAt(_c + off), s);
     }
 
-    private Lab From(in PaletteView pal, double off)
+    private Lab From(ColorPalette pal, double off)
     {
         if (_fn == 1) return pal.LabAt(_fx[0] + off);
         float l = 0, a = 0, b = 0, w = 0;

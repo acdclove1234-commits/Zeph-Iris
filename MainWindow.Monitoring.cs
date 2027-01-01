@@ -161,7 +161,7 @@ public partial class MainWindow
         RegisterHistoryNames();
     }
 
-    /// <summary>履歴（CSV・AI アドバイザー）に記録する、温度以外の値</summary>
+    /// <summary>履歴（CSV）に記録する、温度以外の値</summary>
     private IEnumerable<(string Id, string Name, string Unit)> MetricHistoryKeys
         => _metricTiles.Where(t => t.HistoryKey is not null).Select(t => (t.HistoryKey!, t.Title, t.HistoryUnit));
 }

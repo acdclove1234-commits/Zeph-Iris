@@ -115,20 +115,7 @@ bec16825	Maximale Kühlung
 cc724aca	Glättung
 58bf73af	Niedriger ignoriert plötzliche Temperatursprünge und bewegt sich ruhiger (EMA-Faktor)
 ed1667bc	Hardware wird initialisiert…
-762ee495	Option
-3b807e37	KI-Kühlberater verwenden (experimentell)
-6fa47fc1	Wenn aktiv, erscheint direkt darunter ein Feld mit KI-Ratschlägen. Die Statistiken Ihrer Aufzeichnungen und Ihre Einstellungen werden zur Analyse an Ollama auf diesem PC übergeben (keine Daten verlassen den PC). Ollama und ein KI-Modell (mehrere GB) müssen separat installiert werden. Während die Antwort entsteht, sind CPU und GPU belastet, daher können die Temperaturen steigen. Einstellungen werden nie geändert
-f406552c	KI-Kühlberater (Ollama)
-cf692ab8	Übergibt die Statistiken der Aufzeichnungen (Minimum, Mittel, Maximum usw.), die Einstellungen, die Diagnose und die Ergebnisse des Kühltests zur Analyse an Ollama auf diesem PC. Es werden keine Daten aus dem PC gesendet.
-662a0e08	Ollama-URL
-00a8f617	Modell
-1576035a	Liste aktualisieren
-ba9c8066	Frage an die KI (optional)
-f1b60e47	Frage (optional)
-f8aac5e1	z. B. Ich möchte leisere Lüfter beim Spielen / Ich möchte die Kurve der Radiatorlüfter überprüfen (funktioniert auch leer)
-59ed94e7	Analysieren
 de37473b	Stopp
-8ba6749e	Anzeigen, was an die KI geht
 15466e37	Letzte 30 Min.
 d5eeddbf	Letzte 2 Std.
 33fe68e5	Alle Aufzeichnungen
@@ -152,7 +139,6 @@ cc4ae169	Kühltest
 16e5632b	Misst automatisch: 30 Sekunden Leerlauf → Last auf alle CPU-Kerne → Last beenden und abkühlen. Zeigt, wie gut Ihre aktuellen Lüftereinstellungen kühlen. Die GPU ist nicht enthalten; um sie mitzutesten, während des Tests ein Spiel oder einen Benchmark laufen lassen.
 eb918d75	Wenn Sie bereit sind, drücken Sie „Test starten“. Schließen Sie anspruchsvolle Apps für genaue Ergebnisse.
 339697a1	Bericht speichern
-8a49bfd9	Von der KI analysieren lassen
 1ba434e9	Ergebnis
 d5adfca5	Stromkosten (¥)
 30ece901	Energie (kWh)
@@ -214,15 +200,12 @@ a08b7324	Bei dieser Temperatur und darunter ist die Farbe hellblau (kühl)
 74068713	Ab dieser Temperatur ist die Farbe voll rot (heiß). Dazwischen geht es über Grün → Gelb
 181b9ba1	Geschwindigkeit
 36bcf3d7	{0:F1}×
-f9dafe1e	Analysiert den Ton vom PC und leuchtet zu Schlagzeug, Tempo und Tonhöhe. Wählen Sie zuerst eine Vorlage und passen Sie unten nur an, was stört.
+40d06ad7	Analysiert den Ton vom PC und zeigt ihn als funkelndes Licht: die Kick überall, die Snare als Lichtfleck, die Hi-Hat als kleine Punkte, Gitarre und Tasteninstrumente als vorbeilaufendes Lichtband, Gesang als Gesamthelligkeit. Sobald das Tempo erkannt ist, leuchten die Schläge deutlich auf. Wählen Sie zuerst Intensität und Farbpalette und passen Sie unten nur an, was stört.
 5414b5c1	Der aktuelle Ton in den 10 Bändern eines üblichen Equalizers (31 Hz bis 16 kHz), von Bass (links) bis Höhen (rechts). Die hellen Balken innen sind „Anschläge“ wie Schlagzeug, die weiße Linie ist der Spitzenwert der letzten Zeit
 a8d258f0	Leuchtet bei jeder erkannten Kick (Bassdrum) auf. Beim Synchronisationstest blitzt es weiß zu den Klicks
 9aa04ac9	Das Tempo des Songs (Schläge pro Minute). Sobald das Tempo erfasst ist, werden die Schläge vorhergesagt und ohne Verzögerung angezeigt
 8d97f850	Pegel = aktuelle Lautstärke. Referenz = die Lautstärke, die die automatische Pegelregelung als „am hellsten“ ansieht (dBFS: 0 ist das Maximum, je negativer, desto leiser)
 1634d9e9	Sehr leise Geräusche (Rauschen) werden ignoriert. Wenn nichts spielt, gilt unten der Effekt „Wenn der Ton aufhört“
-2f3d51ba	Setzt Effekt, Intensität und Farbpalette auf eine empfohlene Kombination. Wenn Sie unten selbst etwas ändern, wird daraus „Benutzerdefiniert“
-932cdbc7	Musikstil
-2c274961	Wie zur Musik geleuchtet wird. Für einzelne Geräte unten unter „Geräte“ wählen
 c87d9699	Intensität
 541920a5	Wie stark der Schlag aufleuchtet und wie oft die Farbe wechselt. Die Auswahl setzt auch „Weichheit“, „Akzent“ und „Dunkelster Wert“ unten passend
 a800602a	Farbpalette
@@ -238,7 +221,7 @@ b99839d0	Wie schnell das Licht verblasst. Höher verblasst sanft und langsam, ni
 5b2abe07	Dunkelster Wert
 f59ad0c8	Hält mindestens diese Helligkeit, auch bei leisem Ton. Bei 0 % werden die LEDs ohne Ton ganz dunkel
 1b6feb60	Auf Standard zurücksetzen
-23e2af21	Setzt Werte wie Verstärkung, Weichheit und Akzent (auch die unter „Erweitert“) auf die Standardwerte zurück. Effekt, Intensität, Farbpalette und Audioverzögerung bleiben. Mit „Rückgängig“ oben rechts zurücknehmen
+5a563296	Setzt Werte wie Verstärkung, Weichheit und Akzent (auch die unter „Erweitert“) auf die Standardwerte zurück. Intensität, Farbpalette und Audioverzögerung bleiben. Mit „Rückgängig“ oben rechts zurücknehmen
 21444cf4	Audioverzögerung
 a9eeb51b	+ wenn das Licht vor dem Ton kommt, − wenn danach. Bluetooth-Kopfhörer und -Lautsprecher sowie Fernseher (HDMI) geben den Ton verzögert aus, daher +. Der „Synchronisationstest“ erleichtert das Abgleichen
 a48b2636	Licht 10 ms früher
@@ -253,7 +236,7 @@ ff4e5cc2	Blitzen reduzieren
 68a5628b	Begrenzt starke Blitze auf 3 pro Sekunde
 03e1f9ef	⚠ Die Beleuchtung kann stark blitzen. Wenn Ihnen das Blitzen Unwohlsein bereitet, schalten Sie „Blitzen reduzieren“ sofort wieder ein.
 dc8c4f99	Tempo
-9c0a6ff9	Auto: Sobald das Songtempo erfasst ist, werden die Schläge vorhergesagt und ohne Verzögerung angezeigt. Nur Kick: keine Vorhersage, leuchtet nur bei der Bassdrum. Aus: weder Tempo noch Schläge, nur die Lautstärke
+916f4644	Auto: Sobald das Songtempo erfasst ist, werden die Schläge vorhergesagt und ohne Verzögerung angezeigt. Ohne Vorhersage: leuchtet erst, wenn das Schlagzeug tatsächlich erklingt. Nicht verwendet: ermittelt kein Tempo und leuchtet nur nach den Klängen, die gerade zu hören sind
 19595ed1	Wird das Tempo doppelt so hoch erkannt wie tatsächlich (zu hektisches Blitzen), drücken, um im halben Tempo zu leuchten
 b74e97b3	Wird das Tempo halb so hoch erkannt wie tatsächlich (nur jeder zweite Schlag), drücken, um im doppelten Tempo zu leuchten
 fbc2bffb	Wenn der Ton aufhört
@@ -270,15 +253,8 @@ d120384c	Aller Ton
 9905daf4	Reagiert auf allen Ton vom PC, ohne eine App zu wählen
 68010262	Erweiterte Einstellungen
 7f7d168e	Zeigt die Feineinstellungen der Tonanalyse. Normalerweise müssen sie nicht geändert werden
-548593da	Wie lange das Licht braucht, um heller zu werden, wenn der Ton lauter wird. 0 ist am schnellsten, flackert aber leichter
 88a0aec8	Dynamikbereich für Helligkeit
 4ce9ee35	Wie viele dB unter dem lautesten Ton noch als Helligkeitsunterschied dargestellt werden. Kleiner macht Hell und Dunkel deutlicher, größer reagiert auch auf leise Töne
-6986be54	Tonhöhenbalance
-8406bc01	Wie stark die Bänder automatisch angeglichen werden, damit auch bei bass- oder höhenlastigen Songs alle Bänder schön leuchten. Bei 0 % wird die Balance des Songs unverändert gezeigt
-417793f0	Höhenanhebung
-69e0667b	Wie viel stärker höhere Töne gewichtet werden (dB pro Oktave). Erhöhen, um stärker auf Hi-Hats und andere hohe Töne zu reagieren
-ed8c6bb1	Kontrast
-a4c8a92f	Höher lässt nur starke Töne klar hell erscheinen, schwache dunkler. 1,0 ändert nichts
 0c86ccaf	Farbe & Helligkeit
 f645ed15	Farbe
 889d5957	Farbe für feste Farbe und Atmen. Bei der Musiksynchronisation die Mittelfarbe der Palette „Gewählte Farbe“
@@ -295,10 +271,9 @@ e61331df	Wenn aus, unten pro Gerät auswählen
 4dbed8b1	Zum Vergleich weiß leuchten
 9795e04b	Lässt beim Farbabgleich alle Geräte im gleichen Weiß leuchten (beim Verlassen der Seite zurückgesetzt)
 082c3f40	Die Geräteliste erscheint nach der Verbindung mit OpenRGB (auch über „Verbindung testen“ oben ladbar).
-3922b0ea	fps = wie oft pro Sekunde Farben gesendet werden · der verwendete Musikeffekt
+11522a0c	fps = wie oft pro Sekunde Farben gesendet werden
 f3e43b07	Färbt die markierten Geräte (bei aktivem „Alle Geräte färben“ sind alle eingeschlossen)
 5f338e63	Zuletzt an dieses Gerät gesendete Farbe (bildschirmnah dargestellt)
-ccf4614e	Ändert den Musikeffekt nur für dieses Gerät. „Auto“ verwendet oben „Musikstil“ (langsam aktualisierende Geräte erhalten automatisch einen weichen Effekt)
 91935430	Spiegeln
 f527b8c5	Leuchtet symmetrisch von der Mitte der LED-Reihe aus (für lange LED-Streifen). „Auto“ schaltet es bei Gruppen ab 30 LEDs ein
 2d073419	Aktualisierungen pro Sekunde
@@ -307,7 +282,7 @@ b4d70ec0	Früher leuchten
 df7472e3	Zieht die Farbwechsel der Musiksynchronisation nur für dieses Gerät vor. Erhöhen, wenn es im Vergleich zu anderen verspätet wirkt (für Geräte, die Zeit zum Anzeigen einer Farbe brauchen, etwa Grafikkarten). Wirkt bei Schlägen, die aus dem Tempo vorhersagbar sind. „Auto“: USB 8 ms, Arbeitsspeicher u. Ä. 20 ms, Grafikkarten 60 ms
 bce10cf7	Aus (empfohlen): Auf Grafikkarten wird der fließende Regenbogen zu einem statischen und Atmen zu einer festen Farbe. Grafikkarten beschreiben LEDs einzeln, daher neigt ständige Bewegung zum Flackern. Ein: Auch Grafikkarten fließen und atmen
 44f9a4dc	Regenbogen und Atmen auch animieren
-9e24740c	Kehrt die LED-Reihenfolge um (wenn Fließrichtung oder Reihenfolge von Bass zu Höhen verkehrt aussieht)
+58a72267	Kehrt die LED-Reihenfolge um (wenn die Fließrichtung verkehrt aussieht)
 8ebe842f	Umkehren
 b35b1a81	Einschalten, wenn Hellblau rosa und Grün rot aussieht (für Geräte mit vertauschter Farbreihenfolge)
 96aaf779	Rot und Grün tauschen
@@ -321,15 +296,14 @@ b0ba1b8f	Blau
 387da053	Helligkeit 
 4cba9eab	Einstellungen pro Zone (Anschluss)
 d64827fc	Ändern Sie Effekt, Richtung und Farbton für jeden Mainboard-Anschluss passend zum Angeschlossenen (Lüfter, Netzteil, Wasserkühlungskopf usw.). „Wie Gerät“ behält die Einstellungen oben. Was am selben Anschluss in Reihe hängt, ist eine Zone
-41860c08	Ändert den Musikeffekt nur für diese Zone (z. B. Pegelanzeige für die Radiatorlüfter, Farbwechsel im Takt für das Netzteil)
 ed5a9363	Richtung
-3d275c1f	Tipp: Für ARGB-Anschlüsse des Mainboards ohne angeschlossenes Gerät in OpenRGB unter Devices → (Mainboard) → „Edit Device“ die LED-Anzahl auf 0 setzen. So werden weniger Daten gesendet und Bewegungen werden flüssiger. Spiegeln und Umkehren wirken bei Effekten, die die LED-Reihenfolge nutzen (Spektrum, Pegelanzeige usw.).
+0570d149	Tipp: Für ARGB-Anschlüsse des Mainboards ohne angeschlossenes Gerät in OpenRGB unter Devices → (Mainboard) → „Edit Device“ die LED-Anzahl auf 0 setzen. So werden weniger Daten gesendet und Bewegungen werden flüssiger. Spiegeln und Umkehren wirken bei der Musiksynchronisation. Zonen mit festgelegtem Platz im Gehäuse ändern sich nicht, da sie nach diesem Platz leuchten.
 6a1f71f3	Anordnung im Gehäuse
-337d069f	Wählen Sie, wo Lüfter, Grafikkarte, Arbeitsspeicher, Streifen usw. im Gehäuse sitzen, dann fließen Wellen, Regenbogen, Pegelanzeigen, Ringe und mehr geräteübergreifend als Ganzes durch das Gehäuse. LEDs ohne Platz (etwa Tastaturen) leuchten wie bisher in ihrer eigenen Reihenfolge
+68d65a2a	Wählen Sie, wo Lüfter, Grafikkarte, Arbeitsspeicher, Streifen usw. im Gehäuse sitzen, dann fließen Wellen, Regenbogen, das Licht der Musiksynchronisation und mehr geräteübergreifend als Ganzes durch das Gehäuse. LEDs ohne Platz (etwa Tastaturen) leuchten wie bisher in ihrer eigenen Reihenfolge
 12ccc5b1	Licht nach Position im Gehäuse fließen lassen
 c699ba40	Wenn aus, wird in der Reihenfolge jedes Geräts geleuchtet, auch wenn Plätze gesetzt sind
 7f06ca34	Fließrichtung
-a7b5b016	Richtung, in die Wellen und Regenbogen fließen, Pegelanzeigen wachsen und Ringe sich ausbreiten (Blick durch das Seitenfenster des Gehäuses)
+d05ebb25	Richtung, in die Wellen, Regenbogen und das Licht der Musiksynchronisation fließen (Blick durch das Seitenfenster des Gehäuses)
 c99b267f	Das Gehäuse von der Seite. LEDs mit Platz zeigen die zuletzt gesendete Farbe
 fa48084e	Blick durch das Seitenfenster (links Rückseite, rechts Front). Wird angezeigt, wenn „Licht nach Position im Gehäuse fließen lassen“ aktiv ist
 b553839d	Die Geräteliste erscheint nach der Verbindung mit OpenRGB.
@@ -343,8 +317,8 @@ c447e46b	Erreicht eine Temperatur ihre Grenze und die Lüfter gehen auf volle Dr
 f6b581bb	OpenRGB beschreibt die LEDs von PNY-Karten einzeln, daher dauert jeder Farbwechsel etwa 35 ms und hinkt den anderen LEDs hinterher. Ein: Die App schreibt direkt über den NVIDIA-Treiber. Scheitern die Schreibvorgänge wiederholt, wird automatisch wieder über OpenRGB gearbeitet
 e36ea0de	Auch ungetestete Kartenmodelle direkt beschreiben (nur zum Ausprobieren)
 a6862cdb	Direktes Schreiben wurde nur mit der RTX 5070 Ti an echter Hardware getestet. Einschalten, um andere PNY-ARGB-Epic-X-Modelle mit gleicher LED-Anordnung auszuprobieren. Bei falschen Farben wieder ausschalten
-e90d8670	Bei der Musiksynchronisation übernehmen langsam aktualisierende Geräte wie Grafikkarten und Arbeitsspeicher die Farbe der anderen Geräte
-a64d70bc	Grafikkarten und Arbeitsspeicher können die Farbe nur 4–8-mal pro Sekunde ändern und daher keine feinen Bewegungen wie Spektrum oder Pegelanzeige zeigen. Ein: Sie leuchten in der Durchschnittsfarbe der schnellen Geräte (etwa Lüfter), sodass die Farben einheitlich wirken. Geräte mit eigens gewähltem Effekt behalten diesen
+0ba56024	Bei der Musiksynchronisation übernehmen über OpenRGB beleuchtete Grafikkarten die Farbe der anderen Geräte
+f771b74f	Über OpenRGB beleuchtete Grafikkarten können die Farbe nur 4–5-mal pro Sekunde ändern und daher keine feinen Bewegungen zeigen. Ein: Sie leuchten in der Farbe der schnellen Geräte (etwa Lüfter), sodass die Farben einheitlich wirken. Arbeitsspeicher und direkt von der App beleuchtete Grafikkarten folgen dem Takt selbst. Geräte mit eigens gewähltem Effekt behalten diesen
 7b9813d5	LEDs beim Beenden
 74ebaadf	Was mit den LEDs geschieht, wenn die Integration ausgeschaltet wird, die App beendet wird oder der PC in den Ruhezustand geht
 4ba5fb63	Was mit den LEDs geschieht, wenn die Integration ausgeschaltet wird, die App beendet wird oder der PC in den Ruhezustand geht. „Beibehalten“ bleibt bei der letzten Farbe stehen
@@ -643,29 +617,8 @@ ddf3f681	Aufnahme nicht bereit
 0737216f	Der Windows-Audiodienst antwortet nicht
 c4cea099	Der Klickton wurde gestoppt: {0}
 60d54065	Klickton kann nicht abgespielt werden: {0}
-b49ebc51	Ollama hat einen Fehler zurückgegeben ({0}): {1}
-e4abf7e1	Noch keine Aufzeichnungen.
-12b1b1d4	# Aufzeichnungszeitraum: {0:MM/dd HH:mm} – {1:MM/dd HH:mm} ({2:F0} Min.; vor dem Start 1-Minuten-Mittelwerte, danach jede Sekunde)
-ffa27fbb	# Aktives Profil: {0}
-fc54838c	# Notfall-Volllast: CPU usw. {0:F0} °C / GPU-Hot-Spot {1:F0} °C
-84e02914	## Temperaturen (Min. / Mittel / 95. Perzentil / Max., °C)
-64a1986f	({0} wurden als nicht angeschlossene Sensoren oder Sensoren mit ungültigen Werten ausgeschlossen. Erwähne sie nicht)
 04258b8c	,
-e059f424	## Last und mehr (Mittel / Max.)
-3bd31dc4	- {0} ({1}, Steuerung: {2})
 22f7e502	Pumpe
-e6a77abc	 Ansteuerung Ø {0:F0} % / max. {1:F0} %
-7a001c56	, Drehzahl Ø {0:F0} / max. {1:F0} rpm
-9100819e	  - Kurve „{0}“ Sensor: {1} / {2} / Hysterese {3:F1} °C
-de44c455	  - Minimum {0:F0} %, Anstieg {1:F1} %/s, Abfall {2:F1} %/s
-c25f9522	  - Kalibrierung: max. {0:F0} rpm, stoppt unter {1:F0} %, läuft ab {2:F0} % an
-34cfa91d	## Ergebnisse der automatischen Diagnose
-fec5f212	## Letzter Kühltest
-0fb6099a	## Langfristiger Trend (aus mehreren Wochen Aufzeichnungen; Prüfung auf Lüfterverschleiß und Staub)
-193ad442	## Frage des Benutzers
-b0bc7eac	Ziel {0:F0} °C
-7d5e41f2	Fest {0:F0} %
-f87c3ac9	Folgt einem anderen Lüfter
 1b56d605	config.json ist leer.
 c8d58466	Standard
 52ed0fe4	Maximum
@@ -1029,33 +982,10 @@ a2aace5a	Vaporwave
 65d57d9e	Eis
 6b03e35b	Farben ähnlich der gewählten Farbe
 b1ecda1c	Nur die gewählte Farbe (einfarbig)
-f7121884	Chill (entspannt)
-864fde76	Groove (Standard)
-40238fad	Party
-4c4b9639	Club (heftig)
-58c4acf6	Visualizer
-a4d4ce26	Benutzerdefiniert
 68a0416e	Langsamer Farbwechsel
 2ee44588	Aus
 9a137ab5	{0} {1} (Standard {2})
-975db0d4	Farbwechsel im Beat
-24bb482c	Leuchtet bei jedem Kick kurz auf und wechselt am Taktanfang oder bei einem neuen Abschnitt zur nächsten Farbe
-d47d8919	Pegelanzeige
-c9601c4a	Leuchtet vom Rand aus so weit, wie die Lautstärke reicht; der Spitzenpunkt sinkt langsam
-b9056e5c	Spektrum
-1f55a216	Verteilt Bässe bis Höhen über die LEDs, jeweils nach ihrer Stärke
-7579942a	Wellenringe
-8f1dc3a2	Bei jedem Kick breitet sich ein Lichtring aus
-5c1949b1	Funkeln
-88272375	Bei Kicks leuchtet alles sanft, bei Snares gebündeltes Licht, bei Hi-Hats funkeln weiße Punkte, bei Gitarrenanschlägen läuft ein farbiger Streifen
-fa793be1	Bauteile in ihren Rollen
-e92a2994	Jedes Bauteil leuchtet zu seinem eigenen Klang, etwa Lüfter zum Bass, Grafikkarte zu den Mitten und Arbeitsspeicher zu den Höhen. Bass, Mitten und Höhen erkennt man an der Farbe. Mehrere Lüfteranschlüsse werden auf Bass, Mitten und Höhen verteilt (änderbar in der Zoneneinstellung „Ton, auf den reagiert wird“)
 5d88da90	Stimmung
-3cada106	Zum Bauteil passend
-78733543	Bässe (Kick, Bass)
-23099007	Mitten (Snare, Gesang)
-b599c0f6	Höhen (Hi-Hat)
-34c5e8d2	Gesamter Klang (Lautstärke)
 1e73f52b	Die Auslastung schwankt zwischen {0:F0} und {1:F0} %, trotzdem bleibt der Wert seit über {2:F0} Minuten bei {3:F1} °C
 f898c734	Keine https-Adresse: {0}
 9181a7c0	Die App wurde in {0:F0} Minuten {1}-mal beendet, daher wird nicht mehr automatisch neu gestartet.
@@ -1202,7 +1132,6 @@ cf0c037b	Helligkeit bleibt konstant (der Beat wird durch Farbwechsel gezeigt), F
 fb923916	 Regenbogen (fließend) und Atmen werden zu stehendem Regenbogen und fester Farbe (änderbar mit „Regenbogen und Atmen auch animieren“), gleiche Farben werden alle 60 Sekunden erneut gesendet.
 8ed6eae0	Wenn das Timing von anderen Geräten abweicht, gleichen Sie es mit „Früher leuchten“ an
 8444c4be	LEDs, die über die Leitungen auf der Platine (I2C) angebunden sind, etwa beim Arbeitsspeicher, brauchen für jedes Senden Zeit, daher sind es automatisch höchstens 8 pro Sekunde (änderbar unter „Aktualisierungen pro Sekunde“ rechts). Farbwechsel der Musiksynchronisation werden sofort gesendet, ohne auf die regelmäßige Aktualisierung zu warten. Gleiche Farben werden alle 60 Sekunden erneut gesendet
-2a5ce6d5	Automatisch (globale Einstellung)
 2e7616aa	Lila
 d624abb5	Blau
 1740eec3	Hellblau
@@ -1218,26 +1147,19 @@ faccb7c6	Feste Farbe (die unter „Farbe“ gewählte Farbe)
 a3ff6ad5	Leuchtet in der unter „Farbe & Helligkeit“ gewählten Farbe und ihren beiden Nachbarfarben
 b4e8382b	Automatisch (vorausschauend)
 3084a002	Sobald das Tempo des Songs erfasst ist, wird der nächste Beat vorhergesagt und ohne Verzögerung geleuchtet (empfohlen)
-90659e1d	Nur Kick
-86ca4d12	Ohne Vorhersage; leuchtet nur, wenn die Bassdrum schlägt. Für Songs mit wechselndem Tempo
-12e78249	Nutzt weder Tempo noch Beats; leuchtet nur nach Lautstärke
+75a745d2	Ohne Vorhersage
+c7a7dc5b	Leuchtet erst, wenn das Schlagzeug tatsächlich erklingt. Für Songs mit wechselndem Tempo
+6ed5cdd3	Ermittelt kein Tempo; leuchtet nur nach den Klängen, die gerade zu hören sind
 80f08891	Die Farben der Palette gehen langsam ineinander über
 df788b17	Die unter „Farbe“ gewählte Farbe wird langsam heller und dunkler
 680555ce	Leuchtet dauerhaft in der unter „Farbe“ gewählten Farbe
 3b1d43a4	Schaltet die LEDs aus, wenn der Ton aussetzt
 25525b81	{0} ({1})
-bb1834e5	Sie haben die Einstellungen unten selbst angepasst. Wählen Sie eine andere Voreinstellung, gilt wieder deren Kombination
-9df36e7d	Die sichere Wahl. Pulsiert angenehm mit dem Bass
-4beab2e2	Ein lebhafter Effekt, bei dem sich mit jedem Trommelschlag ein Lichtring ausbreitet
-f6ac23cd	Der heftigste Effekt mit starkem Farbwechsel bei jedem Beat
-b7e7d574	Verteilt Bässe bis Höhen über die LEDs, sodass man den Klang sieht
-355fd781	{0}\nEffekt: {1} · Stärke: {2} · Farben: {3}
-67f5dc44	\n(Wenn „Blitzen reduzieren“ aus ist, blinkt es noch heftiger)
-e3c74af7	Ruhig und gelassen. Die Farben wechseln langsam mit jedem Takt
-8265bcd4	Mäßige Reaktion. Die Farben wechseln alle 2 Schläge
-39194da9	Flotte Reaktion. Die Farben wechseln mit jedem Schlag
-283c2191	Maximale Reaktion. Die Farben wechseln sofort mit jedem Schlag, der Taktanfang wird betont
-899bfdf5	{0}\nBei Auswahl: Reaktion {1:F0} ms · Glättung {2:F0} ms · Kontrast {3:F0} % · dunkelster Wert {4:F0} %
+117a6ede	Ruhig und gelassen. Auch die Farben wechseln langsam
+21df1593	Leuchtet mit mäßiger Reaktion
+e87f9f7e	Flotte Reaktion. Auch die Farben wechseln oft
+5fd666d0	Maximale Reaktion. Auch die Farben wechseln schnell
+7e6f2b89	{0}\nBei Auswahl: Weichheit {1:F0} ms · Akzent {2:F0} % · dunkelster Wert {3:F0} %
 782c7098	Derzeit halbes Tempo
 3da3fc0d	Derzeit doppeltes Tempo
 587c7525	Alles Standardwerte (die der Stärke „{0}“)
@@ -1273,8 +1195,8 @@ cde5d20f	Die Tonaufnahme startet, wenn „OpenRGB verwenden“ eingeschaltet wir
 a33ee710	Tonaufnahme wird vorbereitet…
 aeb57d02	Wird bei Musiksynchronisation mit OpenRGB angezeigt
 6a7d3717	Tempo: nicht verwendet
-d9cb0d66	Leuchtet nur nach Lautstärke
-8d9ab8cc	Leuchtet zum Kick
+1a492d11	Leuchtet nur nach den Klängen, die gerade zu hören sind
+2281cab5	Leuchtet zum Schlagzeug, sobald es erklingt
 58c9b655	Tempo erfasst (Sicherheit {0:F0} %)
 7ddda7d0	Tempo wird erkannt…
 12235fc4	Kandidat {0:F0} BPM (Sicherheit {1:F0} %)
@@ -1355,20 +1277,6 @@ f028972c	Der Webserver konnte nicht gestartet werden. Versuchen Sie eine andere 
 233ed082	 Unter „Sicherheit & Sicherung“ in den Einstellungen lässt es sich mit einem Klick installieren.
 5d6faa41	Installationsseite öffnen
 f292e9e8	Klicken Sie erneut, wenn die Installation von PawnIO abgeschlossen ist.
-302b3d1d	Verbindung zu Ollama wird hergestellt…
-6b275359	Keine Modelle. Laden Sie eines, z. B. mit „ollama pull qwen2.5:7b“ in PowerShell
-8b713e28	Das gespeicherte Modell „{0}“ wurde nicht gefunden, daher wurde zu „{1}“ gewechselt
-5098c728	{0} Modelle gefunden
-e234c1c6	Keine Verbindung (läuft Ollama?): {0}
-6ea85f7b	Die Modellliste konnte nicht gelesen werden: {0}
-7577135d	{0}: {1} ({2})
-490ac71b	[An die KI übergebener Inhalt]\n\n
-9c8917d5	Wählen Sie zuerst mit „Liste aktualisieren“ ein Modell
-30d9aac4	Zu wenige Aufzeichnungen. Nutzen Sie den PC ein paar Minuten und starten Sie dann erneut
-3d4f2c52	Fertig ({0:HH:mm})
-dea2940c	Gestoppt
-54fa54cb	Das Modell „{0}“ ist nicht in Ollama. Wählen Sie mit „Liste aktualisieren“ neu oder führen Sie „ollama pull {1}“ in PowerShell aus
-d7dc8672	Fehler: {0}
 2ccbef69	Ein Kühltest läuft etwa {0} Minuten.\n\n
 502399da	• Während des Tests läuft die CPU mit voller Leistung, daher werden die Lüfter laut.\n
 c0d1c3f1	• Erreicht die CPU-Temperatur {0:F0} °C, wird die Last automatisch beendet.\n
@@ -1378,7 +1286,6 @@ e8547f63	Aktuell {0:F0} °C / max. {1:F0} °C
 555758d6	Kühltest beendet: {0}
 8c1ed861	Bericht des Kühltests speichern
 73ba74aa	Text (*.txt)|*.txt
-dab5f292	Bewerte die Ergebnisse des letzten Kühltests und schlage Verbesserungen für die Lüftereinstellungen vor.
 6451d704	Hardwarezugriff: LibreHardwareMonitor + PawnIO\n
 6c7b6a5b	Einstellungsdatei: {0}
 1ffe58b3	Die Temperatur hat ihre Grenze erreicht
@@ -1397,7 +1304,7 @@ b47a04b8	Hinweis
 d3ec144f	Virtuell ({0})
 f45a5a37	Die erkannte Hardware. Über die Bildschaltfläche können Sie ein Bild z. B. durch ein eigenes Foto ersetzen
 31e94c42	Legen Sie für jeden Lüfter fest, wie die Drehzahl von der Temperatur abhängt. Änderungen werden sofort übernommen und gespeichert
-b5ccd0c3	Automatische Diagnose aus den Aufzeichnungen und Prüfung der Lüfter auf Staub und Verschleiß (KI-Rat optional)
+e60100f1	Automatische Diagnose aus den Aufzeichnungen und Prüfung der Lüfter auf Staub und Verschleiß
 73339fb8	Bis zu 24 Stunden Temperaturen und Drehzahlen (ohne Zeiten, in denen die App geschlossen war; vor einem Neustart Minutenmittel)
 389ce2cc	Stromkostenschätzung und Fehleraufzeichnungen
 4bd55735	Lässt die LEDs des PCs über OpenRGB passend zu Temperatur, Regenbogen, Musik usw. leuchten
@@ -1455,7 +1362,6 @@ f64f01ee	LED-Effekt
 bc541527	LED-Verbindung
 555e63bb	Aus (Steuerung läuft weiter)
 16b197c1	Schaltet alle LEDs aus. Die Verbindung bleibt bestehen, daher kehren die Geräte nicht zu ihren eigenen Effekten zurück
-08f31115	Effekt der Musiksynchronisation
 a673c69a	Mini-Widget anzeigen
 df9fa4f9	Beenden (zurück an BIOS)
 bb5165cb	LED-Verbindung ausschalten
@@ -1749,17 +1655,6 @@ d74a156a	Steuere dieselben Lüfter oder LEDs nicht in CAM (Geräte an einem NZXT
 f095a744	Dies ist keine FanControl-Einstellungsdatei. Wähle eine .json im Ordner Configurations im FanControl-Ordner.
 f94ca8e1	Schalte Aura (Beleuchtung) in den Einstellungen von Armoury Crate aus oder deinstalliere Armoury Crate.
 b9b79f98	FanControl ({0})
-1dda0fb4	{0} analysiert… (beim ersten Mal dauert das Laden des Modells; dabei ist die Grafikkarte stark ausgelastet, der Bildschirm kann etwas träge sein)
-2e1a67a7	  - Hat {0} Kurven; der höchste Wert davon wird verwendet
-427c4cc1	    Im aufgezeichneten Bereich ({0:F0}–{1:F0} °C) liefert diese Kurve {2:F0}–{3:F0} %
-78be23e3	{0}, Kurve „{1}“ ({2}): Beim Maximum von {3:F0} °C bleiben nur {4:F0} °C bis zum Richtwert, also früher hochdrehen. Punkte unter {5:F0} % um {6:F0} °C nach links → {7} (Wert beim Höchstwert {8:F0} % → {9:F0} %)
-a0e14853	## Von der App berechnete Vorschläge (Verbesserungen nur hieraus)
-a94350a2	({0} werden vom BIOS oder Treiber gesteuert und lassen sich mit dieser App nicht ändern. Erwähne sie weder in Vorschlägen noch in Hinweisen)
-bf70c08b	Aufzeichnungen werden zusammengefasst…
-d69c93be	{0}, Kurve „{1}“ ({2}): Beim Maximum von {3:F0} °C bleiben {4:F0} °C bis zum Richtwert, also kann es leiser werden. Punkte unter {5:F0} % um {6:F0} °C nach rechts → {7} (Wert beim Höchstwert {8:F0} % → {9:F0} %)
-e0338723	- Keine (die aktuellen Einstellungen passen)
-f1f22e7a	## Von dieser App gesteuerte Lüfter: Einstellungen und Werte
-f6280d14	 (Richtwert {0:F0} °C, Abstand zum Maximum {1:F0} °C)
 1b4c8ef3	Gehörte Songs merken
 33f1fdda	Merkt sich die von der KI gefundenen Schläge pro Song und trifft sie beim nächsten Abspielen von Anfang an (Songs werden über einen aus dem Titel in Spotify u. Ä. erzeugten Code unterschieden; Titel und Ton werden nicht gespeichert)
 5ae7b468	Alle paar Sekunden prüft die KI (Beat This!) den neuesten Ton und korrigiert das Licht, wenn es dem falschen Tempo oder dem Offbeat folgt. Läuft nur auf diesem PC und braucht etwas CPU
@@ -1914,13 +1809,6 @@ b6ac496a	Anleitung öffnen
 44b1af0b	Browser konnte nicht geöffnet werden: {0}
 ce000878	Die Anleitung konnte nicht geöffnet werden.
 52b3b243	OpenRGB wurde nicht gefunden. Bitte installiere OpenRGB (kostenlos) und starte es (wenn du „OpenRGB starten, wenn es nicht läuft“ einschaltest, startet diese App das in Program Files installierte OpenRGB).
-94a21ec2	Instrumentaufteilung
-8703d0a3	Beim Effekt „Bauteile in ihren Rollen“: welcher Ton oder welches Instrument eine Zone beleuchtet, deren „Ton, auf den reagiert wird“ auf „Zum Bauteil passend“ steht. Für einzelne Zonen gewählte Töne bleiben unverändert
-876fdd1c	Instrumente werden aus dem Klang erraten, daher werden sie bei manchen Songs verwechselt. Schnelle Klänge (Hi-Hats, Snares) erscheinen als kleine Lichtpunkte. Langsam aktualisierende Geräte wie Grafikkarten und Arbeitsspeicher zeigen nur die Farbe des Instruments, das im jeweiligen Songabschnitt hervortritt
-5519f7df	Mit einer einzigen Farbe lassen sich Instrumente nicht über die Farbe unterscheiden. Mit dem Effekt „Instrumente“ werden sie stattdessen über Helligkeit, Position und Bewegung gezeigt (der Kick lässt alles leuchten, Hi-Hats sind kleine Lichtpunkte, der Gesang bestimmt die Gesamthelligkeit usw.)
-1b6f3970	Instrumente per AI erkennen
-4e43701b	Beim Effekt „Bauteile in ihren Rollen“: welcher Ton diese Zone beleuchtet. „Zum Bauteil passend“ folgt der „Instrumentaufteilung“ (nach Tonhöhe: Lüfter Bässe, Grafikkarte Mitten, Arbeitsspeicher und Tastaturen Höhen). Erhalten mehrere Zonen desselben Geräts denselben Ton (z. B. Lüfteranschlüsse), werden sie der Reihe nach aufgeteilt. Sie können auch ein einzelnes Instrument wählen, etwa Kick, Snare oder Gesang
-b555c16c	Instrument-AI
 dbb80bf4	Benötigte Drehzahl für {0:F0} °C: höchstens {1:F0} % (vorzeitig beendet, niedrigere Drehzahlen wurden nicht gemessen)
 da6452ac	Datenträger
 bb721e17	Mainboard und Sonstiges
@@ -1933,35 +1821,11 @@ bb721e17	Mainboard und Sonstiges
 d71badc6	Zu einer Kurve auf Basis von „{0}“ wechseln
 d0514409	Im Profil „{0}“ wurde zur Standardkurve auf Basis von „{1}“ gewechselt.
 dc31499c	Virtueller Sensor „{0}“: Die Quellsensoren ({1}) können nicht gelesen werden, daher wird nur mit den übrigen Sensoren gerechnet.
-a0b3b7dd	Instrumente
-139d2c30	Der Kick lässt alles leuchten, die Snare eine Seite, Hi-Hats kleine Lichtpunkte, der Bass das äußere Ende, der Gesang die Gesamthelligkeit, Gitarre oder Tasten ein fließendes Licht. Instrumente sind auch mit einer Farbe (Nur die gewählte Farbe) unterscheidbar. Kleine Zonen und langsam aktualisierte Geräte zeigen weniger Details.
-d3efe37c	Nach Instrument
-e8d8b63a	Nur Schlagzeug
-31b76718	Nach Tonhöhe (Bässe, Mitten, Höhen)
-ce37ccb7	Jedes Bauteil leuchtet zu seinem eigenen Instrument: Lüfter zum Kick, Arbeitsspeicher und Tastaturen zu Hi-Hats, die Grafikkarte zum Gesang usw. Bei mehreren Lüfteranschlüssen wird der Reihe nach in Kick, Snare, Hi-Hat und Bass aufgeteilt
-c7cc18b1	Leuchtet nur zu Kick, Snare und Hi-Hat. Gitarre und Gesang lösen nichts aus
-7b659d5a	Aufteilung nach Tonhöhe: Lüfter für Bässe, Grafikkarte für Mitten, Arbeitsspeicher für Höhen (wie bisher)
-c33f330a	Kick
-8b911b1b	Snare
-7ae7bcde	Hi-Hat und Becken
-f5489867	Bass (Instrument)
-412c6fd5	Gesang und Lead
-203562ee	Akkorde (Tasten, Gitarre)
-dac2be1c	Pads und Synthesizer
 64270fa4	{0}: Vorzeitig beendet, bevor die niedrigste Drehzahl erreicht war, die das Ziel hält; daher wurde keine Kurve erstellt und die aktuelle Kurve bleibt ({1})
 d5a051f9	Benötigte Drehzahl für {0:F0} °C: höchstens {1:F0} % (niedrigere Drehzahlen wurden nicht gemessen)
 0c8c7106	* Die niedrigste Drehzahl, die das Ziel hält, wurde nicht gemessen; diese Kurve wird daher auch beim Anwenden nicht übernommen (die aktuelle Kurve bleibt)
 e2a336cd	Die niedrigste Drehzahl, die das Ziel hält, wurde nicht gemessen, daher wurde keine Kurve übernommen (die aktuelle Kurve bleibt).
 90a68504	Unter {0:F0} % ändert sich die Drehzahl kaum (eigene Mindestdrehzahl des Lüfters).
-f82e6ca4	Reagiert auf: leuchtet bei Kicks (Snares schwächer, Schläge ohne Schlagzeug bleiben dunkel; bei ausgeschaltetem Tempo auf den Bass). Die Farbe wechselt mit dem Kick am Taktanfang und bei neuen Songabschnitten
-ba3eca1b	Reagiert auf: die Länge folgt der Lautstärke und federt bei Kicks und Snares
-55d26131	Reagiert auf: das Bass-Ende leuchtet bei Kicks, der Rest bis zu den Höhen nach der Stärke jeder Tonhöhe (jede Tonhöhe hat ihre eigene Farbe)
-1b304b0e	Reagiert auf: bei jedem Kick (Bassdrum) erscheint ein Lichtring (auch bei lauten Geräuschen wie Explosionen). Sobald das Tempo erfasst ist, leuchtet er bei wiederkehrenden Kicks schon im Voraus
-06cc66f6	Reagiert auf: Kicks, Snares, Hi-Hats und Tonanschläge wie Gitarre (sobald das Tempo erkannt ist) leuchten jeweils auf eigene Weise
-4a0ca652	Reagiert auf: nur den für jedes Bauteil (Zone) gewählten Klang (Bässe, Mitten, Höhen oder ein Instrument)
-3d52d090	Reagiert auf: jedes Instrument (bei Grafikkarten und Arbeitsspeicher schwillt es auf jeden Schlag an, in der Farbe des hervorstechenden Instruments)
-db443d49	Prüft jede Sekunde die letzten 2 Sekunden Ton. Die Farben wechseln über einige Sekunden und blinken nie. Bei den Paletten „Nur die gewählte Farbe“ und „Farben ähnlich der gewählten Farbe“ sowie bei Pegelanzeige und „Bauteile in ihren Rollen“ ändern sich die Farben nicht
-419d7bd1	AI (CED-Tiny) erkennt das Instrument, das im jeweiligen Songabschnitt hervortritt (Gesang, Gitarre, Klavier, Blechbläser, Synthesizer, Streicher), und ändert die Farben langsam (Blau für Gesang, Gold für Blechbläser, Orange für Gitarre usw.). Bei einer einzigen Farbe ändert sie stattdessen die Bewegung des Effekts „Instrumente“. Läuft nur auf diesem PC und nutzt etwas CPU und Arbeitsspeicher
 eb06c11b	Grafikkarte: direkte Schreibvorgänge (höchstens {0} pro Sekunde{1})
 965f43a6	Die App beschreibt diese Grafikkarte direkt (über NVIDIAs I2C), nicht über OpenRGB. Eine einfarbige Zone wird in einem Durchgang geschrieben, das geht schnell, und auch die Helligkeit folgt der Musik.
 0ac5666c	Haben die LEDs unterschiedliche Farben, dauert jeder Schreibvorgang etwa 35 ms, daher sendet die Automatik höchstens 10-mal pro Sekunde (auf dem Beat wird sofort gesendet, ohne auf die reguläre Sendung zu warten).
@@ -1979,7 +1843,6 @@ bbdc7d0b	Aktuell {0:F0} °C / Lüfter {1:F0} % / pendelt sich voraussichtlich be
 903dee0e	Eine neue Messung ergibt Kurven, die auch in dieser Jahreszeit leise und sicher bleiben (ca. 30–60 Min.).
 47437bdc	Wechselt langsam durch die Farben der Palette. Bleibt eine Weile bei einer Farbe und gleitet dann sanft zur nächsten (reagiert nicht auf Ton, kein Blinken)
 cb281e71	Regenbogen bei 1× braucht 30 s pro Runde (10 s bei 3×, 3 s bei 10×); Atmen bei 1× 6 s pro Atemzug. Stimmung wechselt bei 1× alle 8 s zur nächsten Farbe
-9409032e	Für die Arbeit oder die Nacht. Leuchtet sanft und zurückhaltend zu den Instrumenten
 cba95295	Farben für „Stimmung“ bei einem Gerät oder einer Zone
 3332ccb8	Grafiktreiber wird ersetzt (GPU-Temperaturen werden nicht gelesen)
 c4cc7169	Zeph-Iris wurde gleichzeitig mit einem Grafiktreiber-Update (Neuinstallation) beendet, daher hat der Watchdog-Prozess es automatisch neu gestartet. Die Lüftersteuerung setzt wieder ein, sobald der Treiberwechsel abgeschlossen ist.

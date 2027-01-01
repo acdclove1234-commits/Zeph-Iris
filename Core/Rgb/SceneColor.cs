@@ -1,6 +1,6 @@
 // ==================================================
 // SceneColor.cs - 速いデバイスがいま光っている色から、全体の代表の色を 1 つ作る
-//                 (グラボ・メモリなど更新の遅いデバイスを、ほかのデバイスの色に合わせるため)
+//                 (OpenRGB を通して光らせるグラボを、ほかのデバイスの色に合わせるため)
 // Dependencies: .NET 8 (MIT License)
 // See CREDITS.txt for full license details.
 // ==================================================
@@ -21,16 +21,21 @@ public struct SceneColor
     private double _w, _l, _a, _b, _c, _level;
     private int _count;
 
-    /// <summary>LED の色を足す（光の量。明るさを掛けた後の値）</summary>
-    public void Add(ReadOnlySpan<LinColor> light)
+    /// <summary>
+    /// LED の色を足す（光の量。明るさを掛けた後の値）。ground があれば、明るさだけを LED から取り、色は ground にする
+    /// （音楽連動の下地の色。スネアのかたまり・粒の色で、合わせるデバイスの色が揺れないように）
+    /// </summary>
+    public void Add(ReadOnlySpan<LinColor> light, LinColor? ground = null)
     {
+        LinColor? fix = ground is { MaxChannel: > 0 } g ? g * (1 / g.MaxChannel) : null;
         foreach (var c in light)
         {
             float level = Math.Max(c.R, Math.Max(c.G, c.B));
             _count++;
             _level += Math.Clamp(level, 0f, 1f);
             if (level < MinLevel) continue;
-            var lab = OkLab.FromLinear(c.R / level, c.G / level, c.B / level);
+            var n = fix ?? c * (1 / level);
+            var lab = OkLab.FromLinear(n.R, n.G, n.B);
             double chroma = Math.Sqrt(lab.A * lab.A + lab.B * lab.B);
             _w += level;
             _l += level * lab.L;

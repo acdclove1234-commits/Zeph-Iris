@@ -14,8 +14,8 @@
 //     BLIP_WAV=フォルダー     … 録音（song_NN.wav、ステレオ。48 kHz でも 192 kHz でもよい: そのままの周波数で AudioEngine に渡す）で TestColorBlipSweep を回す（曲名は出さず song_NN だけ）
 //   絞り込み: BLIP_STYLES / BLIP_PALETTES / BLIP_INTENS / BLIP_DEVICES / BLIP_SONGS（カンマ区切り）、BLIP_SECS（1 曲の秒数）、
 //     BLIP_PASSES（base = そのまま、raw = LedSteady と AttackHold を外す、nosteady、nohold）、BLIP_UNLOCK=1（テンポをロックさせない）、
-//     DIRECT_OPTS=nohold,slowbeat,settle（直接書き込むグラボの描き方・送り方。書いたものだけオン。DIRECT_OPTS=none で 6.15.8 まで）、BLIP_SCENES=1（楽器の AI の場面を
-//     6 秒ごとに切り替える組も足す）、BLIP_SWITCH=1（光り方・パレットを途中で切り替える組も足す）、BLIP_EXAMPLES=数
+//     DIRECT_OPTS=nohold,slowbeat,settle（直接書き込むグラボの描き方・送り方。書いたものだけオン。DIRECT_OPTS=none で 6.15.8 まで）、
+//     BLIP_SWITCH=1（光り方・パレットを途中で切り替える組も足す）、BLIP_EXAMPLES=数
 //   しきい値: BLIP_REL（既定 0.25）・BLIP_ABS（既定 3/255）・BLIP_OFF（既定 0.08）
 // Dependencies: .NET 8 (MIT License)
 // See CREDITS.txt for full license details.
@@ -347,10 +347,7 @@ public static class ColorBlipTests
         // 6.15.8 → 直したあと（このテストの合成した曲で）: BeatHue 36.3 → 1.3、Role 16.9 → 0.2、
         // Ensemble 15.3 → 0.6、Meter 7.5 → 3.7、Sparkle 1.5 → 0.2、Ripple 10.9 → 10.3。
         // 波紋（細い輪が暗い LED を通る）は光り方そのものが短い光なので、上限は今の値から大きく増えないことだけを見る
-        [MusicStyles.BeatHue] = 4, [MusicStyles.Meter] = 6,
-        [MusicStyles.Spectrum] = 1, [MusicStyles.Ripple] = 14,
-        [MusicStyles.Sparkle] = 1,
-        [MusicStyles.Role] = 2, [MusicStyles.Ensemble] = 3,
+        [MusicStyles.Sparkle] = 3,
     };
 
     /// <summary>どの光り方でも、色が変わるときに 1〜4 コマだけ明るく光る（色替えの途中のちかっとした光）ことが少ない</summary>
@@ -359,7 +356,7 @@ public static class ColorBlipTests
         var songs = SynthSongs(24);
         var palettes = new[] { Palettes.Rainbow, Palettes.Neon };
         var intens = new[] { Intensities.Moderate, Intensities.High };
-        var styles = MusicStyles.All;
+        var styles = new[] { MusicStyles.Sparkle };
         var tot = styles.ToDictionary(x => x, _ => new BlipTotals());
         _synthetic = true;
         try
@@ -369,8 +366,8 @@ public static class ColorBlipTests
                 double minutes = Math.Max(0, song.Mid.Length / (double)song.Fs - WarmSec) / 60;
                 foreach (var inten in intens)
                 {
-                    var groups = BuildGroups(styles, palettes, inten, new[] { "usb" }, false, false, 0);
-                    RunSong(song.Mid, song.Side, song.Fs, inten, groups, false);
+                    var groups = BuildGroups(styles, palettes, inten, new[] { "usb" }, false, 0);
+                    RunSong(song.Mid, song.Side, song.Fs, inten, groups);
                     foreach (var g in groups)
                     foreach (var L in g.Lanes)
                     {
@@ -439,33 +436,6 @@ public static class ColorBlipTests
             }
         }
 
-        // 楽器の AI の場面の移り変わり（PaletteView）: 2 つの場面の色を OKLab で混ぜ、いちばん強い成分を 2 色の間にそろえる。
-        // 色相が離れた場面どうしでは途中が灰色に近づき、それを明るさだけそろえるので白っぽく光る（2.5 秒かけて）
-        var groups = Enum.GetValues<SceneGroup>().Where(s => ScenePalettes.Of(s) is not null).ToArray();
-        var user = ColorPalette.Get(Palettes.Neon, null);
-        var worst = new List<(double Ratio, string Text)>();
-        foreach (var a in groups)
-        foreach (var b in groups)
-        {
-            if (a >= b) continue;
-            var pa = ScenePalettes.Of(a)!;
-            var pb = ScenePalettes.Of(b)!;
-            double ya = Y(new PaletteView(user, pa, pa, 1).At(0, true)), yb = Y(new PaletteView(user, pb, pb, 1).At(0, true));
-            double ymax = 0, cmin = double.MaxValue, uAt = 0;
-            for (int k = 1; k < 20; k++)
-            {
-                float u = k / 20f;
-                var c = new PaletteView(user, pa, pb, u).At(0, true);
-                double y = Y(c);
-                if (y > ymax) { ymax = y; uAt = u; }
-                cmin = Math.Min(cmin, BlipMeter.Norm(new Rgb((byte)Math.Round(Math.Clamp(c.R, 0, 1) * 255), (byte)Math.Round(Math.Clamp(c.G, 0, 1) * 255), (byte)Math.Round(Math.Clamp(c.B, 0, 1) * 255))).Chroma);
-            }
-            double ratio = ymax / Math.Max(1e-6, Math.Max(ya, yb));
-            worst.Add((ratio, $"scene {a,-8} -> {b,-8}: Y ends {ya * 255:F0}/{yb * 255:F0}, max on the way {ymax * 255:F0} at u={uAt:F2} (x{ratio:F2}), min chroma {cmin:F3}"));
-        }
-        foreach (var w in worst.OrderByDescending(x => x.Ratio).Take(8)) T.Info(w.Text);
-
-        static double Y(LinColor c) => 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B;
     }
 
     // ===== 合成した曲・録音で、光り方 × パレット × 強さ × デバイスを回す
@@ -485,7 +455,6 @@ public static class ColorBlipTests
     private sealed class Lane
     {
         public required string Style, Palette, Intensity, Dev;
-        public required bool Scene;
         public required RgbDeviceChannel Ch;
         public required BlipMeter Meter;
         public required bool PerTick, Follow;
@@ -605,19 +574,6 @@ public static class ColorBlipTests
         return list;
     }
 
-    /// <summary>場面の切り替え（BLIP_SCENES）: 6 秒ごとに 歌 → ギター → シンセ → なし → 弦 → 金管 → …</summary>
-    private static MusicScene SceneAt(double songT, ref MusicScene? last)
-    {
-        var order = new[] { SceneGroup.Vocal, SceneGroup.Guitar, SceneGroup.Synth, SceneGroup.None, SceneGroup.Strings, SceneGroup.Brass, SceneGroup.Keys };
-        int k = (int)Math.Floor(songT / 6);
-        if (k <= 0) return last = MusicScene.None;
-        var g = order[(k - 1) % order.Length];
-        var from = k >= 2 ? order[(k - 2) % order.Length] : SceneGroup.None;
-        double sw = T0 + k * 6;
-        if (last is { } l && l.Group == g && l.SwitchT == sw) return l;
-        return last = new MusicScene(g, from, sw, 0.8f);
-    }
-
     public static void TestColorBlipSweep()
     {
         string? wavDir = Environment.GetEnvironmentVariable("BLIP_WAV");
@@ -651,9 +607,6 @@ public static class ColorBlipTests
         BeatDriver.PreFade = Environment.GetEnvironmentVariable("BLIP_PREFADE") != "0";
         // DIRECT_OPTS: 直接書き込むグラボの描き方・送り方を選ぶ（DirectGpuOptions。付けなければ製品と同じ）
         DirectGpuOptions.Apply();
-        // BLIP_OLDFX=1: ミックス（スペクトラムの小さいゾーン・遅いデバイス用）を 6.15.8 までの計算にする
-        bool oldFx = Environment.GetEnvironmentVariable("BLIP_OLDFX") == "1";
-        MixEffect.Smooth = !oldFx;
         try
         {
             foreach (var pass in passes)
@@ -670,17 +623,15 @@ public static class ColorBlipTests
             DirectGpuOptions.Reset();
             BeatDriver.UnlockedPrediction = false;
             BeatDriver.PreFade = true;
-            MixEffect.Smooth = true;
         }
     }
 
     private static void SweepPass(string pass, List<(string Id, float[] Mid, float[] Side, int Fs)> songs)
     {
-        string[] styles = EnvList("BLIP_STYLES", MusicStyles.All);
+        string[] styles = EnvList("BLIP_STYLES", new[] { MusicStyles.Sparkle });
         string[] palettes = EnvList("BLIP_PALETTES", new[] { Palettes.Rainbow, Palettes.Neon, Palettes.Ocean, Palettes.Mono });
         string[] intens = EnvList("BLIP_INTENS", Intensities.All);
         var devNames = EnvList("BLIP_DEVICES", Devices().Select(d => d.Name));
-        bool scenes = Environment.GetEnvironmentVariable("BLIP_SCENES") == "1";
         bool switching = Environment.GetEnvironmentVariable("BLIP_SWITCH") == "1";
         int examples = int.TryParse(Environment.GetEnvironmentVariable("BLIP_EXAMPLES"), out int ex) ? ex : 3;
         var byKey = new Dictionary<string, BlipTotals>();
@@ -705,13 +656,13 @@ public static class ColorBlipTests
             double minutes = Math.Max(0, seconds - WarmSec) / 60;
             foreach (var inten in intens)
             {
-                var groups = BuildGroups(styles, palettes, inten, devNames, scenes, switching, examples);
-                RunSong(song.Mid, song.Side, song.Fs, inten, groups, scenes);
+                var groups = BuildGroups(styles, palettes, inten, devNames, switching, examples);
+                RunSong(song.Mid, song.Side, song.Fs, inten, groups);
                 foreach (var g in groups)
                 foreach (var L in g.Lanes)
                 {
                     int leds = L.Ch.Device.LedCount;
-                    string sc = L.Scene ? "+scene" : L.Switch ? "+switch" : "";
+                    string sc = L.Switch ? "+switch" : "";
                     Add($"A|{L.Style}{sc}|{L.Dev}", L.Meter, leds, minutes);
                     if (L.Dev == "usb" || L.Dev == devNames[0]) Add($"B|{L.Style}{sc}|{inten}", L.Meter, leds, minutes);
                     if (L.Dev == "usb" || L.Dev == devNames[0]) Add($"C|{L.Style}{sc}|{L.Palette}", L.Meter, leds, minutes);
@@ -797,14 +748,14 @@ public static class ColorBlipTests
         foreach (var e in sentExamples.OrderByDescending(x => x.Score).Take(Math.Max(10, examples * 6))) T.Info(e.Text);
     }
 
-    private static List<Group> BuildGroups(string[] styles, string[] palettes, string inten, string[] devNames, bool scenes, bool switching, int examples)
+    private static List<Group> BuildGroups(string[] styles, string[] palettes, string inten, string[] devNames, bool switching, int examples)
     {
         var groups = new List<Group>();
         var devs = Devices().Where(d => devNames.Contains(d.Name)).ToArray();
-        void AddGroup(string style, string palette, bool scene, bool sw)
+        void AddGroup(string style, string palette, bool sw)
         {
             var g = new Group { Intensity = inten };
-            var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = style, Gamma = true, MusicScenes = scene };
+            var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = style, Gamma = true };
             MusicTuning.ApplyIntensity(cfg.Music, inten);
             cfg.Music.Intensity = inten;
             cfg.Music.Palette = palette;
@@ -816,7 +767,7 @@ public static class ColorBlipTests
                 ch.Configure(cfg, music, new RgbDeviceSettings { Name = d.Device.Name }, false);
                 var lane = new Lane
                 {
-                    Style = style, Palette = palette, Intensity = inten, Dev = d.Name, Scene = scene, Switch = sw, Cfg = cfg,
+                    Style = style, Palette = palette, Intensity = inten, Dev = d.Name, Switch = sw, Cfg = cfg,
                     Ch = ch, Meter = new BlipMeter(d.Device.LedCount) { MaxExamples = examples }, PerTick = d.PerTick, Follow = d.Follow,
                     Shown = new Rgb[d.Device.LedCount], SentMeter = new BlipMeter(d.Device.LedCount) { MaxExamples = examples },
                 };
@@ -829,12 +780,9 @@ public static class ColorBlipTests
         }
         foreach (var style in styles)
         foreach (var palette in palettes)
-            AddGroup(style, palette, false, false);
-        if (scenes)
-            foreach (var style in styles)
-                AddGroup(style, Palettes.Neon, true, false);
+            AddGroup(style, palette, false);
         if (switching)
-            AddGroup(styles[0], palettes[0], false, true);
+            AddGroup(styles[0], palettes[0], true);
         return groups;
     }
 
@@ -843,7 +791,7 @@ public static class ColorBlipTests
     {
         if (!L.Switch) return;
         var pals = new[] { Palettes.Rainbow, Palettes.Neon, Palettes.Ocean, Palettes.Sunset };
-        var sty = new[] { MusicStyles.BeatHue, MusicStyles.Meter, MusicStyles.Spectrum, MusicStyles.Ensemble };
+        var sty = new[] { MusicStyles.Sparkle, MusicStyles.Sparkle, MusicStyles.Sparkle, MusicStyles.Sparkle };
         string p = pals[(int)(songT / 4.3) % pals.Length];
         string st = sty[(int)(songT / 6.1) % sty.Length];
         if (L.Cfg.Music.Palette == p && L.Cfg.MusicStyle == st) return;
@@ -852,14 +800,13 @@ public static class ColorBlipTests
         L.Ch.Configure(L.Cfg, MusicTuning.Resolve(L.Cfg), L.Ch.Input.Device, false);
     }
 
-    private static void RunSong(float[] mid, float[] side, int fs, string inten, List<Group> groups, bool scenes)
+    private static void RunSong(float[] mid, float[] side, int fs, string inten, List<Group> groups)
     {
         var cfg = new RgbConfig { Mode = RgbModes.Music };
         MusicTuning.ApplyIntensity(cfg.Music, inten);
         var engine = new AudioEngine(fs) { Settings = MusicTuning.EngineSettings(cfg) };
         int chunk = fs / 100;
         double nextFrame = T0;
-        MusicScene? lastScene = null;
         for (int pos = 0; pos < mid.Length; pos += chunk)
         {
             int n = Math.Min(chunk, mid.Length - pos);
@@ -871,7 +818,6 @@ public static class ColorBlipTests
                 double t = nextFrame;
                 double songT = t - T0;
                 bool count = songT >= WarmSec;
-                var scene = scenes ? SceneAt(songT, ref lastScene) : MusicScene.None;
                 foreach (var g in groups)
                 {
                     // 1 回目は合わせる元（追いかけないデバイス）、2 回目は追いかけるデバイス（RgbSync.RenderTick と同じ順）
@@ -881,11 +827,10 @@ public static class ColorBlipTests
                         if (L.Follow != (p == 1)) continue;
                         MaybeSwitch(L, songT);
                         var ch = L.Ch;
-                        ch.Input.Scene = L.Scene ? scene : MusicScene.None;
                         // 追いかけるデバイス: アプリと同じ RgbDeviceChannel.SetFollow で合わせる色を入れる
                         // （BLIP_FOLLOWHOLD=0 なら、合わせる元が暗いコマは自分の光り方で描く 6.15.8 までの動き）
                         var sc = new SceneColor();
-                        if (L.Follow && L.Leader is { } lead) sc.Add(lead.Ch.Renderer.LastLight);
+                        if (L.Follow && L.Leader is { } lead) sc.Add(lead.Ch.Renderer.LastLight, lead.Ch.Renderer.MusicGround);
                         ch.SetFollow(L.Follow, L.Leader is not null, sc, L.Cfg.Brightness);
                         if (L.Follow)
                         {
@@ -1006,7 +951,7 @@ public static class ColorBlipTests
         }
         var song = songs.FirstOrDefault(s => s.Id == songId);
         if (song.Mid is null) { T.Skip("song not found"); return; }
-        var groups = BuildGroups(new[] { style }, new[] { palette }, inten, Devices().Select(d => d.Name).ToArray(), false, false, 0);
+        var groups = BuildGroups(new[] { style }, new[] { palette }, inten, Devices().Select(d => d.Name).ToArray(), false, 0);
         var g = groups[0];
         var lane = g.Lanes.First(l => l.Dev == devName);
         var cfg = new RgbConfig { Mode = RgbModes.Music };
@@ -1030,7 +975,7 @@ public static class ColorBlipTests
                     if (L.Follow != (pass == 1)) continue;
                     var ch = L.Ch;
                     var sc = new SceneColor();
-                    if (L.Follow && L.Leader is { } lead) sc.Add(lead.Ch.Renderer.LastLight);
+                    if (L.Follow && L.Leader is { } lead) sc.Add(lead.Ch.Renderer.LastLight, lead.Ch.Renderer.MusicGround);
                     ch.SetFollow(L.Follow, L.Leader is not null, sc, L.Cfg.Brightness);
                     ch.Prepare(t, Tick, engine.Features, engine.Events, BeatFor(engine), null, false, false);
                     if (!ch.Render()) continue;

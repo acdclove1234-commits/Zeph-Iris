@@ -16,7 +16,7 @@ namespace ProFanController;
 ///   3. 暗くなる速さに上限をつける（時定数 ReleaseTauSec = 80 ミリ秒。1 から 0.1 まで 180 ミリ秒以上かける）。
 ///      1 コマで消える光は、続けて光る光と区別できず、点滅に見えるため。2 で保ったあとに 30 ミリ秒で一気に暗くすると
 ///      （6.15.8 まで）、光が四角く切れて、光った直後にもう一度ちかっと光ったように見えていた。
-///      光が LED の上を動く光り方と、色が大きく変わったとき（前の色を早く消す）は MovingReleaseTauSec = 30 ミリ秒
+///      色が大きく変わったとき（前の色を早く消す）は JumpReleaseTauSec = 30 ミリ秒
 /// 同じ向きに動くときはそのまま通すので、ゆっくり明るくなる・暗くなる光は段にならない。
 /// 明るさを保つ（今の値より明るく出す）ときは、今の色を明るくするのではなく、足りない分を前に出した光の色で足す（Hold）
 ///   出す光 = 今の光 + 前に出した光の色 × (保つ明るさ − 今の明るさ)。色が大きく変わったときは、輝度が前に出した光と今の光の明るいほうを超えない
@@ -31,8 +31,8 @@ public sealed class LedSteady
     public const double MinFlipSec = 0.075;
     /// <summary>暗くなる速さの上限（時定数・秒）</summary>
     public const double ReleaseTauSec = 0.08;
-    /// <summary>光が LED の上を動く光り方（Moving）と、色が大きく変わったときの、暗くなる速さの上限（時定数・秒）</summary>
-    public const double MovingReleaseTauSec = 0.03;
+    /// <summary>色が大きく変わったときの、暗くなる速さの上限（時定数・秒）</summary>
+    public const double JumpReleaseTauSec = 0.03;
     /// <summary>向きを変えるのに必要な差（0〜255 の段と、今の明るさに対する割合）</summary>
     public const float HystCode = 2.5f, HystRel = 0.06f;
     /// <summary>MinFlipSec の間でも通す、1 コマで大きく明るくなる変化（0〜255 の段と、前のコマの明るさに対する割合）</summary>
@@ -41,27 +41,6 @@ public sealed class LedSteady
     public const double SoftRiseTauSec = 0.04;
     /// <summary>色が変わったとみなす差（いちばん強い成分を 1 にそろえた色の、成分ごとの差の最大）</summary>
     public const float ColorJump = 0.25f;
-
-    /// <summary>LED ごとの直し方</summary>
-    public enum Kind : byte
-    {
-        /// <summary>1〜3 をすべて</summary>
-        Full,
-        /// <summary>
-        /// 光が LED の上を動く光り方（波紋）: 2 の「明るくなってから暗くし始めない」を使わない
-        /// （通り過ぎた光が 75 ミリ秒残って、輪が尾を引くため）。小さな上下の無視・暗くなる速さの上限は使う
-        /// </summary>
-        Moving,
-        /// <summary>直さない</summary>
-        Skip,
-    }
-
-    /// <summary>光り方ごとの直し方（光が動く波紋は Moving、ほかは Full。使わない設定なら Skip）</summary>
-    public static Kind KindOf(EffectVariant v) => !Enabled ? Kind.Skip
-        : v is EffectVariant.Ripple ? Kind.Moving : Kind.Full;
-
-    /// <summary>使う光り方（使わない設定でなければ、どれも）</summary>
-    public static bool Applies(EffectVariant v) => KindOf(v) != Kind.Skip;
 
     /// <summary>使うか（調べる用に、テストから前と比べるために変えられる。アプリの中では変えない）</summary>
     internal static bool Enabled { get; set; } = true;
@@ -78,10 +57,9 @@ public sealed class LedSteady
     public void Reset() => _fresh = true;
 
     /// <summary>
-    /// 光の量（明るさを掛けたあと）を、その場で直す。kinds[i] は LED ごとの直し方（null なら全部 kind）。
-    /// Skip の LED は直さず、状態も今の値にそろえる
+    /// 光の量（明るさを掛けたあと）を、その場で直す
     /// </summary>
-    public void Apply(LinColor[] px, int n, float dt, Kind[]? kinds = null, Kind kind = Kind.Full)
+    public void Apply(LinColor[] px, int n, float dt)
     {
         if (_y.Length != n)
         {
@@ -94,15 +72,14 @@ public sealed class LedSteady
             _fresh = true;
         }
         float hAbs = HystCode / 255f, bigAbs = BigRiseCode / 255f;
-        float releaseSlow = EffectContext.Decay(dt, ReleaseTauSec), releaseFast = EffectContext.Decay(dt, MovingReleaseTauSec);
+        float releaseSlow = EffectContext.Decay(dt, ReleaseTauSec), releaseFast = EffectContext.Decay(dt, JumpReleaseTauSec);
         float softRise = 1 - EffectContext.Decay(dt, SoftRiseTauSec);
         for (int i = 0; i < n; i++)
         {
             var c = px[i];
             float x = Math.Max(c.R, Math.Max(c.G, c.B));
             if (!(x >= 0)) x = 0;
-            var k = kinds is not null && i < kinds.Length ? kinds[i] : kind;
-            if (_fresh || k == Kind.Skip)
+            if (_fresh)
             {
                 _y[i] = _x[i] = x;
                 _dir[i] = 0;
@@ -144,9 +121,9 @@ public sealed class LedSteady
             {
                 // 色が大きく変わった（色替え・別の楽器の色）: 新しい音とみなし、向きを変えるのを待たない
                 bool jump = ColorChanged(_out[i], c, x);
-                float release = jump || k == Kind.Moving ? releaseFast : releaseSlow;
+                float release = jump ? releaseFast : releaseSlow;
                 if (dir <= 0) { if (dir == 0) age = 0; y = Math.Max(x, y * release); dir = -1; }
-                else if (y - x > h && (age >= MinFlipSec || k == Kind.Moving || jump)) { y = Math.Max(x, y * release); dir = -1; age = 0; soft = false; }
+                else if (y - x > h && (age >= MinFlipSec || jump)) { y = Math.Max(x, y * release); dir = -1; age = 0; soft = false; }
                 // それ以外（明るくなった直後の下がり・小さな下がり）は今の明るさを保つ
             }
             _y[i] = y;

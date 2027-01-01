@@ -156,7 +156,7 @@ public static class SyncRegressionBenchTests
         bool styleApp = Environment.GetEnvironmentVariable("SYNC_STYLE_APP") == "1";
         double maxSec = double.TryParse(Environment.GetEnvironmentVariable("SYNC_SEC"), out double ms) && ms > 0 ? ms : double.PositiveInfinity;
         string[] styleList = (Environment.GetEnvironmentVariable("SYNC_STYLE_LIST")
-            ?? string.Join(",", MusicStyles.BeatHue, MusicStyles.Spectrum, MusicStyles.Role, MusicStyles.Ensemble))
+            ?? string.Join(",", MusicStyles.Sparkle))
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         BeatThis? model = useAi ? Model.Value : null;
         T.Info($"configs {string.Join(", ", cfgs.Select(c => c.Name))}; kick gate min {minPerc:F2}; beat AI {(model is null ? "off" : "on")}; styles {(styles ? string.Join(",", styleList) : "off")}");
@@ -206,7 +206,7 @@ public static class SyncRegressionBenchTests
                 {
                     foreach (var c in cfgs)
                     {
-                        // 光り方の値は、楽器の手がかりも求めて比べる（出来事は InstrumentsEnabled で変わらない。Ensemble・Role が手がかりを使う）
+                        // 光り方の値は、楽器の手がかりも求めて比べる（出来事は InstrumentsEnabled で変わらない。Sparkle・Role が手がかりを使う）
                         Apply(c, saved, minPercArg, instruments: true);
                         var scores = styleApp
                             ? ModeSyncBenchTests.RunSong(mid, fs, styleList, out _, out _, side: side, model: model)

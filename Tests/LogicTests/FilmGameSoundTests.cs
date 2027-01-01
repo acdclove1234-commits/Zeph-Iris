@@ -68,7 +68,7 @@ public static class FilmGameSoundTests
         string key = device?.Name ?? "strip";
         if (Cache.TryGetValue(key, out var hit)) return hit;
         var (buf, fs) = Clip();
-        var list = RunSong(buf, fs, MusicStyles.All.ToArray(), out _, out _, device);
+        var list = RunSong(buf, fs, new[] { MusicStyles.Sparkle }.ToArray(), out _, out _, device);
         return Cache[key] = list.ToDictionary(s => s.Mode);
     }
 
@@ -114,8 +114,8 @@ public static class FilmGameSoundTests
         var dev = new RgbDevice(2, "GPU", 12, RgbDevice.TypeGpu, new[] { 4, 8 });
         var cfg = new RgbConfig { Mode = RgbModes.Music };
         var engine = new AudioEngine(fs) { Settings = MusicTuning.EngineSettings(cfg) };
-        var lanes = MusicStyles.All.Select(m => (Mode: m, R: new DeviceRenderer(dev),
-            In: new RenderInput { Cfg = cfg, Music = ResolvedMusic.Default with { Effect = m }, Device = new RgbDeviceSettings { Name = dev.Name } },
+        var lanes = new[] { MusicStyles.Sparkle }.Select(m => (Mode: m, R: new DeviceRenderer(dev),
+            In: new RenderInput { Cfg = cfg, Music = ResolvedMusic.Default, Device = new RgbDeviceSettings { Name = dev.Name } },
             Out: new Rgb[dev.LedCount], Colors: new List<(double R, double G, double B)>())).ToList();
         const double t0 = 1000.0, fps = 60;
         int chunk = fs / 100;
@@ -134,7 +134,6 @@ public static class FilmGameSoundTests
                     input.TPrevEval = double.IsNaN(last) ? next : last;
                     input.Dt = double.IsNaN(last) ? 1 / fps : next - last;
                     input.Beat = engine.Beat;
-                    input.Scene = engine.Scene;
                     input.Features = engine.Features;
                     engine.Features.Sample(next, input.Frame);
                     input.Events.Clear();

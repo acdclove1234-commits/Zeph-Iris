@@ -27,13 +27,11 @@ public sealed class TrayIcon : IDisposable
     private WinForms.ToolStripMenuItem _widgetItem = null!;
     private WinForms.ToolStripMenuItem _profileMenu = null!;
     private WinForms.ToolStripMenuItem _ledMenu = null!;
-    private WinForms.ToolStripMenuItem _musicMenu = null!;
     private WinForms.ToolStripMenuItem _ledToggle = null!;
     private WinForms.ToolStripMenuItem _lightsOffItem = null!;
     /// <summary>「LED の光り方」の各項目と、その光り方（チェックを付けるため）</summary>
     private readonly List<(WinForms.ToolStripMenuItem Item, string Mode)> _ledModeItems = new();
     /// <summary>「音楽連動の光り方」の各項目と、その光り方</summary>
-    private readonly List<(WinForms.ToolStripMenuItem Item, string Style)> _musicItems = new();
 
     /// <summary>
     /// いまの LED の設定を返す（メニューを開くたびに読んで、選ばれている項目にチェックを付ける）。
@@ -72,7 +70,6 @@ public sealed class TrayIcon : IDisposable
     {
         var old = _icon.ContextMenuStrip;
         _ledModeItems.Clear();
-        _musicItems.Clear();
         _icon.ContextMenuStrip = BuildMenu();
         old?.Dispose();
     }
@@ -117,16 +114,6 @@ public sealed class TrayIcon : IDisposable
         _ledMenu.DropDown.ShowItemToolTips = true;
         menu.Items.Add(_ledMenu);
 
-        _musicMenu = new WinForms.ToolStripMenuItem(L("音楽連動の光り方"));
-        foreach (var style in MusicStyles.All)
-        {
-            var (label, description) = MusicTuning.Describe(style);
-            var item = new WinForms.ToolStripMenuItem(label, null, (_, _) => command($"music:{style}")) { ToolTipText = description };
-            _musicItems.Add((item, style));
-            _musicMenu.DropDownItems.Add(item);
-        }
-        _musicMenu.DropDown.ShowItemToolTips = true; // 項目に乗せたとき説明を出す
-        menu.Items.Add(_musicMenu);
         menu.Opening += (_, _) => RefreshLightingMenu();
         _widgetItem = new WinForms.ToolStripMenuItem(L("ミニウィジェットを表示"), null, (_, _) => toggleWidget());
         menu.Items.Add(_widgetItem);
@@ -173,9 +160,6 @@ public sealed class TrayIcon : IDisposable
         _lightsOffItem.Checked = enabled && cfg!.LightsOff;
         _lightsOffItem.Enabled = enabled;
         _ledMenu.Text = cfg is null ? L("LED の光り方") : !enabled ? L("LED の光り方: オフ") : cfg.LightsOff ? L("LED の光り方: 消灯中") : L($"LED の光り方: {ModeLabel(cfg.Mode)}");
-
-        bool music = enabled && cfg!.Mode == RgbModes.Music;
-        foreach (var (item, style) in _musicItems) item.Checked = music && cfg!.MusicStyle == style;
     }
 
     /// <summary>LED 連携のオン・オフを切り替える（押した時点の設定を読み直してから決める）</summary>

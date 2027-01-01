@@ -28,14 +28,8 @@ public sealed class AttackHold
     /// <summary>保つ時間（秒。0 なら何もしない。調べる用に変えられる）</summary>
     public static double HoldSec { get; set; } = DefaultHoldSec;
 
-    /// <summary>
-    /// 使う光り方: ビートで色替え・パーツごとの役割・楽器で光る・スペクトラムと、きらめき
-    /// （きらめきの下地も、拍の光と低音で明るさが決まるので、立ち上がりが段つきになる）。
-    /// 波紋は使わない: 細い輪が 1 コマに 1〜2 個ずつ進むので、通り過ぎた LED を 2 コマ保つと、いちばん明るい所が輪の
-    /// 3 個後ろになって輪が遅れて見える（波紋のちらつきは LedSteady の「光が動く光り方」の直し方で止める）
-    /// </summary>
-    public static bool Applies(EffectVariant v) => v is EffectVariant.BeatHue or EffectVariant.Role
-        or EffectVariant.Ensemble or EffectVariant.Spectrum or EffectVariant.Sparkle;
+    /// <summary>使う版: ふつうの版だけ（遅いデバイス用の版は、もともとゆっくり変わる）</summary>
+    public static bool Applies(EffectVariant v) => v is EffectVariant.Sparkle;
 
     private float[] _peak = Array.Empty<float>();
     private float[] _age = Array.Empty<float>();

@@ -272,10 +272,8 @@ public sealed class AudioEngine
     /// （88.2〜384 kHz でも、AI の側でもう一度落とさない）。取り込みの周波数（SampleRate）で作れば、届いたままの音を渡す。どちらでもなければ渡さない
     /// </summary>
     public BeatAssist? Assist { get; set; }
-    /// <summary>楽器の AI で、曲の部分ごとに目立つ楽器（場面）を調べる（null なら使わない。取り込みのスレッドで音を渡す。周波数は Assist と同じ）</summary>
-    public SceneTagger? Tagger { get; set; }
     /// <summary>周波数を確かめた AI（付け替えられたら確かめ直す。取り込みのスレッドだけ）</summary>
-    private object? _checkedAssist, _checkedTagger;
+    private object? _checkedAssist;
     /// <summary>
     /// 分析の周波数でも取り込みの周波数でもない周波数で作った AI が付いていた回数（その AI には音を渡さない。付けるたびに 1 回だけログに書く）。
     /// いまのアプリでは起きない（AudioCapture は分析の周波数で作る）。テスト・調査用の作り方を間違えたときに気づけるように
@@ -291,8 +289,6 @@ public sealed class AudioEngine
         AiRateMismatches++;
         Logger.Warn($"{name}は {rate} Hz 用に作られているので、音を渡しません（取り込み {SampleRate} Hz・分析 {AnalysisRate} Hz）");   // no-loc（ログだけ）
     }
-    /// <summary>いまの場面（楽器の AI を使っていなければ場面なし。どのスレッドから読んでもよい）</summary>
-    public MusicScene Scene => Tagger?.Current ?? MusicScene.None;
     internal OnsetDetector Onsets => _onsets;
 
     /// <summary>テンポの追跡の状態（ロック中・予測を続けている・つかんでいない。表示・テスト用）</summary>
@@ -318,9 +314,7 @@ public sealed class AudioEngine
     {
         if (_resetRequested) ResetInternal();
         var assist = Assist;
-        var tagger = Tagger;
         if (!ReferenceEquals(assist, _checkedAssist)) CheckAiRate(assist, ref _checkedAssist, assist?.InputRate ?? 0, "拍の AI");   // no-loc（ログだけ）
-        if (!ReferenceEquals(tagger, _checkedTagger)) CheckAiRate(tagger, ref _checkedTagger, tagger?.InputRate ?? 0, "楽器の AI");   // no-loc（ログだけ）
         bool click = ClickDetect;
         bool stereo = !side.IsEmpty;
         // ステレオで届いたら、リングの音がすべて入れ替わるまで（リングの長さ分）サイドの FFT を続ける
@@ -331,7 +325,6 @@ public sealed class AudioEngine
         {
             // 落とさない（44.1 / 48 kHz など）: AI にもそのまま渡す
             if (assist?.InputRate == SampleRate) assist.Push(mono, tFirst);
-            if (tagger?.InputRate == SampleRate) tagger.Push(mono, side, tFirst);   // 楽器の AI はサイドも調べる（鍵盤・シンセ・弦だけ）
             for (int i = 0; i < mono.Length; i++)
             {
                 float x = mono[i];
@@ -347,9 +340,8 @@ public sealed class AudioEngine
             return;
         }
         // 88.2〜384 kHz: 取り込みの周波数で作った AI には、届いたままの音を渡す（AI の側で落とす）
-        bool assistDec = assist?.InputRate == AnalysisRate, taggerDec = tagger?.InputRate == AnalysisRate;
+        bool assistDec = assist?.InputRate == AnalysisRate;
         if (assist is not null && !assistDec && assist.InputRate == SampleRate) assist.Push(mono, tFirst);
-        if (tagger is not null && !taggerDec && tagger.InputRate == SampleRate) tagger.Push(mono, side, tFirst);
         // DecBlock 個ずつ落とし、分析の周波数で作った AI に渡してから分析する（AI に渡す音の時刻 = 分析と同じ、落とした音の時刻）
         int factor = dec.Factor;
         for (int i = 0; i < mono.Length;)
@@ -373,7 +365,6 @@ public sealed class AudioEngine
             // 落とした音の時刻は、フィルターの遅れの分だけ前（線形位相なので、どの高さの音も同じ遅れ）。落とした音は factor 個おきに出る
             double t0 = tFirst + first * invFs - _decDelaySec;
             if (assistDec) assist!.Push(_decMid.AsSpan(0, m), t0);
-            if (taggerDec) tagger!.Push(_decMid.AsSpan(0, m), stereo ? _decSideBuf.AsSpan(0, m) : ReadOnlySpan<float>.Empty, t0);
             for (int k = 0; k < m; k++) Analyze(_decMid[k], _decSideBuf[k], tFirst + (first + k * factor) * invFs - _decDelaySec);
         }
         ProbeBetweenHops();
@@ -439,7 +430,6 @@ public sealed class AudioEngine
     {
         _resetRequested = false;
         Assist?.Reset();
-        Tagger?.Reset();
         _resetTempoRequested = false;
         _newSongRequested = false;
         _songPending = false;
@@ -675,9 +665,6 @@ public sealed class AudioEngine
         // ベースの音の高さと出だし（キックの直後は出だしにしない）
         if (InstrumentsEnabled) _inst.EndHop(tHop, _onsets.PercussiveKick, _onsets.KickTime, _onsets.BassCandidate, _onsets.BassCandidateTime);
 
-        // 楽器の AI（テンポの追跡を使わないときも。1 秒ごとに、別のスレッドに頼むだけ）
-        Tagger?.Tick(tHop, open && activity >= OnsetDetector.MinActivity);
-
         // 6. テンポとビート（Off のときは計算もしない）
         if (s.TempoMode == TempoModes.Off)
         {
@@ -724,7 +711,7 @@ public sealed class AudioEngine
         // 強調した値は、それぞれの最近の中央値を基準に広げる（音圧の高い曲では強調した値もいつも 0.8 前後になり、拍が見えないため）
         bool track = open && activity >= OnsetDetector.MinActivity;
         f.SubE = _expSub.Apply(_bands.GroupPunch[0], track);
-        // 低音の強調した値には、遅れの少ないキックの検出も混ぜる（ビートで色替えなどが使う）
+        // 低音の強調した値には、遅れの少ないキックの検出も混ぜる
         f.BassE = _expBass.Apply(Math.Max(_bands.GroupPunch[1], KickIntoBass * _kick.KickPunch), track);
         f.MidE = _expMid.Apply(_bands.GroupPunch[2], track);
         f.TrebleE = _expTreble.Apply(_bands.GroupPunch[3], track);

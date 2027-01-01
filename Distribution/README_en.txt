@@ -152,7 +152,7 @@ and Iris, the rainbow (the LEDs).
   config.json ... settings        backups ... automatic setting backups
   logs        ... logs            data    ... per-minute records and energy (up to 180 days)
   previous    ... the version before the last update, to go back (ZephIrisRecovery.exe)
-  records     ... records around incidents (CSV)    reports ... AI advisor answers
+  records     ... records around incidents (CSV)
   images      ... images you replaced on the Devices page
 
 

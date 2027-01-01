@@ -413,7 +413,7 @@ public partial class MainWindow
         foreach (var p in plans) PowerPlanOptions.Add(p);
     }
 
-    /// <summary>変更通知を持たない設定（Quick / Web / Advisor など）を画面に反映する</summary>
+    /// <summary>変更通知を持たない設定（Quick / Web など）を画面に反映する</summary>
     // ----- 見た目 -----
 
     private readonly ObservableCollection<LightingChoiceVm> _accentChoices = new();
@@ -593,7 +593,6 @@ public partial class MainWindow
         QuietProfileCombo.SelectedItem = Config.FindProfile(Config.Quick.QuietProfile);
         WebSwitch.IsChecked = Config.Web.Enabled;
         WebPortBox.Text = Config.Web.Port.ToString();
-        LoadAdvisorSettings();
         UpdateWebInfo();
     }
 

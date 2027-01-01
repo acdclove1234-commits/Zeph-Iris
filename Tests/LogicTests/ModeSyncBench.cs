@@ -76,13 +76,12 @@ public static class ModeSyncBenchTests
         var savedTune = BeatTuneSweepTests.Snapshot();
         BeatTuneSweepTests.Apply(Environment.GetEnvironmentVariable("BEAT_TUNE") ?? "");
         try { Bench(dir); }
-        finally { BeatTuneSweepTests.Restore(savedTune); AttackHold.HoldSec = AttackHold.DefaultHoldSec; SectionMeter.Enabled = true; LedSteady.Enabled = true; BeatHueEffect.Tune.OffBeatDuck = 0.25f; }
+        finally { BeatTuneSweepTests.Restore(savedTune); AttackHold.HoldSec = AttackHold.DefaultHoldSec; SectionMeter.Enabled = true; LedSteady.Enabled = true; }
     }
 
     private static void Bench(string dir)
     {
-        if (float.TryParse(Environment.GetEnvironmentVariable("MODE_DUCK"), out float duck)) { BeatHueEffect.Tune.OffBeatDuck = duck; }
-        string[] modes = (Environment.GetEnvironmentVariable("MODE_LIST") ?? string.Join(",", MusicStyles.All)).Split(',', StringSplitOptions.RemoveEmptyEntries);
+        string[] modes = (Environment.GetEnvironmentVariable("MODE_LIST") ?? string.Join(",", new[] { MusicStyles.Sparkle })).Split(',', StringSplitOptions.RemoveEmptyEntries);
         var all = new Dictionary<string, List<ModeScore>>();
         foreach (var f in Directory.GetFiles(dir, "*.wav").OrderBy(x => x))
         {
@@ -139,11 +138,10 @@ public static class ModeSyncBenchTests
     /// <summary>
     /// RunSong と同じ。曲をファイルではなく、メモリーの音（モノラル）で渡す（合成した曲を WAV に書かずに使う）。
     /// settings を渡すと、光り方 modes[0] で、デバイスの設定ごとに 1 本ずつ描く（ModeScore.Mode は Label。ゾーンの「反応する音」を変えて比べる）。
-    /// scenes を渡すと、楽器の AI の場面の代わりに使う（引数は曲の頭からの秒。返す場面の SwitchT も曲の頭からの秒で、ここで分析の時計に直す）
     /// </summary>
     public static List<ModeScore> RunSong(float[] mono, int fs, string[] modes, out double refBpm, out double secondsOut,
         RgbDevice? device = null, Func<ResolvedMusic, ResolvedMusic>? tweak = null, IReadOnlyList<(string Label, RgbDeviceSettings Settings)>? settings = null,
-        Func<double, MusicScene>? scenes = null, float[]? side = null, BeatThis? model = null)
+        float[]? side = null, BeatThis? model = null)
     {
         double seconds = mono.Length / (double)fs;
         secondsOut = seconds;
@@ -169,7 +167,7 @@ public static class ModeSyncBenchTests
         var lanes = laneSpecs.Select(spec =>
         {
             string m = spec.Effect;
-            var music = (tweak?.Invoke(ResolvedMusic.Default) ?? ResolvedMusic.Default) with { Effect = m };
+            var music = (tweak?.Invoke(ResolvedMusic.Default) ?? ResolvedMusic.Default);
             var input = new RenderInput { Cfg = cfg, Music = music, Device = spec.Settings };
             return new Lane { Mode = spec.Label, R = new DeviceRenderer(dev), In = input, Out = new Rgb[dev.LedCount],
                 Prev = new int[dev.LedCount], Dir = new int[dev.LedCount], Flip = new int[dev.LedCount],
@@ -184,7 +182,6 @@ public static class ModeSyncBenchTests
         var evBuf = new List<AudioEvent>();
         AllEvents.Clear();
         var rms = new List<double>();
-        var sceneAt = SceneClock(scenes, t0);
         for (int pos = 0; pos < mono.Length; pos += chunk)
         {
             int n = Math.Min(chunk, mono.Length - pos);
@@ -199,7 +196,7 @@ public static class ModeSyncBenchTests
                 double s2 = 0;
                 for (int i = a; i < b; i++) s2 += mono[i] * (double)mono[i];
                 rms.Add(b > a ? Math.Sqrt(s2 / (b - a)) : 0);
-                foreach (var L in lanes) DrawFrame(L, engine, t, lastFrame, sceneAt);
+                foreach (var L in lanes) DrawFrame(L, engine, t, lastFrame);
                 evBuf.Clear();
                 engine.Events.Read(ref evCursor, t, evBuf);
                 foreach (var ev in evBuf) AllEvents.Add((ev.T - t0, ev.Kind, ev.Strength));
@@ -211,25 +208,7 @@ public static class ModeSyncBenchTests
         return lanes.Select(L => Score(L, refBeats, odf, rms, seconds)).ToList();
     }
 
-    /// <summary>
-    /// 曲の頭からの秒で決めた場面（scenes）を、分析の時計（t0 から始まる）の場面にする。
-    /// 同じ場面が続く間は同じものを返す（毎コマ作り直さない）
-    /// </summary>
-    internal static Func<double, MusicScene>? SceneClock(Func<double, MusicScene>? scenes, double t0)
-    {
-        if (scenes is null) return null;
-        MusicScene? lastIn = null, lastOut = null;
-        return t =>
-        {
-            var s = scenes(t - t0);
-            if (ReferenceEquals(s, lastIn) && lastOut is not null) return lastOut;
-            lastIn = s;
-            lastOut = double.IsFinite(s.SwitchT) ? s with { SwitchT = s.SwitchT + t0 } : s;
-            return lastOut;
-        };
-    }
-
-    private static void DrawFrame(Lane L, AudioEngine e, double t, double lastT, Func<double, MusicScene>? scenes = null)
+    private static void DrawFrame(Lane L, AudioEngine e, double t, double lastT)
     {
         var input = L.In;
         input.T = t;
@@ -237,7 +216,6 @@ public static class ModeSyncBenchTests
         input.TPrevEval = double.IsNaN(lastT) ? t : lastT;
         input.Dt = double.IsNaN(lastT) ? 1 / Fps : t - lastT;
         input.Beat = e.Beat;
-        input.Scene = scenes?.Invoke(t) ?? e.Scene;
         input.Features = e.Features;
         e.Features.Sample(t, input.Frame);
         input.Events.Clear();

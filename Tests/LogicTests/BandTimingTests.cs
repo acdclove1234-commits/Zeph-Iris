@@ -97,7 +97,7 @@ public static class BandTiming
     /// <summary>光る時刻を測る光り方</summary>
     public static readonly string[] Styles =
     {
-        MusicStyles.BeatHue, MusicStyles.Spectrum, MusicStyles.Meter,
+        MusicStyles.Sparkle,
     };
 
     /// <summary>
@@ -171,7 +171,7 @@ public static class BandTimingTests
     /// </summary>
     public static void TestBeatsStillFlash()
     {
-        foreach (string style in new[] { MusicStyles.BeatHue })
+        foreach (string style in new[] { MusicStyles.Sparkle })
         {
             var f = BandTiming.FlashStats(style);
             T.Info($"{style}: {BandTiming.Summary(f)}");

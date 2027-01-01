@@ -16,9 +16,9 @@
 //     still  … 2 秒の間、見て分かる変化が 1 つもなかった時間の割合（止まって見える）
 //     flash  … 相対輝度が 0.1 以上行き来した回数の、どの 1 秒でもいちばん多い値 ÷ 2（光感受性の目安。3 以下）
 //     blip   … 明るさが 0.08 以上変わって 0.25 秒以内に戻った回数（1 分あたり。「一瞬ちかっとする」の目安）
-//   調べる用: SLOWDEV_STYLES=BeatHue,Ensemble…（光り方）、SLOWDEV_DEVICES=gpu,direct,dram,asrock,strip、SLOWDEV_PAL=Rainbow,Solid、
+//   調べる用: SLOWDEV_STYLES=BeatHue,Sparkle…（光り方）、SLOWDEV_DEVICES=gpu,direct,dram,asrock,strip、SLOWDEV_PAL=Rainbow,Solid、
 //             SLOWDEV_SEC=秒（曲ごとの長さの上限。既定 60）、SLOWDEV_TRACE=光り方:デバイス:秒（その 4 秒の送った色を出す）、
-//             SLOWDEV_UNLOCK=1（テンポをつかんでいないことにする: 拍の予測を渡さない）、SLOWDEV_PROTO=0（設計案の試作 PROTO を外す）、
+//             SLOWDEV_UNLOCK=1（テンポをつかんでいないことにする: 拍の予測を渡さない）、
 //             DIRECT_OPTS=nohold,slowbeat,settle（直接書き込むグラボの描き方・送り方。DirectGpuOptions。none で 6.15.8 まで）
 // Dependencies: .NET 8 (MIT License)
 // See CREDITS.txt for full license details.
@@ -45,8 +45,6 @@ public static class SlowDeviceBenchTests
     {
         public required string Style, DeviceName, Pal;
         public RgbDeviceChannel? Ch;
-        /// <summary>設計案の試作（Ch の代わり）</summary>
-        public SlowEnsembleProto? P;
         public readonly List<(double T, Rgb[] F)> Sends = new();
         public string Label => $"{Style,-9} {DeviceName,-6} {Pal,-7}";
     }
@@ -94,171 +92,6 @@ public static class SlowDeviceBenchTests
             }
         }
         Average(all);
-    }
-
-    /// <summary>
-    /// 遅いデバイス（直接書き込むグラボ・メモリ）の「パーツごとの役割」: 合成した 128 BPM の曲で、見て分かる始まりの多くが拍に乗る。
-    /// 6.15.10 は拍に乗った割合が直接書き込むグラボで 25%・19%（虹・選んだ色）、メモリで 9%。8 分音符のハイハットで高音のパーツが強く光り、
-    /// 強い点滅の制限（1 秒に 3 回）を拍の間の光で使い切って、拍の光が 1 回おきに暗くなっていた（RoleEffect.SlowGridHatGain）。
-    /// 拍ごとに見える始まりがあり、ハイハットでの変化も残り、強い点滅は 1 秒に 3 回まで
-    /// </summary>
-    public static void TestRoleSlowDeviceOnBeat()
-    {
-        const double bpm = 128;
-        var (l, _, beats) = Synth(bpm, 32, (int)bpm);
-        var scores = Run(l, null, beats, Fs, new[] { MusicStyles.Role }, new[] { "direct", "dram" }, new[] { Palettes.Rainbow, Palettes.Solid },
-            protos: false, unlock: false, envOptions: false);
-        double beatRate = bpm / 60;
-        foreach (var sc in scores)
-        {
-            T.Info(Format(sc));
-            T.Check(sc.OnBeat >= 0.5, $"{sc.Label}: 見て分かる始まりの 50% 以上が拍に乗る（{sc.OnBeat * 100:F0}%。6.15.10 は 9〜25%）");
-            T.Check(sc.Starts >= 0.85 * beatRate, $"{sc.Label}: 始まりが拍の数くらいある（{sc.Starts:F2}/s。拍 {beatRate:F2}/s）");
-            T.Check(sc.Vis >= 3 * beatRate, $"{sc.Label}: 拍の間も見て分かる変化がある（{sc.Vis:F2}/s。ハイハットで高音のパーツが変わる）");
-            T.Check(sc.Flash <= 3, $"{sc.Label}: 強い点滅は 1 秒に 3 回まで（{sc.Flash:F1}）");
-        }
-        // 比べる: 刻みの裏のハイハットを弱めないと、拍に乗る割合は 6.15.10 と同じくらい低い
-        try
-        {
-            RoleEffect.GridHatDim = false;
-            foreach (var sc in Run(l, null, beats, Fs, new[] { MusicStyles.Role }, new[] { "direct", "dram" }, new[] { Palettes.Rainbow, Palettes.Solid },
-                protos: false, unlock: false, envOptions: false))
-                T.Info("弱めないとき: " + Format(sc));
-        }
-        finally { RoleEffect.GridHatDim = true; }
-    }
-
-    /// <summary>
-    /// 遅いデバイスの「パーツごとの役割」: ゆっくりした曲（90 BPM）では刻みの裏のハイハットを弱めない（RoleEffect.GridHatMinBpm。
-    /// 拍と刻みの裏を全部光らせても 1 秒に 3 回に収まる）。弱めるのをオフにしたときと、見えている色の並びの数値がまったく同じ。
-    /// 速い曲（174 BPM）は、弱めないときより拍に乗る割合が下がらず、強い点滅は 1 秒に 3 回まで
-    /// （174 BPM のまま拍をつかめば刻みの裏は本当の 8 分音符の裏。半分の 87 BPM でつかんだときは GridHatMinBpm より遅いので弱めない）
-    /// </summary>
-    public static void TestRoleSlowDeviceSlowAndFastTempos()
-    {
-        foreach (double bpm in new[] { 90.0, 174 })
-        {
-            var (l, _, beats) = Synth(bpm, 24, (int)bpm);
-            List<Score> Measure() => Run(l, null, beats, Fs, new[] { MusicStyles.Role }, new[] { "direct", "dram" }, new[] { Palettes.Rainbow },
-                protos: false, unlock: false, envOptions: false);
-            var on = Measure();
-            List<Score> off;
-            try { RoleEffect.GridHatDim = false; off = Measure(); }
-            finally { RoleEffect.GridHatDim = true; }
-            for (int i = 0; i < on.Count; i++)
-            {
-                T.Info($"{bpm:0} BPM " + Format(on[i]));
-                T.Info($"{bpm:0} BPM 弱めないとき: " + Format(off[i]));
-                string label = $"{bpm:0} BPM {on[i].Label}";
-                if (bpm < RoleEffect.GridHatMinBpm)
-                    T.Check(on[i] == off[i], $"{label}: 弱めるのをオフにしたときと同じ（拍に乗る {on[i].OnBeat * 100:F0}% / {off[i].OnBeat * 100:F0}%）");
-                else
-                {
-                    T.Check(on[i].OnBeat >= off[i].OnBeat - 0.01, $"{label}: 拍に乗る割合が、弱めないときより下がらない（{on[i].OnBeat * 100:F0}% / {off[i].OnBeat * 100:F0}%）");
-                    T.Check(on[i].Flash <= 3, $"{label}: 強い点滅は 1 秒に 3 回まで（{on[i].Flash:F1}）");
-                }
-            }
-        }
-    }
-
-    /// <summary>
-    /// 高音のパーツ（RoleEffect）に、テンポをつかんだ状態（拍の頭が 0 秒）でハイハットの出来事を渡し、出来事ごとの明るさの上がりを返す。
-    /// 1/60 秒ごとに描く。キック・拍の光は渡さない（高音のパーツのハイハットの光だけを見る）
-    /// </summary>
-    private static List<(double T, float Rise)> RoleHatRises(double bpm, IEnumerable<double> hats, bool slowDevice = true, bool reduce = true,
-        bool fixedBrightness = false, bool directWrite = true)
-    {
-        var cfg = new RgbConfig { Mode = RgbModes.Music };
-        cfg.Music.ReduceFlashing = reduce;
-        var m = MusicTuning.Resolve(cfg);
-        double p = 60 / bpm;
-        var fx = new RoleEffect(slow: true);
-        var c = new EffectContext
-        {
-            Music = m, Slow = true, SlowDevice = slowDevice, FixedBrightness = fixedBrightness, DirectWrite = directWrite,
-            HasTempo = true, Locked = true, Period = p, Beat = new BeatState(p, 0, 0, 1, true, 0),
-        };
-        c.Frame.Activity = 1;
-        c.Frame.GateOpen = true;
-        fx.Reset(c);
-        var hs = hats.OrderBy(x => x).ToList();
-        var lv = new List<(double T, float V)>();
-        int next = 0;
-        for (int k = 0; k / 60.0 <= hs[^1] + 0.3; k++)
-        {
-            double t = k / 60.0;
-            c.TPrev = c.T;
-            c.T = t;
-            c.Dt = k == 0 ? 0 : 1 / 60f;
-            c.Frame.T = t;
-            c.Events.Clear();
-            while (next < hs.Count && hs[next] <= t) { c.Events.Add(new AudioEvent(next + 1, AudioEventKind.Hat, hs[next], 2f)); next++; }
-            fx.Update(c);
-            lv.Add((t, fx.LevelOf(MusicRole.Treble)));
-        }
-        return hs.Select(h =>
-        {
-            float before = lv.Where(x => x.T < h).Select(x => x.V).DefaultIfEmpty(0).Last();
-            float peak = lv.Where(x => x.T >= h && x.T < h + 0.05).Select(x => x.V).DefaultIfEmpty(0).Max();
-            return (h, peak - before);
-        }).ToList();
-    }
-
-    /// <summary>
-    /// 遅いデバイスの「パーツごとの役割」の高音のパーツ: 128 BPM で 8 分音符の刻みのハイハット（拍の頭と裏）なら、裏の光だけ弱める
-    /// （SlowGridHatGain）。それでも裏のハイハットではっきり明るくなる（高音のパーツはハイハットで光るのが役割）。
-    /// 弱めないもの: 刻みに乗っていない高音（ゲームのクリック音など）、テンポと合わない刻み（曲が変わった直後の、前の曲の拍の予測のまま）、
-    /// 90 BPM の刻みと 16 分音符の位置のクリック、半分にしてつかんだテンポ（87 BPM）の本当の 8 分音符、「激しい点滅を抑える」がオフ、
-    /// 更新の速いデバイス、明るさを変えないグラボ
-    /// </summary>
-    public static void TestRoleGridHatDimming()
-    {
-        const double bpm = 128, p = 60 / bpm;
-        // 弱めるのをオフにしたときの上がり（比べる相手）
-        static List<(double T, float Rise)> Plain(Func<List<(double T, float Rise)>> f)
-        {
-            try { RoleEffect.GridHatDim = false; return f(); }
-            finally { RoleEffect.GridHatDim = true; }
-        }
-
-        var eighths = Enumerable.Range(4, 16).Select(k => k * p / 2).ToList();
-        var r = RoleHatRises(bpm, eighths);
-        var r0 = Plain(() => RoleHatRises(bpm, eighths));
-        float on = r.Where((_, i) => i % 2 == 0).Average(x => x.Rise), off = r.Where((_, i) => i % 2 == 1).Average(x => x.Rise);
-        float off0 = r0.Where((_, i) => i % 2 == 1).Average(x => x.Rise);
-        T.Info($"128 BPM 8 分音符: 拍の頭 {on:F3}、裏 {off:F3}（弱めないと {off0:F3}）");
-        T.Check(off <= 0.7f * off0, "刻みの裏のハイハットは弱く光る");
-        T.Check(off >= 0.35f * off0 && off >= 0.1f, "それでも刻みの裏のハイハットで高音のパーツがはっきり明るくなる（0.1 以上）");
-        T.Check(on >= 0.95f * off0, "拍の頭のハイハットは弱めない");
-
-        // 裏だけのハイハット（拍の頭にはない）も、曲の刻み
-        var offs = Enumerable.Range(2, 8).Select(k => k * p + p / 2).ToList();
-        var ro = RoleHatRises(bpm, offs);
-        var ro0 = Plain(() => RoleHatRises(bpm, offs));
-        T.Check(ro.Skip(1).Zip(ro0.Skip(1)).All(x => x.First.Rise <= 0.7f * x.Second.Rise), "裏だけのハイハットも弱く光る");
-
-        // 弱めないもの: 弱めるのをオフにしたときとまったく同じ上がり
-        void Same(string name, double b, List<double> hats, bool slowDevice = true, bool reduce = true, bool fixedBrightness = false, bool directWrite = true)
-        {
-            var a = RoleHatRises(b, hats, slowDevice, reduce, fixedBrightness, directWrite);
-            var a0 = Plain(() => RoleHatRises(b, hats, slowDevice, reduce, fixedBrightness, directWrite));
-            float worst = a.Zip(a0).Min(x => x.First.Rise - x.Second.Rise);
-            T.Check(a.Zip(a0).All(x => x.First.Rise == x.Second.Rise), $"{name}: 弱めない（弱めないときとの差 {worst:F4}。いちばん小さい上がり {a.Min(x => x.Rise):F3}）");
-        }
-        // 刻みに乗っていないクリック音（拍の頭のハイハットの 0.6 拍あと）
-        var beatsOnly = Enumerable.Range(2, 8).Select(k => k * p).ToList();
-        Same("128 BPM の拍の頭のハイハットと、刻みに乗っていないクリック", bpm, beatsOnly.Concat(beatsOnly.Select(x => x + 0.6 * p)).ToList());
-        // テンポと合わない刻み（96 BPM の 8 分音符。拍の予測は 128 BPM のまま: 曲が変わった直後）
-        Same("拍の予測とテンポの合わない刻み", bpm, Enumerable.Range(0, 12).Select(k => 1.1 + k * 60 / 96.0 / 2).ToList());
-        // 90 BPM の 8 分音符の刻みと、16 分音符の位置のクリック（1 秒に 3 回に収まる）
-        double p90 = 60 / 90.0;
-        Same("90 BPM の刻みと 16 分音符の位置のクリック", 90,
-            Enumerable.Range(4, 12).Select(k => k * p90 / 2).Concat(Enumerable.Range(2, 6).Select(k => k * p90 + 0.75 * p90)).ToList());
-        // 半分にしてつかんだテンポ（174 BPM の曲を 87 BPM で）: 予測の裏は本当の拍
-        Same("半分にしてつかんだテンポの曲の 8 分音符", 87, Enumerable.Range(6, 16).Select(k => k * 60 / 174.0 / 2).ToList());
-        Same("「激しい点滅を抑える」がオフ", bpm, eighths, reduce: false);
-        Same("更新の速いデバイス", bpm, eighths, slowDevice: false, directWrite: false);
-        Same("明るさを変えないグラボ", bpm, eighths, fixedBrightness: true, directWrite: false);
     }
 
     public static void TestSlowDeviceWavBench()
@@ -309,16 +142,16 @@ public static class SlowDeviceBenchTests
     /// r が null ならモノラル。beats は物差しの拍（曲の頭からの秒）。fs は音のサンプリング周波数（アプリと同じに、そのまま AudioEngine に 10 ミリ秒ずつ渡す）
     /// </summary>
     private static List<Score> Run(float[] l, float[]? r, List<double> beats, int fs) =>
-        Run(l, r, beats, fs, List("SLOWDEV_STYLES", string.Join(",", MusicStyles.All)), List("SLOWDEV_DEVICES", "gpu,direct,dram"),
-            List("SLOWDEV_PAL", $"{Palettes.Rainbow},{Palettes.Solid}"), protos: Environment.GetEnvironmentVariable("SLOWDEV_PROTO") != "0",
+        Run(l, r, beats, fs, List("SLOWDEV_STYLES", string.Join(",", new[] { MusicStyles.Sparkle })), List("SLOWDEV_DEVICES", "gpu,direct,dram"),
+            List("SLOWDEV_PAL", $"{Palettes.Rainbow},{Palettes.Solid}"),
             unlock: Environment.GetEnvironmentVariable("SLOWDEV_UNLOCK") == "1", envOptions: true);
 
     /// <summary>
-    /// Run と同じ（光り方・デバイス・パレットを引数で選ぶ）。protos = 設計案の試作 PROTO も測る、unlock = 拍の予測を渡さない、
+    /// Run と同じ（光り方・デバイス・パレットを引数で選ぶ）。unlock = 拍の予測を渡さない、
     /// envOptions = 直接書き込むグラボの描き方・送り方を環境変数 DIRECT_OPTS で変えてよい（判定のテストは false: いつも製品の既定）
     /// </summary>
     private static List<Score> Run(float[] l, float[]? r, List<double> beats, int fs, string[] styles, string[] devices, string[] pals,
-        bool protos, bool unlock, bool envOptions)
+        bool unlock, bool envOptions)
     {
         var lanes = new List<Lane>();
         foreach (var dn in devices)
@@ -327,23 +160,11 @@ public static class SlowDeviceBenchTests
                 {
                     var dev = DeviceOf(dn);
                     var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = st, Brightness = 100, StaticColor = "#6A00FF" };
-                    var music = ResolvedMusic.Default with { Effect = st, Palette = pal };
+                    var music = ResolvedMusic.Default with { Palette = pal };
                     var ch = new RgbDeviceChannel(dev, T0) { SharedColor = new SharedColor() };
                     ch.Configure(cfg, music, new RgbDeviceSettings { Name = dev.Name }, false);
                     lanes.Add(new Lane { Style = st, DeviceName = dn, Pal = pal, Ch = ch });
                 }
-        // 設計案の試作（SLOWDEV_PROTO=0 で外す）: 遅いデバイスの「楽器で光る」。SLOWDEV_PROTO_TUNE=ふくらみの大きさ,時定数,最小の間隔 で試せる
-        if (protos && Environment.GetEnvironmentVariable("SLOWDEV_PROTO_TUNE") is { Length: > 0 } tune && tune.Split(",") is [var ta, var tt, var tg])
-        {
-            var ic = System.Globalization.CultureInfo.InvariantCulture;
-            SlowEnsembleProto.SwellAmp = double.Parse(ta, ic);
-            SlowEnsembleProto.SwellTauSec = double.Parse(tt, ic);
-            SlowEnsembleProto.SwellGapSec = double.Parse(tg, ic);
-        }
-        if (protos)
-            foreach (var dn in devices.Where(d => d is "gpu" or "direct" or "dram"))
-                foreach (var pal in pals)
-                    lanes.Add(new Lane { Style = "PROTO", DeviceName = dn, Pal = pal, P = new SlowEnsembleProto(DeviceOf(dn), pal) });
 
         var e = new AudioEngine(fs) { Settings = MusicTuning.EngineSettings(new RgbConfig { Mode = RgbModes.Music }) };
         if (envOptions) DirectGpuOptions.Apply();
@@ -372,11 +193,6 @@ public static class SlowDeviceBenchTests
             var beatIn = unlock ? BeatState.None : e.Beat;
             foreach (var L in lanes)
             {
-                if (L.P is { } proto)
-                {
-                    if (proto.Step(t, e, beatIn) is { } frame) L.Sends.Add((sec + proto.LatencySec, frame));
-                    continue;
-                }
                 var ch = L.Ch!;
                 ch.Prepare(t, Tick, e.Features, e.Events, beatIn, null, false, false);
                 if (!ch.Render()) continue;
@@ -593,185 +409,5 @@ public static class SlowDeviceBenchTests
             else br.ReadBytes(size);
         }
         return (Array.Empty<float>(), Array.Empty<float>(), fs);
-    }
-}
-
-
-/// <summary>
-/// 設計案の試作: 遅いデバイス（直接書き込むグラボ・メモリ・OpenRGB のグラボ）の「楽器で光る」。製品のコードではない（測るためだけ）。
-///   明るさ（明るさを変えてよいデバイス）: 下地 I = 0.42 + 0.22·Section + 0.12·歌 + 0.08·ギター鍵盤 + 0.06·パッド·呼吸（上がる 0.6 秒・下がる 1.5 秒）、
-///     拍のふくらみ: 拍（テンポをつかんでいれば予測した拍、なければキック・スネア・強い立ち上がり）で SwellAmp だけ上げ、τ SwellTauSec で戻す。
-///     ふくらみの間は SwellGapSec 以上あける（1 秒に 2.4 回まで）
-///   色: 単色は選んだ色だけ（明るさだけ）。ほかは、目立つ楽器（歌・パッド・ギター鍵盤・金管・ベース・ドラム）の色（RoleEffect.OffsetOf の位置）。
-///     目立つ楽器は DomRatio 倍以上で DomHoldSec 続いたら替え、DomFadeSec かけて移る（OpenRGB のグラボは、次の拍で一度に替える）
-///   OpenRGB のグラボ（明るさ一定）: 拍で白へ LowWriteWhite 寄せて LowWriteHoldSec 保ち、一度に戻す（1 拍 2 回の書き込み）
-/// </summary>
-public sealed class SlowEnsembleProto
-{
-    public static double SwellAmp = 0.20, SwellTauSec = 0.35, SwellGapSec = 0.42, DomHoldSec = 2.0, DomFadeSec = 1.5, DomRatio = 1.25;
-    public static float LowWriteWhite = 0.22f;
-    public static double LowWriteHoldSec = 0.18;
-    private readonly RgbDevice _dev;
-    private readonly bool _mono, _lowWrite;
-    private readonly ColorPalette _pal;
-    private readonly double _interval;
-    private readonly int _threshold;
-    private readonly float _f0;
-    public double LatencySec { get; }
-    private readonly SendScheduler _sched = new();
-    private readonly BeatCrossing _cross = new();
-    private readonly SectionMeter _section = new();
-    private readonly AudioFrame _f = new();
-    private readonly List<AudioEvent> _ev = new();
-    private long _cursor;
-    private double _lastEval = double.NaN, _lastT = double.NaN;
-    private float _base, _vocal, _pad, _harm, _brass, _bass, _drums;
-    private double _breath;
-    private double _accT = double.NegativeInfinity, _lastDrumT = double.NegativeInfinity;
-    private float _accA;
-    private int _dom = -1, _cand = -1;
-    private double _candT;
-    private Lab _col, _from, _to;
-    private double _fadeT = double.NegativeInfinity;
-    private Rgb[] _sent = Array.Empty<Rgb>();
-    private bool _hasSent, _holdSent;
-
-    /// <summary>層の色の位置: 0 歌、1 パッド、2 ギター・鍵盤、3 金管、4 ベース、5 ドラム</summary>
-    private static readonly double[] Offsets = { RoleEffect.OffsetOf(MusicRole.Vocal), RoleEffect.OffsetOf(MusicRole.Pad), RoleEffect.OffsetOf(MusicRole.Harmony),
-        RoleEffect.OffsetOf(MusicRole.Vocal), RoleEffect.OffsetOf(MusicRole.BassLine), RoleEffect.OffsetOf(MusicRole.Kick) };
-
-    public SlowEnsembleProto(RgbDevice dev, string palette)
-    {
-        _dev = dev;
-        _mono = palette == Palettes.Solid;
-        _pal = ColorPalette.Get(palette, "#6A00FF");
-        _lowWrite = dev.IsLowWrite;
-        var s = new RgbDeviceSettings { Name = dev.Name };
-        _interval = 1.0 / RgbDeviceChannel.MaxFpsFor(dev, s);
-        _threshold = dev.IsFlickerProne ? RgbDeviceChannel.FlickerProneChangeThreshold : dev.IsGpu ? RgbDeviceChannel.GpuChangeThreshold
-            : dev.IsSlow ? RgbDeviceChannel.SlowChangeThreshold : 0;
-        // 直接書き込むグラボは、書き込みにかかる時間（約 35 ミリ秒）+ 1
-        LatencySec = (dev.DirectGpu ? 36 : RgbDeviceChannel.LatencyFor(dev, s)) / 1000.0;
-        double floor = dev.IsSlow ? Math.Max(ResolvedMusic.Default.MinBrightness, DeviceRenderer.SlowMinBrightness) : ResolvedMusic.Default.MinBrightness;
-        _f0 = OutputStage.Floor(floor, true);
-        _col = _from = _to = _pal.LabAt(_mono ? 0 : Offsets[5]);
-    }
-
-    private static float Span01(float x, float from, float span) => Math.Clamp((x - from) / span, 0f, 1f);
-
-    /// <summary>1 コマ（1/60 秒）。送るなら LED の値を返す</summary>
-    public Rgb[]? Step(double t, AudioEngine e, BeatState beat)
-    {
-        double tEval = t + LatencySec;
-        double t0 = double.IsNaN(_lastEval) ? tEval : _lastEval;
-        float dt = double.IsNaN(_lastT) ? 1 / 60f : (float)(t - _lastT);
-        _lastEval = tEval;
-        _lastT = t;
-        if (!e.Features.Sample(tEval, _f)) _f.Clear();
-        _ev.Clear();
-        e.Events.Read(ref _cursor, tEval, _ev);
-        // beat: e.Beat（SLOWDEV_UNLOCK=1 なら BeatState.None = テンポをつかんでいない）
-        bool locked = beat.Locked;
-        bool cue = _cross.Step(beat, locked, t0, tEval, out double bt);
-        float section = _section.Update(_f, dt);
-
-        // 楽器の大きさ（EnsembleEffect と同じ手がかり・幅）
-        _vocal = EffectContext.Follow(_vocal, Span01(_f.Vocal, EnsembleEffect.TextureFrom, EnsembleEffect.TextureSpan), dt, 0.25, 0.8);
-        _pad = EffectContext.Follow(_pad, Span01(_f.Pad, EnsembleEffect.TextureFrom, EnsembleEffect.TextureSpan), dt, 0.6, 1.2);
-        _harm = EffectContext.Follow(_harm, Span01(_f.GuitarKeys, EnsembleEffect.GuitarFrom, EnsembleEffect.GuitarSpan), dt, 0.08, 0.3);
-        _brass = EffectContext.Follow(_brass, Span01(_f.Brass, EnsembleEffect.TextureFrom, EnsembleEffect.TextureSpan), dt, 0.3, 0.8);
-        _bass = EffectContext.Follow(_bass, Span01(_f.BassLevel, EnsembleEffect.BassFrom, EnsembleEffect.BassSpan), dt, 0.08, 0.35);
-        float active = _f.Activity > 0.3f ? 1f : 0f;
-        _breath += dt / 4.0;
-        float breath = 0.5f + 0.5f * (float)Math.Sin(2 * Math.PI * _breath);
-
-        // 拍のふくらみ: テンポをつかんでいれば予測した拍、なければキック・スネア（ドラムがなければ強い立ち上がり）
-        double accT = double.NaN;
-        float accS = 0;
-        if (locked && cue) { accT = bt; accS = 1f; }
-        foreach (var ev in _ev)
-        {
-            bool drum = ev.Kind is AudioEventKind.Kick or AudioEventKind.Snare;
-            if (drum) _lastDrumT = Math.Max(_lastDrumT, ev.T);
-            if (locked) continue;
-            bool use = drum || (ev.Kind == AudioEventKind.Onset && ev.Strength >= 1.5f && ev.T - _lastDrumT > 1.5);
-            if (use && (double.IsNaN(accT) || ev.T < accT))
-            {
-                accT = ev.T;
-                accS = Math.Clamp(0.6f + 0.25f * (ev.Strength - 1), 0.6f, 1f) * (ev.Kind == AudioEventKind.Snare ? 0.8f : 1f);
-            }
-        }
-        bool accent = false;
-        if (!double.IsNaN(accT) && accT - _accT >= SwellGapSec && active > 0)
-        {
-            _accT = accT;
-            _accA = accS;
-            accent = true;
-            _holdSent = false;
-            if (!locked) _sched.Latch();
-        }
-        _drums = EffectContext.Follow(_drums, tEval - _lastDrumT < 1.5 ? 1f : 0f, dt, 0.3, 1.5);
-        double age = Math.Max(0, tEval - _accT);
-        float env = (float)(_accA * Math.Exp(-age / SwellTauSec));
-
-        float target = active * (0.42f + 0.22f * section + 0.12f * _vocal + 0.08f * _harm + 0.06f * _pad * breath);
-        _base = EffectContext.Follow(_base, Math.Clamp(target, 0, 0.78f), dt, 0.6, 1.5);
-        float I = Math.Clamp(_base + (float)SwellAmp * env * active, 0, 1);
-
-        // 目立つ楽器の色
-        if (!_mono)
-        {
-            float[] lv = { _vocal, _pad, _harm, _brass, 0.8f * _bass, 0.7f * _drums };
-            int best = 0;
-            for (int k = 1; k < lv.Length; k++) if (lv[k] > lv[best]) best = k;
-            if (_dom < 0) { _dom = best; _col = _from = _to = _pal.LabAt(Offsets[best]); }
-            else if (best != _dom && lv[best] > DomRatio * lv[_dom] + 0.02f)
-            {
-                if (best != _cand) { _cand = best; _candT = tEval; }
-                else if (tEval - _candT >= DomHoldSec && (!_lowWrite || accent))
-                {
-                    _dom = best;
-                    _cand = -1;
-                    _from = _col;
-                    _to = _pal.LabAt(Offsets[best]);
-                    if (best == 3) _to = Lab.Lerp(_to, Lab.White, 0.2f);
-                    _fadeT = _lowWrite ? double.NegativeInfinity : tEval;
-                    if (_lowWrite) _col = _to;
-                }
-            }
-            else _cand = -1;
-            if (!_lowWrite && double.IsFinite(_fadeT))
-            {
-                float u = (float)Math.Clamp((tEval - _fadeT) / DomFadeSec, 0, 1);
-                u = u * u * (3 - 2 * u);
-                _col = Lab.Lerp(_from, _to, u);
-            }
-        }
-        LinColor light;
-        bool hold = _lowWrite && tEval - _accT < LowWriteHoldSec && active > 0;
-        if (_lowWrite)
-        {
-            // 明るさは一定。拍で白へ寄せて、LowWriteHoldSec 後に一度に戻す
-            light = OkLab.ToLed(hold ? Lab.Lerp(_col, Lab.White, LowWriteWhite * _accA) : _col, true);
-        }
-        else light = OkLab.ToLed(_col, true) * OutputStage.Ilin(I, _f0, true);
-
-        var frame = new Rgb[_dev.LedCount];
-        var code = new Rgb((byte)Math.Round(255 * Math.Clamp(light.R, 0, 1)), (byte)Math.Round(255 * Math.Clamp(light.G, 0, 1)), (byte)Math.Round(255 * Math.Clamp(light.B, 0, 1)));
-        Array.Fill(frame, code);
-
-        // 送る（本物と同じ: いつもの間隔・テンポをつかんでいれば拍の頭・ふくらみの瞬間は早めに。小さな変化は送らない）
-        double next = locked && beat.HasTempo ? beat.NextBeatAfter(tEval) - tEval : double.PositiveInfinity;
-        // 白へ寄せた色から戻すのは、ふくらみの後の最初の送れる機会（差が小さくても送る）
-        bool back = _lowWrite && !hold && !_holdSent && double.IsFinite(_accT);
-        if (back) _sched.Latch();
-        var reason = _sched.Decide(t, 1 / 60.0, _interval, locked && cue, next);
-        if (reason == SendReason.None) return null;
-        if (_hasSent && RgbDeviceChannel.Similar(_sent, frame, _threshold) && !accent && !back) return null;
-        if (back) _holdSent = true;
-        _sched.Commit(t, 1 / 60.0, _interval, reason);
-        _sent = frame;
-        _hasSent = true;
-        return frame;
     }
 }

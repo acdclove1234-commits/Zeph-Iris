@@ -21,15 +21,11 @@ public static class ColorStepTimingTests
         public readonly BeatDriver Driver = new();
         public double T;
 
-        /// <param name="style">
-        /// 全体の光り方。ふつうは拍の数で色を進める光り方（波紋）。「ビートで色替え」は、テンポをつかんでいても拍に乗ったキックで色を進める
-        /// （TestBeatHueStepsOnKicksNotOnTheGrid）
-        /// </param>
-        public Lane(BeatState beat, string intensity, SharedColor? shared, string style = MusicStyles.Ripple)
+        public Lane(BeatState beat, string intensity, SharedColor? shared)
         {
             var cfg = new RgbConfig { Mode = RgbModes.Music };
             MusicTuning.ApplyIntensity(cfg.Music, intensity);
-            C.Music = MusicTuning.Resolve(cfg) with { Effect = style };
+            C.Music = MusicTuning.Resolve(cfg);
             C.Beat = beat;
             C.Shared = shared;
             C.Color.Reset();
@@ -52,11 +48,19 @@ public static class ColorStepTimingTests
         }
     }
 
+    /// <summary>色を拍の数で進めて（テンポを手で決めたとき・ドラムのない曲と同じ。BeatDriver.HitSteps = false）調べる</summary>
+    private static void OnTheGrid(Action test)
+    {
+        BeatDriver.HitSteps = false;
+        try { test(); }
+        finally { BeatDriver.HitSteps = true; }
+    }
+
     /// <summary>
     /// テンポをつかんでいるとき: 色を進める拍では、拍の頭のコマでもうクロスフェードが終わっている（ビートの光が新しい色で光る）。
     /// 6.15.8 までは拍の頭から切り替え始めたので、光のいちばん明るいところが前の色・途中の色だった
     /// </summary>
-    public static void TestLockedColourStepIsDoneOnTheBeat()
+    public static void TestLockedColourStepIsDoneOnTheBeat() => OnTheGrid(() =>
     {
         foreach (var intensity in new[] { Intensities.Subtle, Intensities.Moderate, Intensities.High })
         foreach (bool shared in new[] { false, true })
@@ -91,7 +95,7 @@ public static class ColorStepTimingTests
             }
             finally { BeatDriver.PreFade = true; }
         }
-    }
+    });
 
     /// <summary>
     /// 色を共有する 2 台で、拍の前から切り替え始める時間（クロスフェード）が違っても、共有の色は 1 拍で 1 回だけ進む。
@@ -99,7 +103,7 @@ public static class ColorStepTimingTests
     /// 以前は「切り替え始めた時刻」で同じ拍かを比べていたので、差が 0.15 秒以上あると同じ拍で 2 回進め、
     /// 速いデバイスが拍の頭でもう一度クロスフェードし直していた（色替えの途中で光る）
     /// </summary>
-    public static void TestSharedColourStepsOnceWithMixedDevices()
+    public static void TestSharedColourStepsOnceWithMixedDevices() => OnTheGrid(() =>
     {
         var setups = new (string Intensity, string Kind)[]
         {
@@ -125,7 +129,7 @@ public static class ColorStepTimingTests
             T.Check(s1 > b1 + 1 && m1 > 0, $"(reference) keyed on the fade start: Subtle strip + nofade lane stepped twice per beat ({s1} steps, {b1} step beats, {m1} mid-fade)");
         }
         finally { SharedColor.KeyOnBeat = true; }
-    }
+    });
 
     /// <summary>2 台で 12 秒（120 BPM・テンポをつかんでいる）: 共有の色が進んだ回数・色を進める拍の数・速いデバイスが拍の頭で切り替え途中だった拍・色がそろっていなかった拍</summary>
     private static (int Steps, int StepBeats, int MidFade, int Apart) MixedLanes(string intensity, string kind, bool otherFirst)
@@ -158,7 +162,7 @@ public static class ColorStepTimingTests
     /// 拍の前に切り替え始めたあとで、テンポの予測がその拍を 0.15 秒以上後ろへ動かしても、同じ拍でもう一度は進めない
     /// （同じ拍かを固定の 0.15 秒で比べていたので、遅い曲で予測が動くと 1 拍で 2 回進めていた。いまは半拍で比べる。BeatCrossing と同じ）
     /// </summary>
-    public static void TestPhaseShiftAfterPreFadeDoesNotStepTwice()
+    public static void TestPhaseShiftAfterPreFadeDoesNotStepTwice() => OnTheGrid(() =>
     {
         foreach (double bpm in new[] { 88.0, 120.0 })
         foreach (bool useShared in new[] { false, true })
@@ -176,7 +180,7 @@ public static class ColorStepTimingTests
             T.Check(s1 >= c1 + n1 - 1, $"(reference) a fixed 0.15 s window: one extra step per shift ({s1} steps, {c1} beats, {n1} shifts)");
         }
         finally { BeatDriver.HalfBeatSame = true; }
-    }
+    });
 
     /// <summary>強さ「強め」の 1 台で 20 秒: 4 拍に 1 回、拍の前に切り替え始めたあとで予測を 0.17 秒後ろへ動かす。色を進めた回数・拍の数・動かした回数</summary>
     private static (int Steps, int Crossings, int Shifts) ShiftedLane(double bpm, bool useShared)
@@ -244,9 +248,9 @@ public static class ColorStepTimingTests
         const double P = 0.5, B0 = 0.25;
         var beat = new BeatState(P, B0, 0, 0.9, true, 0);
         SharedColor? shared = kind == "alone" ? null : new SharedColor();
-        var fast = new Lane(beat, Intensities.Moderate, shared, MusicStyles.BeatHue);
+        var fast = new Lane(beat, Intensities.Moderate, shared);
         Lane? slow = null;
-        if (kind == "shared+slow") { slow = new Lane(beat, Intensities.Moderate, shared, MusicStyles.BeatHue); slow.C.Slow = true; }
+        if (kind == "shared+slow") { slow = new Lane(beat, Intensities.Moderate, shared); slow.C.Slow = true; }
         // キック: 1〜8 秒と 14 秒からは拍の 5 ms 後、8〜11 秒は裏拍だけ
         var kicks = new List<double>();
         for (int k = 0; B0 + k * P < 18; k++)
@@ -332,7 +336,7 @@ public static class ColorStepTimingTests
     /// <summary>クロスフェードの途中で次の色へ進めても、その時刻の色はそのまま（途中の色から次の色へ切り替える）</summary>
     public static void TestColorFadeRestepKeepsTheShownColour()
     {
-        PaletteView pal = ColorPalette.Get(Palettes.Rainbow, null);
+        ColorPalette pal = ColorPalette.Get(Palettes.Rainbow, null);
         // 拍ごと（0.25〜0.5 秒ごと）に、0.5 秒のクロスフェード（強さ「控えめ」）で進める: いつも前の切り替えの途中
         var fade = new ColorFade();
         double worst = Restep(fade, pal, 0.25, 0.5, 0.5, 60);
@@ -346,7 +350,7 @@ public static class ColorStepTimingTests
     }
 
     /// <summary>ランダムな間隔（gapMin〜gapMax 秒）で n 回進め、進める直前と直後の色の差の最大（OKLab）を返す</summary>
-    private static double Restep(ColorFade fade, in PaletteView pal, double gapMin, double gapMax, double dur, int n)
+    private static double Restep(ColorFade fade, in ColorPalette pal, double gapMin, double gapMax, double dur, int n)
     {
         fade.Reset(0);
         var rng = new Random(3);

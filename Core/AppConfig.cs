@@ -31,6 +31,7 @@ public sealed class AppConfig : ObservableObject
     private static readonly HashSet<string> RemovedKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         "AutoDevicePhotos", "DevicePhotoSearchedAt", "DevicePhotoSearched",
+        "Advisor",   // AI 冷却アドバイザー（6.16.0 で削除）
     };
 
     private bool _dryRun;
@@ -69,7 +70,6 @@ public sealed class AppConfig : ObservableObject
     /// <summary>見た目（テーマ・アクセント色・フォント・文字の大きさ）</summary>
     public AppearanceConfig Appearance { get; set; } = new();
     public QuickConfig Quick { get; set; } = new();
-    public AdvisorConfig Advisor { get; set; } = new();
     public WebConfig Web { get; set; } = new();
     /// <summary>終了時に、起動したときの電源プランへ戻す</summary>
     public bool RestorePowerPlanOnExit { get; set; } = true;
@@ -123,6 +123,12 @@ public sealed class AppConfig : ObservableObject
     public CalibrationResult? FindCalibration(string controlId)
         => Calibrations.FirstOrDefault(c => string.Equals(c.ControlId, controlId, StringComparison.OrdinalIgnoreCase));
 
+    private static void DropKeys(Dictionary<string, JsonElement>? extra, HashSet<string> removed)
+    {
+        if (extra is null) return;
+        foreach (var key in extra.Keys.Where(removed.Contains).ToList()) extra.Remove(key);
+    }
+
     /// <summary>範囲外の値を安全な範囲に丸め、古い形式を移行する（例外は投げず、壊れた設定でも起動できるようにする）</summary>
     public void Normalize()
     {
@@ -134,19 +140,18 @@ public sealed class AppConfig : ObservableObject
         Calibrations ??= new();
         DashboardCards ??= new();
         DeviceImages ??= new();
-        // 前の版の、ネットで写真を探す設定（もう使わない）は、知らない項目として残さずに捨てる
-        if (Extra is not null)
-            foreach (var key in Extra.Keys.Where(k => RemovedKeys.Contains(k)).ToList()) Extra.Remove(key);
+        // 前の版の、なくした機能の設定は、知らない項目として残さずに捨てる
+        DropKeys(Extra, RemovedKeys);
         Widget ??= new();
         Appearance ??= new();
         Appearance.Normalize();
         Quick ??= new();
-        Advisor ??= new();
         Web ??= new();
         Safety ??= new();
         Notify ??= new();
         Energy ??= new();
         Rgb ??= new();
+        DropKeys(Rgb.Extra, RgbConfig.RemovedKeys);
         Maintenance ??= new();
         Update ??= new();
         KnownDevices ??= new();
@@ -229,7 +234,6 @@ public sealed class AppConfig : ObservableObject
         Web ??= new();
         // 鍵が空・短すぎるときは作り直す（空の鍵では誰でも入れてしまうため）
         if (string.IsNullOrWhiteSpace(Web.Token) || Web.Token.Trim().Length < WebServer.MinTokenLength) Web.Token = WebConfig.NewToken();
-        if (string.IsNullOrWhiteSpace(Advisor.OllamaUrl)) Advisor.OllamaUrl = "http://localhost:11434";
         Safety.Normalize();
         Energy.PricePerKwh = Math.Clamp(Energy.PricePerKwh, 0, 200);
         Energy.BaseWatts = Math.Clamp(Energy.BaseWatts, 0, 1000);
@@ -241,7 +245,6 @@ public sealed class AppConfig : ObservableObject
         Rgb.Brightness = Math.Clamp(Rgb.Brightness, 10, 100);
         Rgb.Sensitivity = Math.Clamp(Rgb.Sensitivity, 0.5, 3);
         Rgb.Music ??= new();
-        bool knownPreset = MusicPresets.All.Contains(Rgb.Music.Preset);
         Rgb.Music.Normalize();
         Rgb.DeviceSettings ??= new();
         Rgb.DeviceSettings.RemoveAll(d => d is null || string.IsNullOrEmpty(d.Name));
@@ -253,13 +256,14 @@ public sealed class AppConfig : ObservableObject
         Rgb.DeviceSettings = Rgb.DeviceSettings.GroupBy(d => d.Name).Select(g => g.Last()).ToList();
         Rgb.Devices ??= new();
         Rgb.SwapRedGreen ??= new();
-        // なくした光り方（パルス・ストロボ・ミックス・エナジー）は置き換え先に、知らない名前は「ビートで色替え」にする。
-        // 置き換えたときと、なくしたプリセット（「映画・ゲーム」など）のときは、光り方・強さ・色・反応のしかたの値はそのままで、
-        // プリセットは同じ組み合わせのものがあればそれ、なければ「カスタム」にする
-        string savedStyle = Rgb.MusicStyle;
-        Rgb.MusicStyle = MusicStyles.Normalize(savedStyle);
-        if (MusicStyles.Replacement(savedStyle) is not null || !knownPreset)
-            Rgb.Music.Preset = MusicTuning.MatchingPreset(Rgb) ?? MusicPresets.Custom;
+        // 光り方は 1 つだけなので、以前の版で選んでいた光り方はどれもそれにする（下）。強さ・色・反応のしかたの値はそのまま
+        // 6.15.13 までに全体の光り方を選び直していたら、残っているムードへの移行をやめる（ApplyPendingMood と同じ判断）
+        if (Rgb.PendingMood is { MusicStyle: { } was } pending)
+        {
+            if (was != Rgb.MusicStyle) pending.OtherDevices = false;
+            pending.MusicStyle = null;
+        }
+        Rgb.MusicStyle = MusicStyles.Sparkle;
         if (Rgb.OnStop is not (RgbStopBehaviors.Off or RgbStopBehaviors.Static or RgbStopBehaviors.Keep)) Rgb.OnStop = RgbStopBehaviors.Off;
         if (string.IsNullOrWhiteSpace(Notify.NtfyServer)) Notify.NtfyServer = "https://ntfy.sh";
         if (string.IsNullOrWhiteSpace(Notify.NtfyTopic)) Notify.NtfyTopic = NotifyConfig.NewTopic();
@@ -269,11 +273,10 @@ public sealed class AppConfig : ObservableObject
     /// <summary>
     /// 6.15.10 までの音楽連動の「ムード」を、音に反応しない光り方「ムード」（RgbModes）にする。どの部分も 6.15.10 と同じ色の組み合わせで光らせる。
     /// ただしグラボは、音に反応しない光り方を止まった色にする（DeviceRenderer.TimeFor。「虹・呼吸も動かす」をオンにすれば動く。ちかちかしやすいグラボは動かさない）。
-    /// 6.15.10 では、グラボのムードはゆっくり色が変わり、ちかちかしやすいグラボの「自動」は「ビートで色替え」だった。ここでは合わせない
+    /// 6.15.10 では、グラボのムードはゆっくり色が変わり、ちかちかしやすいグラボの「自動」は音に合わせて色が変わった。ここでは合わせない
     /// （設定を読むときは、どのデバイスがグラボか分からない。「虹・呼吸も動かす」を勝手にオンにすると、虹・呼吸まで変わる）。
     ///   ・全体が音楽連動でない: デバイス・ゾーンの音楽の光り方は使われていなかった。「自動」にする（あとで Normalize がする）
     ///   ・全体がムードで、ほかの音楽の光り方で光る部分がない: 全体の光り方をムードにする
-    ///     （音楽の光り方は、あとで MusicStyles.Replacement の置き換え先にする）
     ///   ・それ以外: 全体は音楽連動のまま。ムードで光っていたデバイス・ゾーン・ファンごとの部分に、光り方の上書き「ムード」を付ける
     ///     （音楽に反応する部分があるデバイスは、デバイスではなくゾーンに付ける）。
     ///     設定のないデバイス・ゾーンは名前がまだ分からないので PendingMood に残し、見つかったときに ApplyPendingMood が付ける
@@ -297,7 +300,7 @@ public sealed class AppConfig : ObservableObject
         {
             if (d is null || !IsFree(d.LightMode)) continue;
             string? look = OldLook(d.Effect, null, global, zone: false);
-            if (look is null) d.Effect = KeepMusic(d.Effect, global);
+            if (look is null) d.Effect = EffectCatalog.Auto;
             else
             {
                 d.Effect = EffectCatalog.Auto;
@@ -319,17 +322,18 @@ public sealed class AppConfig : ObservableObject
             {
                 if (z is null || parts.Contains(z.Name ?? "") || !IsFree(z.LightMode)) continue;
                 string? zl = OldLook(z.Effect, look, global, zone: true);
-                if (zl is null) z.Effect = KeepMusic(z.Effect, global);
-                bool partMusic = false;
+                if (zl is null) z.Effect = KeepMusic(z.Effect);
+                // 音楽に反応していた部分（値を「自動」に書き換えるので、下でもう一度調べると全体のムードと見分けられない）
+                var musicParts = new HashSet<string>();
                 foreach (string name in PartsOf(z))
                 {
                     var p = LastZone(d, name);
                     if (p is not null && !IsFree(p.LightMode)) continue;
                     if ((p is null ? zl : OldLook(p.Effect, zl, global, zone: true)) is not null) continue;
-                    if (p is not null) p.Effect = KeepMusic(p.Effect, global);
-                    partMusic = true;
+                    if (p is not null) p.Effect = KeepMusic(p.Effect);
+                    musicParts.Add(name);
                 }
-                if (zl is not null && !partMusic)
+                if (zl is not null && musicParts.Count == 0)
                 {
                     z.LightMode = zl;
                     z.Effect = RgbZoneSettings.SameAsDevice;
@@ -342,7 +346,7 @@ public sealed class AppConfig : ObservableObject
                 foreach (string name in PartsOf(z))
                 {
                     var p = LastZone(d, name);
-                    if (p is not null && !IsFree(p.LightMode)) continue;
+                    if (musicParts.Contains(name) || (p is not null && !IsFree(p.LightMode))) continue;
                     if ((p is null ? zl : OldLook(p.Effect, zl, global, zone: true)) is not { } pm) continue;
                     if (p is null) d.Zones.Add(p = new RgbZoneSettings { Name = name });
                     p.LightMode = pm;
@@ -353,7 +357,7 @@ public sealed class AppConfig : ObservableObject
             }
         }
         if (global is not null || zonesOf.Count > 0)
-            rgb.PendingMood = new RgbPendingMood { OtherDevices = global is not null, ZonesOf = zonesOf, MusicStyle = MusicStyles.Normalize(rgb.MusicStyle) };
+            rgb.PendingMood = new RgbPendingMood { OtherDevices = global is not null, ZonesOf = zonesOf };
         if (moved) CopyMusicPalette(rgb);
     }
 
@@ -374,7 +378,7 @@ public sealed class AppConfig : ObservableObject
         if (rgb.PendingMood is not { } p || devices.Count == 0) return false;
         // 移行のあとで全体の光り方を変えていたら、何もしない（新しく選んだ光り方のまま）
         if (rgb.Mode != RgbModes.Music) { rgb.PendingMood = null; return true; }
-        bool others = p.OtherDevices && rgb.MusicStyle == p.MusicStyle;
+        bool others = p.OtherDevices;
         rgb.DeviceSettings ??= new();
         p.Done ??= new();
         bool changed = false;
@@ -417,15 +421,12 @@ public sealed class AppConfig : ObservableObject
     {
         if (zone && (string.IsNullOrEmpty(effect) || effect == RgbZoneSettings.SameAsDevice)) return inherited;
         if (MusicStyles.StandaloneMode(effect) is { } mode) return mode;
-        return MusicStyles.IsKnown(effect) || MusicStyles.Replacement(effect) is not null ? null : global;
+        return MusicStyles.IsKnown(effect) ? null : global;
     }
 
-    /// <summary>
-    /// 音楽に反応していた部分の光り方。全体がムードだったときは、ミックス・流れる波を「自動」にしない
-    /// （「自動」は全体の「楽器で光る」になってしまう）。同じ帯の色で光る「スペクトラム」にする
-    /// </summary>
-    private static string KeepMusic(string effect, string? global) =>
-        global is not null && effect is "Mix" or "Scroll" ? MusicStyles.Spectrum : effect;
+    /// <summary>音楽に反応していたゾーンの値: 選んでいたら「自動」（ムードを付けるゾーンと分けられるように、設定を残す）</summary>
+    private static string KeepMusic(string effect) =>
+        string.IsNullOrEmpty(effect) || effect == RgbZoneSettings.SameAsDevice ? RgbZoneSettings.SameAsDevice : EffectCatalog.Auto;
 
     /// <summary>デバイスの中に、音楽に反応していたゾーン・部分があるか（デバイスの光り方は look）</summary>
     private static bool HasMusicInside(RgbDeviceSettings d, string? look, string? global)
@@ -923,14 +924,6 @@ public sealed class QuickConfig
     public bool HotkeysEnabled { get; set; } = true;
 }
 
-public sealed class AdvisorConfig
-{
-    /// <summary>AI 冷却アドバイザーを使うか（実験的な機能。既定はオフで、ツールの画面に出さず、Ollama にも問い合わせない）</summary>
-    public bool Enabled { get; set; }
-    public string OllamaUrl { get; set; } = "http://localhost:11434";
-    public string Model { get; set; } = "";
-}
-
 public sealed class WebConfig
 {
     public bool Enabled { get; set; }
@@ -1050,6 +1043,9 @@ public sealed class RgbConfig : ObservableObject
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
 
+    /// <summary>前の版にあって、なくした LED の設定（Extra に入っても保存し直さない）: 楽器の AI（6.16.0 で削除）</summary>
+    internal static readonly HashSet<string> RemovedKeys = new(StringComparer.OrdinalIgnoreCase) { "MusicScenes" };
+
     private bool _enabled = false;
     private string _host = "127.0.0.1";
     private int _port = 6742;
@@ -1064,12 +1060,11 @@ public sealed class RgbConfig : ObservableObject
     private double _speed = 1.0;
     private double _brightness = 100;
     private string _staticColor = "#6A00FF";
-    private string _musicStyle = MusicStyles.BeatHue;
+    private string _musicStyle = MusicStyles.Sparkle;
     private string _modePalette = Palettes.Rainbow;
     private string _musicSource = "";
     private bool _musicAi = true;
     private bool _musicMemory = true;
-    private bool _musicScenes;
     private double _sensitivity = 1.0;
     private bool _gamma = true;
     private bool _lightsOff;
@@ -1097,8 +1092,8 @@ public sealed class RgbConfig : ObservableObject
     /// <summary>実機で確かめていない型番のグラボ（書き方は同じと分かっているもの）にも、直接書き込む（初期値はオフ）</summary>
     public bool DirectGpuUnverified { get => _directGpuUnverified; set => Set(ref _directGpuUnverified, value); }
     /// <summary>
-    /// 音楽連動で、グラボ・メモリなど更新の遅いデバイスは、ほかの（速い）デバイスがいま光っている色に合わせる
-    /// （オフなら、遅いデバイス用の光り方で光る。デバイスごとに光り方を選んだデバイスは、選んだ光り方のまま）
+    /// 音楽連動で、OpenRGB を通して光らせるグラボは、ほかの（速い）デバイスがいま光っている色に合わせる
+    /// （オフなら、そのグラボ用の光り方で光る。メモリは、いつも自分で拍に合わせて光る。デバイスごとに光り方を選んだデバイスは、選んだ光り方のまま）
     /// </summary>
     public bool MatchSlowDevices { get => _matchSlowDevices; set => Set(ref _matchSlowDevices, value); }
     /// <summary>
@@ -1120,7 +1115,7 @@ public sealed class RgbConfig : ObservableObject
     public string StaticColor { get => _staticColor; set { if (!string.IsNullOrEmpty(value)) Set(ref _staticColor, value); } }
     /// <summary>光り方「ムード」（音に反応しない）の色の組み合わせ（Palettes の名前）</summary>
     public string ModePalette { get => _modePalette; set { if (!string.IsNullOrEmpty(value)) Set(ref _modePalette, value); } }
-    /// <summary>音楽連動の光り方（MusicStyles の値: BeatHue / Spectrum / Meter など）</summary>
+    /// <summary>音楽連動の光り方の名前（いつも MusicStyles.Sparkle。以前の版の設定を読むために残してある）</summary>
     public string MusicStyle { get => _musicStyle; set { if (!string.IsNullOrEmpty(value)) Set(ref _musicStyle, value); } }
     /// <summary>反応する音（空ならすべての音。アプリ名ならそのアプリの音が鳴っているときだけ）</summary>
     public string MusicSource { get => _musicSource; set => Set(ref _musicSource, value ?? ""); }
@@ -1128,11 +1123,6 @@ public sealed class RgbConfig : ObservableObject
     public bool MusicAi { get => _musicAi; set => Set(ref _musicAi, value); }
     /// <summary>一度聴いた曲の拍を覚え、次に同じ曲が流れたら最初から合わせる（曲名は保存せず、印だけ）</summary>
     public bool MusicMemory { get => _musicMemory; set => Set(ref _musicMemory, value); }
-    /// <summary>
-    /// 楽器の AI（CED-Tiny）で曲の部分ごとに目立つ楽器を聞き分け、色・光り方をゆっくり変える（CPU とメモリを少し使う）。
-    /// 前からの設定の見た目を変えないよう、初めはオフ
-    /// </summary>
-    public bool MusicScenes { get => _musicScenes; set => Set(ref _musicScenes, value); }
     /// <summary>音楽連動の感度（0.5〜3）</summary>
     public double Sensitivity { get => _sensitivity; set => Set(ref _sensitivity, value); }
     /// <summary>ガンマ補正（LED の色を画面の色に近い濃い色にする）</summary>
@@ -1164,8 +1154,9 @@ public sealed class RgbPendingMood
     public bool OtherDevices { get; set; }
     /// <summary>設定のないゾーンをムードにするデバイスの名前（デバイスがムードで、ほかの音楽の光り方のゾーンがあった）</summary>
     public List<string> ZonesOf { get; set; } = new();
-    /// <summary>移行したときの全体の音楽の光り方（変えていたら、設定のないデバイスはそのまま）</summary>
-    public string MusicStyle { get; set; } = "";
+    /// <summary>6.15.13 までの版が、移行したときの全体の光り方を書いたもの（読むときだけ使い、書かない。Normalize）</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MusicStyle { get; set; }
     /// <summary>もう見たデバイスの名前（ApplyPendingMood が 2 回付けない・ユーザーが戻した設定を変えない）</summary>
     public List<string> Done { get; set; } = new();
 }
@@ -1178,12 +1169,11 @@ public static class RgbStopBehaviors
 }
 
 /// <summary>
-/// 音楽連動の詳しい設定。「プリセット」「強さ」を選ぶと下の値がまとめて書き換わる（MusicTuning.ApplyPreset / ApplyIntensity）。
+/// 音楽連動の詳しい設定。「強さ」を選ぶと下の値がまとめて書き換わる（MusicTuning.ApplyIntensity）。
 /// 光り方そのものは RgbConfig.MusicStyle、反応の感度（ビートの検出）は RgbConfig.Sensitivity
 /// </summary>
 public sealed class MusicConfig : ObservableObject
 {
-    private string _preset = MusicPresets.Custom;
     private string _intensity = Intensities.Moderate;
     private string _palette = Palettes.Rainbow;
     private double _gainDb = 0;
@@ -1202,8 +1192,6 @@ public sealed class MusicConfig : ObservableObject
     private string _idleEffect = IdleEffects.Mood;
     private double _idleDelaySec = 2;
 
-    /// <summary>プリセット: Chill / Groove / Party / Club / Visualizer / Custom（表示用。値を変えたら Custom）</summary>
-    public string Preset { get => _preset; set { if (!string.IsNullOrEmpty(value)) Set(ref _preset, value); } }
     /// <summary>強さ: Subtle / Moderate / High / Intense（ビートの光の強さ・色の切り替えの間隔に使う）</summary>
     public string Intensity { get => _intensity; set { if (!string.IsNullOrEmpty(value)) Set(ref _intensity, value); } }
     /// <summary>色の組み合わせ（Palettes の名前）</summary>
@@ -1238,17 +1226,8 @@ public sealed class MusicConfig : ObservableObject
     public string IdleEffect { get => _idleEffect; set { if (!string.IsNullOrEmpty(value)) Set(ref _idleEffect, value); } }
     /// <summary>音が止まってから、止まっているときの光り方に切り替えるまでの秒数（1〜10）</summary>
     public double IdleDelaySec { get => _idleDelaySec; set => Set(ref _idleDelaySec, value); }
-    /// <summary>
-    /// 光り方「パーツごとの役割」で、「反応する音」が「パーツに合わせる」のゾーンの分け方: Bands（音の高さ）/ Band（楽器ごと）/ Drums（ドラムだけ）。
-    /// 6.15.7 までの設定にはこの値がないので Bands（それまでと同じ光り方）になる
-    /// </summary>
-    public string RoleSet { get => _roleSet; set { if (!string.IsNullOrEmpty(value)) Set(ref _roleSet, value); } }
-    private string _roleSet = MusicRoleSets.Bands;
-
     public void Normalize()
     {
-        if (!MusicPresets.All.Contains(Preset)) Preset = MusicPresets.Custom;
-        RoleSet = MusicRoleSets.Normalize(RoleSet);
         if (!Intensities.All.Contains(Intensity)) Intensity = Intensities.Moderate;
         if (!Palettes.All.Contains(Palette)) Palette = Palettes.Rainbow;
         GainDb = Math.Clamp(GainDb, -12, 12);
@@ -1297,7 +1276,7 @@ public sealed class RgbDeviceSettings
 {
     /// <summary>OpenRGB のデバイス名</summary>
     public string Name { get; set; } = "";
-    /// <summary>音楽連動の光り方の上書き（"Auto" なら全体の設定。更新の遅いデバイスは自動で滑らかな光り方に置き換える）</summary>
+    /// <summary>以前の版の、音楽連動の光り方の上書き（読み込みで "Auto" にする。古い設定の「ムード」を移すために残してある）</summary>
     public string Effect { get; set; } = "Auto";
     /// <summary>中央から左右対称にする（長い LED テープ向け）。null なら自動（LED が 30 個以上のゾーンでオン）</summary>
     public bool? Mirror { get; set; }
@@ -1342,8 +1321,7 @@ public sealed class RgbDeviceSettings
     public void Normalize()
     {
         Name ??= "";
-        // 光り方は "Auto" か MusicStyles の値。なくした光り方は置き換え先（ミックスは "Auto"）に、知らない名前は "Auto"（選択欄が空にならないように）
-        Effect = MusicStyles.NormalizeOverride(Effect);
+        Effect = EffectCatalog.Auto;
         MaxFps = MaxFps <= 0 ? 0 : Math.Clamp(MaxFps, 1, 60);
         LatencyMs = LatencyMs < 0 ? -1 : Math.Clamp(LatencyMs, 0, 200);
         GainR = Math.Clamp(GainR, 0, 100);
@@ -1370,7 +1348,7 @@ public sealed class RgbZoneSettings
 
     /// <summary>OpenRGB のゾーン名</summary>
     public string Name { get; set; } = "";
-    /// <summary>音楽連動の光り方（SameAsDevice ならデバイスの設定。"Auto" なら全体の設定）</summary>
+    /// <summary>以前の版の、音楽連動の光り方の上書き（読み込みで SameAsDevice か "Auto" にする。どちらでも光り方は同じ）</summary>
     public string Effect { get; set; } = SameAsDevice;
     /// <summary>左右対称（null ならデバイスの設定）</summary>
     public bool? Mirror { get; set; }
@@ -1382,8 +1360,6 @@ public sealed class RgbZoneSettings
     public int GainB { get; set; } = 100;
     /// <summary>このゾーンだけの明るさ（0〜100%）</summary>
     public int Level { get; set; } = 100;
-    /// <summary>反応する音（MusicSounds。光り方「パーツごとの役割」で使う。Auto ならパーツに合わせる）</summary>
-    public string Sound { get; set; } = MusicSounds.Auto;
     /// <summary>ケースの中の場所（CaseLayout の場所の Id。空なら場所を決めていない）</summary>
     public string Place { get; set; } = "";
     /// <summary>
@@ -1398,7 +1374,7 @@ public sealed class RgbZoneSettings
 
     [JsonIgnore]
     public bool IsDefault => Effect == SameAsDevice && Mirror is null && Reverse is null
-        && GainR == 100 && GainG == 100 && GainB == 100 && Level == 100 && string.IsNullOrEmpty(Place) && Sound == MusicSounds.Auto
+        && GainR == 100 && GainG == 100 && GainB == 100 && Level == 100 && string.IsNullOrEmpty(Place)
         && string.IsNullOrEmpty(LightMode) && string.IsNullOrEmpty(LightColor) && Fans == 0;
 
     public void Normalize()
@@ -1408,10 +1384,7 @@ public sealed class RgbZoneSettings
         LightMode = RgbLightModes.Normalize(LightMode);
         Fans = Fans <= 1 ? 0 : Math.Min(Fans, RgbZoneSplit.MaxFans);
         LightColor = RgbLightModes.NormalizeColor(LightColor);
-        Sound = MusicSounds.Normalize(Sound);
-        // 光り方は SameAsDevice・"Auto"・MusicStyles の値。なくした光り方は置き換え先（ミックスは "Auto"）に、知らない名前は "Auto"
-        // （描くときも自動として描くのと同じ。選択欄も空にならない）
-        Effect = string.IsNullOrEmpty(Effect) || Effect == SameAsDevice ? SameAsDevice : MusicStyles.NormalizeOverride(Effect);
+        Effect = string.IsNullOrEmpty(Effect) || Effect == SameAsDevice ? SameAsDevice : EffectCatalog.Auto;
         GainR = Math.Clamp(GainR, 0, 100);
         GainG = Math.Clamp(GainG, 0, 100);
         GainB = Math.Clamp(GainB, 0, 100);

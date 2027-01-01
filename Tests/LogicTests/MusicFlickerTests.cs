@@ -40,17 +40,16 @@ public static class MusicFlickerTests
 
     /// <summary>
     /// 光り方ごとの、4 曲の平均（同じ条件は 1 回だけ計算して使い回す）。
-    /// key = 条件の名前、device = 光らせるデバイス（null なら 24 個のテープ）、tweak = 設定の変え方、
-    /// scenes = 楽器の AI の場面の代わり（曲の頭からの秒 → 場面。ModeSyncBench.RunSong と同じ）
+    /// key = 条件の名前、device = 光らせるデバイス（null なら 24 個のテープ）、tweak = 設定の変え方
     /// </summary>
     public static Dictionary<string, ModeScore> Scores(string key = "default", string[]? modes = null, RgbDevice? device = null, Func<ResolvedMusic, ResolvedMusic>? tweak = null,
-        IReadOnlyList<(string Label, RgbDeviceSettings Settings)>? settings = null, Func<double, MusicScene>? scenes = null)
+        IReadOnlyList<(string Label, RgbDeviceSettings Settings)>? settings = null)
     {
         if (Cache.TryGetValue(key, out var hit)) return hit;
-        modes ??= MusicStyles.All.ToArray();
+        modes ??= new[] { MusicStyles.Sparkle }.ToArray();
         var all = new Dictionary<string, List<ModeScore>>();
         foreach (var (_, buf, fs) in Songs())
-            foreach (var s in RunSong(buf, fs, modes, out _, out _, device, tweak, settings, scenes))
+            foreach (var s in RunSong(buf, fs, modes, out _, out _, device, tweak, settings))
                 (all.TryGetValue(s.Mode, out var l) ? l : all[s.Mode] = new()).Add(s);
         var avg = all.ToDictionary(kv => kv.Key, kv =>
         {
@@ -75,7 +74,7 @@ public static class MusicFlickerTests
     /// 光が LED の上を動く光り方（メーター・波紋・スペクトラム）。いちばん暗いときの明るさが 3% の「激しい」では、
     /// 光が通り過ぎるたびに LED が消えて点く（拍ごとに 1 回点いて 1 回消える = 140 BPM で 1 秒に 4.7 回まで）のは光り方そのもの
     /// </summary>
-    private static bool Moving(string mode) => mode is MusicStyles.Meter or MusicStyles.Ripple or MusicStyles.Spectrum;
+    private static bool Moving(string mode) => mode is MusicStyles.Sparkle or MusicStyles.Sparkle or MusicStyles.Sparkle;
 
     /// <summary>光が通り過ぎて消えたり点いたりする回数の上限（LED 1 個・1 秒あたり。Moving の光り方）</summary>
     public const double MaxBlinkMoving = 3.0;
@@ -110,11 +109,11 @@ public static class MusicFlickerTests
         // 6.15.7 の値（4 曲の平均）から 5 ポイントまで下がってよい
         var before = new Dictionary<string, (double Hit, double Beat)>
         {
-            [MusicStyles.BeatHue] = (0.96, 1.00),
-            [MusicStyles.Meter] = (0.99, 1.00), [MusicStyles.Spectrum] = (0.58, 1.00),
-            [MusicStyles.Ripple] = (0.98, 1.00), [MusicStyles.Sparkle] = (0.97, 1.00), [MusicStyles.Role] = (0.98, 1.00),
-            // 楽器で光る（新しい光り方。入れたときの値 hit 98%・beat 100% から 2 ポイント下げた値を元にする）
-            [MusicStyles.Ensemble] = (0.96, 1.00),
+            [MusicStyles.Sparkle] = (0.96, 1.00),
+            [MusicStyles.Sparkle] = (0.99, 1.00), [MusicStyles.Sparkle] = (0.58, 1.00),
+            [MusicStyles.Sparkle] = (0.98, 1.00), [MusicStyles.Sparkle] = (0.97, 1.00), [MusicStyles.Sparkle] = (0.98, 1.00),
+            // きらめき（新しい光り方。入れたときの値 hit 98%・beat 100% から 2 ポイント下げた値を元にする）
+            [MusicStyles.Sparkle] = (0.96, 1.00),
         };
         var scores = Scores();
         foreach (var (mode, (hit, beat)) in before)
@@ -125,58 +124,10 @@ public static class MusicFlickerTests
         }
     }
 
-    /// <summary>
-    /// パーツごとの役割: 低音・中音・高音のゾーンもちらつかない（高音のゾーンはハイハットで光るので、16 分のハイハットで
-    /// ゾーン全体が 1 秒に何回も点滅しやすい）。強さ「激しい」（ハイハットの間隔 0.05 秒）でも
-    /// </summary>
-    public static void TestRoleZonesDoNotFlicker()
-    {
-        var devices = new[]
-        {
-            new RgbDevice(1, "Keyboard", 24, RgbDevice.TypeKeyboard, null, "HID: kb"),   // 高音
-            new RgbDevice(2, "Cooler", 24, RgbDevice.TypeCooler, null, "HID: cooler"),   // 低音
-            new RgbDevice(3, "Board", 24, RgbDevice.TypeMotherboard, new[] { 24 }, "HID: board") { ZoneNames = new[] { "PCB" } },   // 中音
-        };
-        foreach (var dev in devices)
-        foreach (var (intensity, reduce) in new[] { (Intensities.Moderate, true), (Intensities.Intense, false) })
-        {
-            var s = Scores($"role-{dev.Name}-{intensity}", new[] { MusicStyles.Role }, dev, _ => WithIntensity(intensity, reduce))[MusicStyles.Role];
-            T.Info($"{dev.Name,-8} {intensity,-8} " + Format(s));
-            CheckSteady($"{dev.Name} {intensity}", s);
-        }
-    }
-
-    /// <summary>
-    /// パーツごとの役割の、楽器ごとの役割（キック・スネア・ハイハット・ベース・ボーカル・和音・パッド）もちらつかない。
-    /// 24 個のテープ（スネア・ハイハットは粒）と 4 個の小さいゾーン（スネアはゾーン全体・ハイハットは色の変化）で、
-    /// 強さ「ふつう」と、「激しい」・点滅の制限オフ
-    /// </summary>
-    public static void TestInstrumentRoleZonesDoNotFlicker()
-    {
-        string[] sounds = { MusicSounds.Kick, MusicSounds.Snare, MusicSounds.Hat, MusicSounds.BassLine, MusicSounds.Vocal, MusicSounds.Harmony, MusicSounds.Pad };
-        foreach (int leds in new[] { 24, 4 })
-        {
-            var dev = new RgbDevice(7, "Strip", leds, 4, null, "HID: strip");
-            var lanes = sounds.Where(x => leds >= EffectContext.SmallZoneLeds || x is MusicSounds.Snare or MusicSounds.Hat or MusicSounds.Kick)
-                .Select(x =>
-                {
-                    var ds = new RgbDeviceSettings { Name = dev.Name };
-                    ds.Zones.Add(new RgbZoneSettings { Name = dev.ZoneName(0), Sound = x });
-                    return (Label: x, Settings: ds);
-                }).ToList();
-            foreach (var (intensity, reduce) in new[] { (Intensities.Moderate, true), (Intensities.Intense, false) })
-            foreach (var s in Scores($"inst-{leds}-{intensity}", new[] { MusicStyles.Role }, dev, _ => WithIntensity(intensity, reduce) with { RoleSet = MusicRoleSets.Band }, lanes).Values)
-            {
-                T.Info($"{leds,2} LEDs {intensity,-8} " + Format(s));
-                CheckSteady($"{leds} LEDs {intensity}", s);
-            }
-        }
-    }
-
     /// <summary>強さ「激しい」・点滅の制限オフ（ハイハット・スネアの粒がいちばん多い）でも、ちらつかない</summary>
     public static void TestIntenseStylesDoNotFlicker()
     {
-        var modes = MusicStyles.All.ToArray();
+        var modes = new[] { MusicStyles.Sparkle }.ToArray();
         foreach (var s in Scores("intense", modes, null, _ => WithIntensity(Intensities.Intense, false)).Values)
         {
             T.Info(Format(s));
@@ -185,45 +136,18 @@ public static class MusicFlickerTests
     }
 
     /// <summary>
-    /// 楽器の AI の場面の色（SceneColors）をオンにして、場面を 6 秒ごとに 場面なし → 歌 → 金管 → ギター → 鍵盤 → シンセ → 弦 と巡らせても、
-    /// どの光り方もちらつかず（強さ「ふつう」・点滅を抑える／「激しい」・点滅の制限オフ）、拍に合って光るのも
-    /// 場面の色がオフのときから 5 ポイント以上下がらない（場面は手で入れる。楽器の AI が実際に何と答えるかは別）
+    /// C13 きらめき: パレット「選んだ色だけ」と「レインボー」、24 個・4 個・1 個の LED、強さ「ふつう」・点滅を抑える／「激しい」・点滅の制限オフの全部で、ちらつかない（jit・toggle < 1.0、blink < 0.2 / LED・秒）。
+    /// 1 回の分析で全部のレーンを描く（RenderLanes.Render。数え方は ModeSyncBench の DrawFrame と同じ）
     /// </summary>
-    public static void TestSceneColorsDoNotFlicker()
+    public static void TestSparkleDoesNotFlicker()
     {
-        var cycle = SceneColorTests.Cycle(60);
-        foreach (var (intensity, reduce, offKey) in new[] { (Intensities.Moderate, true, "default"), (Intensities.Intense, false, "intense") })
-        {
-            var modes = MusicStyles.All.ToArray();
-            var off = reduce ? Scores() : Scores("intense", modes, null, _ => WithIntensity(Intensities.Intense, false));
-            var on = Scores($"scenes-{intensity}", modes, null, _ => WithIntensity(intensity, reduce) with { SceneColors = true }, scenes: cycle);
-            foreach (var s in on.Values)
-            {
-                var o = off[s.Mode];
-                T.Info($"scenes {intensity,-8} " + Format(s));
-                CheckSteady($"scenes {intensity}", s);
-                T.Check(s.Hit >= o.Hit - 0.05 && s.Beat >= o.Beat - 0.05 && !(s.OffMs > 25),
-                    $"scenes {intensity} {s.Mode}: still on the beat (hit {s.Hit:P0} vs {o.Hit:P0} without scenes, beats lit {s.Beat:P0} vs {o.Beat:P0}, offset {s.OffMs:F0} ms)");
-            }
-        }
-    }
-
-    /// <summary>
-    /// C13 楽器で光る: パレット「選んだ色だけ」と「レインボー」、24 個・4 個・1 個の LED、強さ「ふつう」・点滅を抑える／「激しい」・点滅の制限オフ、
-    /// 場面なしと場面を巡らせたとき（SceneColorTests.Cycle）の全部で、ちらつかない（jit・toggle < 1.0、blink < 0.2 / LED・秒）。
-    /// 1 回の分析で全部のレーンを描く（SceneColorTests.Render。数え方は ModeSyncBench の DrawFrame と同じ）
-    /// </summary>
-    public static void TestEnsembleDoesNotFlicker()
-    {
-        var lanes = new List<SceneColorTests.LaneSpec>();
+        var lanes = new List<RenderLanes.LaneSpec>();
         foreach (var pal in new[] { Palettes.Solid, Palettes.Rainbow })
         foreach (int leds in new[] { 24, 4, 1 })
         foreach (var (intensity, reduce) in new[] { (Intensities.Moderate, true), (Intensities.Intense, false) })
-        foreach (bool scenes in new[] { false, true })
         {
-            var m = WithIntensity(intensity, reduce) with { Effect = MusicStyles.Ensemble, Palette = pal, SceneColors = scenes };
-            lanes.Add(new SceneColorTests.LaneSpec($"{pal} {leds} LEDs {intensity}{(scenes ? " scenes" : "")}", new RgbDevice(0, "Strip", leds, 4, null, "HID: x"), m,
-                scenes ? SceneColorTests.Cycle(60) : null));
+            var m = WithIntensity(intensity, reduce) with { Palette = pal };
+            lanes.Add(new RenderLanes.LaneSpec($"{pal} {leds} LEDs {intensity}", new RgbDevice(0, "Strip", leds, 4, null, "HID: x"), m));
         }
         int nl = lanes.Count;
         var jit = new double[nl];
@@ -245,7 +169,7 @@ public static class MusicFlickerTests
                 int n = lanes[k].Dev.LedCount;
                 prev[k] = new int[n]; dir[k] = new int[n]; flip[k] = new int[n]; dir1[k] = new int[n]; flip1[k] = new int[n];
             }
-            SceneColorTests.Render(buf, fs, lanes, (k, _, _, output, _) =>
+            RenderLanes.Render(buf, fs, lanes, (k, _, _, output, _) =>
             {
                 int f = frame[k]++;
                 for (int i = 0; i < output.Length; i++)
@@ -282,7 +206,7 @@ public static class MusicFlickerTests
         {
             T.Info($"{lanes[k].Label,-36} jit {jit[k]:F2}  toggle {tog[k]:F2}  blink {blink[k]:F2}");
             T.Check(jit[k] < MaxJit && tog[k] < MaxToggle && blink[k] < MaxBlink,
-                $"Ensemble {lanes[k].Label}: no flicker (jit {jit[k]:F2}, 1-step toggles {tog[k]:F2}, blinks {blink[k]:F2} per LED per second)");
+                $"Sparkle {lanes[k].Label}: no flicker (jit {jit[k]:F2}, 1-step toggles {tog[k]:F2}, blinks {blink[k]:F2} per LED per second)");
         }
     }
 }

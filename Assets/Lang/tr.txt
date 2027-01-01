@@ -115,20 +115,7 @@ bec16825	Maksimum soğutma
 cc724aca	Yumuşatma
 58bf73af	Düşük değer ani sıcaklık değişimlerini yok sayar ve sakin hareket eder (EMA katsayısı)
 ed1667bc	Donanım başlatılıyor…
-762ee495	Seçenek
-3b807e37	Yapay zekâ soğutma danışmanını kullan (deneysel)
-6fa47fc1	Açıldığında hemen altında yapay zekâ önerileri paneli görünür. Kayıtların istatistikleri ve ayarlarınız bu bilgisayarda çalışan Ollama'ya analiz için verilir (hiçbir veri bilgisayardan çıkmaz). Ollama ve bir yapay zekâ modeli (birkaç GB) ayrıca kurulmalıdır. Yanıt yazılırken CPU ve GPU yüklenir, bu yüzden sıcaklıklar artabilir. Ayarlarınızı asla değiştirmez
-f406552c	Yapay zekâ soğutma danışmanı (Ollama)
-cf692ab8	Kayıt istatistiklerini (en düşük, ortalama, en yüksek vb.), ayarları, tanılamayı ve soğutma testi sonuçlarını bu bilgisayarda çalışan Ollama'ya analiz için verir. Hiçbir veri bilgisayarın dışına gönderilmez.
-662a0e08	Ollama URL'si
-00a8f617	Model
-1576035a	Listeyi yenile
-ba9c8066	Yapay zekâya sorulacak (isteğe bağlı)
-f1b60e47	Soru (isteğe bağlı)
-f8aac5e1	örn. oyun sırasında fanların daha sessiz olmasını istiyorum / radyatör fanlarının eğrisini gözden geçirmek istiyorum (boş bırakılsa da çalışır)
-59ed94e7	Analiz et
 de37473b	Durdur
-8ba6749e	Yapay zekâya gönderileni gör
 15466e37	Son 30 dk
 d5eeddbf	Son 2 saat
 33fe68e5	Tüm kayıtlar
@@ -152,7 +139,6 @@ cc4ae169	Soğutma testi
 16e5632b	Otomatik olarak ölçer: 30 saniye bekleme → tüm CPU çekirdeklerine yük → yükü durdurup soğutma. Mevcut fan ayarlarınızın ne kadar iyi soğuttuğunu gösterir. GPU dahil değildir; onu da test etmek için test sırasında bir oyun veya benchmark çalıştırın.
 eb918d75	Hazır olduğunuzda "Testi başlat"a basın. Doğru ölçüm için ağır uygulamaları kapatın.
 339697a1	Raporu kaydet
-8a49bfd9	Yapay zekâya analiz ettir
 1ba434e9	Sonuç
 d5adfca5	Elektrik maliyeti (¥)
 30ece901	Enerji (kWh)
@@ -214,15 +200,12 @@ a08b7324	Bu sıcaklıkta ve altında renk açık mavidir (serin)
 74068713	Bu sıcaklıkta ve üstünde renk tam kırmızıdır (sıcak). Arada yeşil → sarı olur
 181b9ba1	Hız
 36bcf3d7	{0:F1}×
-f9dafe1e	Bilgisayardan gelen sesi analiz eder ve davul vuruşlarına, tempoya ve perdeye göre yanar. Önce bir hazır ayar seçin, sonra aşağıda yalnızca rahatsız edeni ayarlayın.
+40d06ad7	Bilgisayardan gelen sesi analiz eder ve ışıltılı bir ışıkla gösterir: kick tümünde, trampet bir ışık kümesi, hi-hat küçük noktalar, gitar ve klavyeli çalgılar hızla geçen bir ışık şeridi, vokal genel parlaklık olarak görünür. Tempoyu yakaladığında vuruşlarda belirgin şekilde yanar. Önce yoğunluğu ve paleti seçin, sonra aşağıda yalnızca rahatsız edeni ayarlayın.
 5414b5c1	Mevcut ses, yaygın bir ekolayzırdaki gibi 10 banda (31 Hz ile 16 kHz arası) bölünerek bastan (sol) tize (sağ) gösterilir. İçerideki parlak çubuklar davul gibi "atak"lar, beyaz çizgi yakın zamandaki tepe değeridir
 a8d258f0	Her kick (bas davul) bulunduğunda yanar. Senkron testi sırasında tıklamalarla beyaz yanıp söner
 9aa04ac9	Şarkının temposu (dakikadaki vuruş). Tempoyu yakaladığında vuruşları önceden tahmin eder ve gecikmeden yanar
 8d97f850	Seviye = şu anki ses yüksekliği. Referans = otomatik seviye ayarının "en parlak" saydığı yükseklik (dBFS: 0 en yüksektir, ne kadar negatifse o kadar kısık)
 1634d9e9	Çok kısık sesler (gürültü) yok sayılır. Hiçbir şey çalmıyorsa aşağıdaki "Ses durduğunda" efekti kullanılır
-2f3d51ba	Efekti, yoğunluğu ve paleti önerilen bir birleşime ayarlar. Aşağıdaki ayarları kendiniz değiştirirseniz "Özel" olur
-932cdbc7	Müzik tarzı
-2c274961	LED'lerin müziğe nasıl eşlik edeceği. Cihaz başına seçmek için aşağıdaki "Cihazlar"ı kullanın
 c87d9699	Yoğunluk
 541920a5	Vuruşun ne kadar güçlü yanacağı ve rengin ne sıklıkla değişeceği. Seçim, aşağıdaki "Yumuşaklık", "Vurgu" ve "En karanlık" değerlerini de buna göre ayarlar
 a800602a	Palet
@@ -238,7 +221,7 @@ b99839d0	Işığın ne hızda söndüğü. Yüksek değer yumuşak ve yavaş sö
 5b2abe07	En karanlık
 f59ad0c8	Ses kısıkken bile en az bu parlaklığı korur. %0'da ses yoksa tamamen kararır
 1b6feb60	Varsayılanlara dön
-23e2af21	Kazanç, yumuşaklık, vurgu ve diğer değerleri ("Gelişmiş" altındakiler dahil) varsayılana döndürür. Efekt, yoğunluk, palet ve ses gecikmesi aynı kalır. Sağ üstteki "Geri al" ile geri alınabilir
+5a563296	Kazanç, yumuşaklık, vurgu ve diğer değerleri ("Gelişmiş" altındakiler dahil) varsayılana döndürür. Yoğunluk, palet ve ses gecikmesi aynı kalır. Sağ üstteki "Geri al" ile geri alınabilir
 21444cf4	Ses gecikmesi
 a9eeb51b	Işık sesten önce geliyorsa +, sonra geliyorsa −. Bluetooth kulaklık ve hoparlörler ile TV'ler (HDMI) sesi geç çalar, bu yüzden + kullanın. "Senkron testi" ayarlamayı kolaylaştırır
 a48b2636	Işığı 10 ms öne alır
@@ -253,7 +236,7 @@ ff4e5cc2	Yanıp sönmeyi azalt
 68a5628b	Güçlü yanıp sönmeleri saniyede 3 ile sınırlar
 03e1f9ef	⚠ Işıklar yoğun şekilde yanıp sönebilir. Yanıp sönen ışık sizi rahatsız ederse hemen "Yanıp sönmeyi azalt"ı tekrar açın.
 dc8c4f99	Tempo
-9c0a6ff9	Otomatik: şarkının temposunu yakalayınca vuruşları önceden tahmin eder ve gecikmeden yanar. Yalnızca kick: tahmin yok; yalnızca bas davul çaldığında yanar. Kapalı: tempo ve vuruş kullanmaz, yalnızca ses yüksekliğine göre yanar
+916f4644	Otomatik: şarkının temposunu yakalayınca vuruşları önceden tahmin eder ve gecikmeden yanar. Öngörüsüz: davullar gerçekten çaldığında yanar. Kullanılmıyor: tempoyu izlemez, yalnızca duyulan seslere göre yanar
 19595ed1	Tempo gerçeğin iki katı algılandıysa (çok hareketli yanıyorsa) basın; yarı tempoda yanar
 b74e97b3	Tempo gerçeğin yarısı algılandıysa (bir vuruş atlayarak yanıyorsa) basın; iki kat tempoda yanar
 fbc2bffb	Ses durduğunda
@@ -270,15 +253,8 @@ d120384c	Tüm sesler
 9905daf4	Uygulama seçmeden bilgisayardaki tüm seslere tepki verir
 68010262	Gelişmiş ayarlar
 7f7d168e	Ses analizinin ince ayarlarını gösterir. Normalde değiştirmeniz gerekmez
-548593da	Ses yükseldiğinde ışığın parlaması için geçen süre. 0 en hızlısıdır ama daha kolay titrer
 88a0aec8	Parlaklık için ses aralığı
 4ce9ee35	En yüksek sesin kaç dB altına kadarki seslerin parlaklık farkı olarak gösterileceği. Küçük değer aydınlık ve karanlığı belirginleştirir, büyük değer kısık seslere de tepki verir
-6986be54	Perde dengesi
-8406bc01	Bas ağırlıklı veya tiz ağırlıklı şarkılarda bile tüm bantların güzelce yanması için bantların otomatik olarak dengelenme gücü. %0'da şarkının dengesi olduğu gibi gösterilir
-417793f0	Tiz güçlendirme
-69e0667b	Yüksek seslere ne kadar daha fazla ağırlık verileceği (oktav başına eklenen dB). Hi-hat ve diğer yüksek seslere daha çok tepki için artırın
-ed8c6bb1	Kontrast
-a4c8a92f	Yüksek değer yalnızca güçlü sesleri net biçimde parlak, zayıfları daha koyu yapar. 1,0 değiştirmez
 0c86ccaf	Renk ve parlaklık
 f645ed15	Renk
 889d5957	Sabit renk ve nefes için renk. Müzik senkronunda "Seçilen renk" paletinin orta rengidir
@@ -295,10 +271,9 @@ e61331df	Kapalıyken aşağıda cihaz başına seçin
 4dbed8b1	Karşılaştırmak için beyaz yak
 9795e04b	Renk eşleştirirken tüm cihazları aynı beyazla yakar (bu sayfadan çıkınca geri döner)
 082c3f40	Cihaz listesi OpenRGB'ye bağlanınca görünür (yukarıdaki "Bağlantıyı test et" ile de yüklenebilir).
-3922b0ea	fps = saniyede renk gönderme sayısı · kullanılan müzik senkronu efekti
+11522a0c	fps = saniyede renk gönderme sayısı
 f3e43b07	İşaretli cihazları renklendirir ("Tüm cihazları renklendir" açıkken tüm cihazlar dahildir)
 5f338e63	Bu cihaza en son gönderilen renk (ekran rengine yakın gösterilir)
-ccf4614e	Müzik senkronu efektini yalnızca bu cihaz için değiştirir. "Otomatik" yukarıdaki "Müzik tarzı"nı kullanır (yavaş güncellenen cihazlar otomatik olarak yumuşak bir efekt alır)
 91935430	Ayna
 f527b8c5	LED dizisinin ortasından simetrik olarak yanar (uzun LED şeritler için). "Otomatik", 30 veya daha fazla LED'li gruplarda açar
 2d073419	Saniyedeki güncelleme
@@ -307,7 +282,7 @@ b4d70ec0	Daha erken yak
 df7472e3	Müzik senkronundaki renk geçişlerini yalnızca bu cihaz için öne alır. Diğer cihazlara göre gecikmiş görünüyorsa artırın (ekran kartı gibi rengi göstermesi zaman alan cihazlar için). Tempodan tahmin edilebilen vuruşlarda işe yarar. "Otomatik": USB 8 ms, bellek vb. 20 ms, ekran kartı 60 ms
 bce10cf7	Kapalı (önerilen): ekran kartlarında akan gökkuşağı sabit gökkuşağına, nefes ise sabit renge dönüşür. Ekran kartları LED'leri tek tek yazdığından sürekli hareket titremeye yatkındır. Açıkken ekran kartları da akar ve nefes alır
 44f9a4dc	Gökkuşağı ve nefesi de canlandır
-9e24740c	LED sırasını tersine çevirir (akış yönü veya bastan tize sıra ters görünüyorsa)
+58a72267	LED sırasını tersine çevirir (akış yönü ters görünüyorsa)
 8ebe842f	Ters
 b35b1a81	Açık mavi pembe, yeşil kırmızı görünüyorsa açın (renk sırası ters olan cihazlar için)
 96aaf779	Kırmızı ile yeşili değiştir
@@ -321,15 +296,14 @@ b0ba1b8f	Mavi
 387da053	Parlaklık 
 4cba9eab	Bölge (konnektör) ayarları
 d64827fc	Her anakart konnektörü için bağlı olana (fanlar, PSU, su soğutma bloğu vb.) göre efekti, yönü ve tonu değiştirin. "Cihazla aynı" yukarıdaki ayarları korur. Aynı konnektöre zincirleme bağlananlar tek bir bölgedir
-41860c08	Müzik senkronu efektini yalnızca bu bölge için değiştirir (örn. radyatör fanları için ses seviyesi göstergesi, PSU için ritimle renk değiştirme)
 ed5a9363	Yön
-3d275c1f	İpucu: hiçbir şey bağlı olmayan anakart ARGB konnektörlerinde OpenRGB'de Devices → (anakart) → "Edit Device" ile LED sayısını 0 yapın. Daha az veri gönderilir ve hareket akıcılaşır. Ayna ve Ters, LED sırasını kullanan efektlerde (spektrum, ses seviyesi göstergesi vb.) etkilidir.
+0570d149	İpucu: hiçbir şey bağlı olmayan anakart ARGB konnektörlerinde OpenRGB'de Devices → (anakart) → "Edit Device" ile LED sayısını 0 yapın. Daha az veri gönderilir ve hareket akıcılaşır. Ayna ve Ters, müzik senkronu sırasında etkilidir. Kasa içindeki yeri belirlenmiş bölgeler o yere göre yandığı için değişmez.
 6a1f71f3	Kasa içi yerleşim
-337d069f	Fanların, ekran kartının, belleğin, şeritlerin vb. kasada nerede olduğunu seçin; dalgalar, gökkuşakları, ses seviyesi göstergeleri, halkalar ve daha fazlası cihazlar arasında tüm kasada tek parça halinde akar. Yeri belirlenmemiş LED'ler (klavye gibi) eskisi gibi kendi sıralarında yanar
+68d65a2a	Fanların, ekran kartının, belleğin, şeritlerin vb. kasada nerede olduğunu seçin; dalgalar, gökkuşakları, müzik senkronu ışığı ve daha fazlası cihazlar arasında tüm kasada tek parça halinde akar. Yeri belirlenmemiş LED'ler (klavye gibi) eskisi gibi kendi sıralarında yanar
 12ccc5b1	Işığı kasa içindeki konuma göre akıt
 c699ba40	Kapalıyken, yerler belirlenmiş olsa bile her cihazın kendi sırasında yanar
 7f06ca34	Akış yönü
-a7b5b016	Dalgaların ve gökkuşaklarının aktığı, ses seviyesi göstergelerinin uzadığı ve halkaların yayıldığı yön (kasanın yan camından bakıldığında)
+d05ebb25	Dalgaların, gökkuşaklarının ve müzik senkronu ışığının aktığı yön (kasanın yan camından bakıldığında)
 c99b267f	Kasanın yandan görünümü. Yeri belirlenmiş LED'ler en son gönderilen rengi gösterir
 fa48084e	Yan camdan görünüm (sol arka, sağ ön). "Işığı kasa içindeki konuma göre akıt" açıkken gösterilir
 b553839d	Cihaz listesi OpenRGB'ye bağlanınca görünür.
@@ -343,8 +317,8 @@ c447e46b	Bir sıcaklık sınıra ulaşıp fanlar tam hıza çıktığında, hang
 f6b581bb	OpenRGB, PNY kartlarının LED'lerini tek tek yazar; bu yüzden her renk değişimi yaklaşık 35 ms sürer ve diğer LED'lerin gerisinde kalır. Açıkken uygulama doğrudan NVIDIA sürücüsü üzerinden yazar. Yazma sürekli başarısız olursa otomatik olarak OpenRGB yöntemine döner
 e36ea0de	Test edilmemiş kart modellerine de doğrudan yaz (yalnızca denerken)
 a6862cdb	Doğrudan yazma yalnızca RTX 5070 Ti ile gerçek donanımda test edildi. Aynı LED düzenine sahip diğer PNY ARGB Epic-X modellerini denemek için açın. Renkler yanlışsa tekrar kapatın
-e90d8670	Müzik senkronunda ekran kartı ve bellek gibi yavaş güncellenen cihazlar diğer cihazların rengine uyar
-a64d70bc	Ekran kartları ve bellek saniyede yalnızca 4–8 kez renk değiştirebilir, bu yüzden spektrum veya ses seviyesi göstergesi gibi ince hareketleri gösteremez. Açıkken, hızlı cihazların (fanlar gibi) gösterdiği ortalama renkte yanarlar ve renkler uyumlu görünür. Kendi efekti seçilmiş cihazlar onu korur
+0ba56024	Müzik senkronunda OpenRGB üzerinden yakılan ekran kartları diğer cihazların rengine uyar
+f771b74f	OpenRGB üzerinden yakılan ekran kartları saniyede yalnızca 4–5 kez renk değiştirebilir, bu yüzden ince hareketleri gösteremez. Açıkken, hızlı cihazların (fanlar gibi) gösterdiği renkte yanarlar ve renkler uyumlu görünür. Bellek ve uygulamanın doğrudan yaktığı ekran kartları ritmi kendileri izler. Kendi efekti seçilmiş cihazlar onu korur
 7b9813d5	Dururken LED'ler
 74ebaadf	Entegrasyon kapatıldığında, uygulama kapandığında veya bilgisayar uyku moduna geçtiğinde LED'lere ne yapılacağı
 4ba5fb63	Entegrasyon kapatıldığında, uygulama kapandığında veya bilgisayar uyku moduna geçtiğinde LED'lere ne yapılacağı. "Koru" son renkte kalır
@@ -643,29 +617,8 @@ ddf3f681	Yakalama hazır değil
 0737216f	Windows ses hizmeti yanıt vermiyor
 c4cea099	Tıklama sesi durdu: {0}
 60d54065	Tıklama sesi çalınamıyor: {0}
-b49ebc51	Ollama bir hata döndürdü ({0}): {1}
-e4abf7e1	Henüz kayıt yok.
-12b1b1d4	# Kayıt dönemi: {0:MM/dd HH:mm} – {1:MM/dd HH:mm} ({2:F0} dk; başlatmadan önce dakikalık ortalamalar, sonra her saniye)
-ffa27fbb	# Etkin profil: {0}
-fc54838c	# Acil tam hız: CPU vb. {0:F0}°C / GPU Hot Spot {1:F0}°C
-84e02914	## Sıcaklıklar (en düşük / ortalama / 95. yüzdelik / en yüksek, °C)
-64a1986f	({0} bağlı olmayan veya geçersiz değerli sensörler olduğu için hariç tutuldu. Bunlardan bahsetme)
 04258b8c	,
-e059f424	## Yük ve diğerleri (ortalama / en yüksek)
-3bd31dc4	- {0} ({1}, kontrol: {2})
 22f7e502	Pompa
-e6a77abc	 Duty ort. {0:F0}% / en yüksek {1:F0}%
-7a001c56	, devir ort. {0:F0} / en yüksek {1:F0} rpm
-9100819e	  - Eğri "{0}" sensör: {1} / {2} / histerezis {3:F1}°C
-de44c455	  - En düşük {0:F0}%, artış {1:F1}%/sn, azalış {2:F1}%/sn
-c25f9522	  - Kalibrasyon: en yüksek {0:F0} rpm, {1:F0}% altında durur, {2:F0}% ile başlar
-34cfa91d	## Otomatik tanılama sonuçları
-fec5f212	## Son soğutma testi
-0fb6099a	## Uzun vadeli eğilim (birkaç haftalık kayıtlardan; fan aşınması ve toz kontrolü)
-193ad442	## Kullanıcının sorusu
-b0bc7eac	Hedef {0:F0}°C
-7d5e41f2	Sabit {0:F0}%
-f87c3ac9	Başka bir fanı izler
 1b56d605	config.json boş.
 c8d58466	Standart
 52ed0fe4	En yüksek
@@ -1029,33 +982,10 @@ a2aace5a	Vaporwave
 65d57d9e	Buz
 6b03e35b	Seçilen renge yakın renkler
 b1ecda1c	Yalnızca seçilen renk (tek renk)
-f7121884	Chill (sakin)
-864fde76	Groove (standart)
-40238fad	Parti
-4c4b9639	Kulüp (yoğun)
-58c4acf6	Görselleştirici
-a4d4ce26	Özel
 68a0416e	Yavaşça değişen renkler
 2ee44588	Kapalı
 9a137ab5	{0} {1} (varsayılan {2})
-975db0d4	Vuruşta renk değiştir
-24bb482c	Her kick'te parlar, ölçü başında veya yeni bir bölümde sonraki renge geçer
-d47d8919	Ses seviyesi göstergesi
-c9601c4a	Ses seviyesi kadar kenardan yanar, tepe noktası yavaşça düşer
-b9056e5c	Spektrum
-1f55a216	Bastan tize kadar sesleri LED'lere dizer, her biri kendi gücüyle yanar
-7579942a	Halkalar
-8f1dc3a2	Her kick'te bir ışık halkası yayılır
-5c1949b1	Pırıltı
-88272375	Kick'te her şey yumuşakça parlar, trampette toplu bir ışık, hi-hat'te beyaz noktalar pırıldar, gitar vuruşlarında renkli bir şerit akar
-fa793be1	Her parça kendi rolünde
-e92a2994	Fanlar basla, ekran kartı orta seslerle, bellek tiz seslerle olduğu gibi her parça kendi sesiyle yanar. Bas, orta ve tiz renginden ayırt edilir. Birden çok fan başlığı bas, orta ve tiz arasında paylaştırılır (bölge ayarındaki "Tepki verilecek ses" ile değiştirilebilir)
 5d88da90	Ruh hâli
-3cada106	Parçaya göre
-78733543	Bas (kick, bas gitar)
-23099007	Orta (trampet, vokal)
-b599c0f6	Tiz (hi-hat)
-34c5e8d2	Tüm ses (ses seviyesi)
 1e73f52b	Kullanım %{0:F0} ile %{1:F0} arasında değiştiği hâlde değer {2:F0} dakikadan uzun süredir {3:F1}°C'de sabit
 f898c734	https adresi değil: {0}
 9181a7c0	{0:F0} dakikada {1} kez kapandığı için otomatik yeniden başlatma durduruldu.
@@ -1202,7 +1132,6 @@ cf0c037b	parlaklık sabit (vuruş renk değişimiyle gösterilir), renkler yaln�
 fb923916	 gökkuşağı (akan) ve nefes, duran gökkuşağı ve sabit renk olur ("Gökkuşağı ve nefesi de canlandır" ile değiştirilebilir), aynı renk her 60 saniyede yeniden gönderilir.
 8ed6eae0	Diğer cihazlarla zamanlama kayıyorsa "Daha erken yak" ile ayarlayın
 8444c4be	Bellek gibi kart üzerindeki iç bağlantıyla (I2C) bağlanan LED'ler her gönderimde zaman aldığından otomatikte saniyede en fazla 8 kezle sınırlıdır (sağdaki "Saniyedeki güncelleme" ile değiştirilebilir). Müzik senkronundaki renk değişimleri düzenli gönderimi beklemeden hemen gönderilir. Aynı renk her 60 saniyede yeniden gönderilir
-2a5ce6d5	Otomatik (genel ayar)
 2e7616aa	Mor
 d624abb5	Mavi
 1740eec3	Açık mavi
@@ -1218,26 +1147,19 @@ faccb7c6	Sabit renk ("Renk" ile seçilen renk)
 a3ff6ad5	"Renk ve parlaklık" ile seçilen renk ve iki yanındaki renklerle yanar
 b4e8382b	Otomatik (öngörülü)
 3084a002	Şarkının temposunu yakaladığında sonraki vuruşu öngörür ve gecikmesiz yanar (önerilir)
-90659e1d	Yalnızca kick
-86ca4d12	Öngörü yapmaz; yalnızca bas davul vurduğunda yanar. Temposu değişen şarkılar için
-12e78249	Ne tempoyu ne vuruşları kullanır; yalnızca ses yüksekliğiyle yanar
+75a745d2	Öngörüsüz
+c7a7dc5b	Davullar gerçekten çaldığında yanar. Temposu değişen şarkılar için
+6ed5cdd3	Tempoyu izlemez; yalnızca duyulan seslere göre yanar
 80f08891	Paletteki renkler yavaşça birbirine geçer
 df788b17	"Renk" ile seçilen renk yavaşça parlayıp kararır
 680555ce	"Renk" ile seçilen renkte sürekli yanar
 3b1d43a4	Ses kesilince LED'leri söndürür
 25525b81	{0} ({1})
-bb1834e5	Aşağıdaki ayarları kendiniz değiştirdiniz. Başka bir ön ayar seçerseniz onun birleşimine dönülür
-9df36e7d	Kararsızsanız bu. Basla birlikte hoş bir şekilde atar
-4beab2e2	Her davul vuruşunda bir ışık halkasının yayıldığı canlı bir efekt
-f6ac23cd	Her vuruşta güçlü renk değişimiyle en yoğun efekt
-b7e7d574	Bastan tize sesleri LED'lere dizerek sesi görmenizi sağlayan efekt
-355fd781	{0}\nEfekt: {1} · Yoğunluk: {2} · Renkler: {3}
-67f5dc44	\n("Yanıp sönmeyi azalt" kapatılırsa daha da yoğun yanıp söner)
-e3c74af7	Rahat ve sakin. Renkler her ölçüde yavaşça değişir
-8265bcd4	Orta tepki. Renkler 2 vuruşta bir değişir
-39194da9	Çevik tepki. Renkler her vuruşta değişir
-283c2191	En yüksek tepki. Renkler her vuruşta anında değişir ve ölçü başı vurgulanır
-899bfdf5	{0}\nSeçildiğinde: tepki {1:F0} ms · yumuşatma {2:F0} ms · kontrast %{3:F0} · en karanlık %{4:F0}
+117a6ede	Rahat ve sakin. Renkler de yavaşça değişir
+21df1593	Orta düzeyde tepkiyle yanar
+e87f9f7e	Çevik tepki. Renkler de sık sık değişir
+5fd666d0	En yüksek tepki. Renkler de hızlı değişir
+7e6f2b89	{0}\nSeçildiğinde: Yumuşaklık {1:F0} ms · Vurgu %{2:F0} · en karanlık %{3:F0}
 782c7098	Şu an yarım tempo
 3da3fc0d	Şu an çift tempo
 587c7525	Tümü varsayılan değerler ("{0}" yoğunluğunun değerleri)
@@ -1273,8 +1195,8 @@ cde5d20f	"OpenRGB'yi kullan" açılınca ses yakalama başlar
 a33ee710	Ses yakalama hazırlanıyor…
 aeb57d02	Müzik senkronunda OpenRGB ile bağlıyken gösterilir
 6a7d3717	Tempo: kullanılmıyor
-d9cb0d66	Yalnızca ses yüksekliğiyle yanıyor
-8d9ab8cc	Kick'e göre yanıyor
+1a492d11	Yalnızca duyulan seslere göre yanıyor
+2281cab5	Çalan davullara göre yanıyor
 58c9b655	Tempo yakalandı (güven %{0:F0})
 7ddda7d0	Tempo algılanıyor…
 12235fc4	Aday {0:F0} BPM (güven %{1:F0})
@@ -1355,20 +1277,6 @@ f028972c	Web sunucusu başlatılamadı. Başka bir bağlantı noktası numarası
 233ed082	 Ayarlardaki "Güvenlik ve yedekleme" bölümünden tek tuşla kurabilirsiniz.
 5d6faa41	Kurulum ekranını aç
 f292e9e8	PawnIO kurulumu bittikten sonra tekrar basın.
-302b3d1d	Ollama'ya bağlanılıyor…
-6b275359	Model yok. Örneğin PowerShell'de "ollama pull qwen2.5:7b" çalıştırarak bir model edinin
-8b713e28	Kaydedilen "{0}" modeli bulunamadığı için "{1}" modeline geçildi
-5098c728	{0} model bulundu
-e234c1c6	Bağlanılamıyor (Ollama çalışıyor mu?): {0}
-6ea85f7b	Model listesi okunamadı: {0}
-7577135d	{0}: {1} ({2})
-490ac71b	[Yapay zekâya verilen içerik]\n\n
-9c8917d5	Önce "Listeyi yenile" ile bir model seçin
-30d9aac4	Kayıt çok az. Birkaç dakika kullandıktan sonra tekrar çalıştırın
-3d4f2c52	Tamamlandı ({0:HH:mm})
-dea2940c	Durduruldu
-54fa54cb	"{0}" modeli Ollama'da yok. "Listeyi yenile" ile yeniden seçin veya PowerShell'de "ollama pull {1}" çalıştırın
-d7dc8672	Hata: {0}
 2ccbef69	Yaklaşık {0} dakikalık bir soğutma testi yapılacak.\n\n
 502399da	• Test sırasında CPU tam güçle çalıştığı için fan sesi artar.\n
 c0d1c3f1	• CPU sıcaklığı {0:F0}°C'ye ulaşırsa yük otomatik olarak durdurulur.\n
@@ -1378,7 +1286,6 @@ e8547f63	Şu an {0:F0}°C / en yüksek {1:F0}°C
 555758d6	Soğutma testi bitti: {0}
 8c1ed861	Soğutma testi raporunu kaydet
 73ba74aa	Metin (*.txt)|*.txt
-dab5f292	Son soğutma testinin sonuçlarını değerlendir ve fan ayarları için iyileştirme önerileri sun.
 6451d704	Donanım erişimi: LibreHardwareMonitor + PawnIO\n
 6c7b6a5b	Ayar dosyası: {0}
 1ffe58b3	Sıcaklık sınıra ulaştı
@@ -1397,7 +1304,7 @@ b47a04b8	Bildirim
 d3ec144f	Sanal ({0})
 f45a5a37	Algılanan donanım. Resim düğmesiyle görseli, örneğin kendi çektiğiniz bir fotoğrafla değiştirebilirsiniz
 31e94c42	Her fan için sıcaklık ile devir arasındaki ilişkiyi ayarlayın. Değişiklikler hemen uygulanır ve kaydedilir
-b5ccd0c3	Kayıtlara dayalı otomatik tanılama ve fanlardaki toz ile yıpranma kontrolü (yapay zekâ önerisi isteğe bağlı)
+e60100f1	Kayıtlara dayalı otomatik tanılama ve fanlardaki toz ile yıpranma kontrolü
 73339fb8	En fazla 24 saatlik sıcaklık ve devir (uygulamanın kapalı olduğu süre hariç; yeniden başlatma öncesi dakikalık ortalamalar)
 389ce2cc	Elektrik maliyeti tahmini ve arıza kayıtları
 4bd55735	OpenRGB üzerinden bilgisayarın LED'lerini sıcaklığa, gökkuşağına, müziğe vb. göre yakar
@@ -1455,7 +1362,6 @@ f64f01ee	LED efekti
 bc541527	LED bağlantısı
 555e63bb	Kapalı (kontrol sürer)
 16b197c1	Tüm LED'leri söndürür. Bağlantı sürdüğü için cihazlar kendi efektlerine dönmez
-08f31115	Müzik senkronu efekti
 a673c69a	Mini bileşeni göster
 df9fa4f9	Çık (BIOS'a bırak)
 bb5165cb	LED bağlantısını kapat
@@ -1749,17 +1655,6 @@ d74a156a	CAM'de aynı fanları veya LED'leri kontrol etmeyin (NZXT hub'ına bağ
 f095a744	Bu bir FanControl ayar dosyası değil. FanControl klasöründeki Configurations klasöründen bir .json seçin.
 f94ca8e1	Armoury Crate ayarlarında Aura'yı (aydınlatma) kapatın veya Armoury Crate'i kaldırın.
 b9b79f98	FanControl ({0})
-1dda0fb4	{0} analiz ediyor… (ilk seferde modelin yüklenmesi zaman alır; bu sırada ekran kartı yoğun çalışır, ekran biraz yavaşlayabilir)
-2e1a67a7	  - {0} eğrisi var; bunların en yüksek değeri kullanılır
-427c4cc1	    Kaydedilen sıcaklıklarda ({0:F0}–{1:F0}°C) bu eğri %{2:F0}–%{3:F0} verir
-78be23e3	{0}, "{1}" eğrisi ({2}): en yüksek {3:F0}°C ile yol gösterici sınıra yalnızca {4:F0}°C pay var, yani daha erken hızlandır. %{5:F0} altındaki noktaları {6:F0}°C sola kaydır → {7} (en yüksek sıcaklıktaki değer %{8:F0} → %{9:F0})
-a0e14853	## Uygulamanın hesapladığı öneriler (iyileştirmeler yalnızca buradan)
-a94350a2	({0} BIOS veya sürücü tarafından kontrol ediliyor ve bu uygulama değiştiremez. Önerilerde ve notlarda bunlardan söz etme)
-bf70c08b	Kayıtlar özetleniyor…
-d69c93be	{0}, "{1}" eğrisi ({2}): en yüksek {3:F0}°C ile yol gösterici sınıra {4:F0}°C pay var, yani daha sessiz olabilir. %{5:F0} altındaki noktaları {6:F0}°C sağa kaydır → {7} (en yüksek sıcaklıktaki değer %{8:F0} → %{9:F0})
-e0338723	- Yok (mevcut ayarlar uygun)
-f1f22e7a	## Bu uygulamanın kontrol ettiği fanlar: ayarlar ve sonuçlar
-f6280d14	 (yol gösterici sınır {0:F0}°C, en yüksek değere pay {1:F0}°C)
 1b4c8ef3	Dinlenen şarkıları hatırla
 33f1fdda	Yapay zekânın her şarkıda bulduğu vuruşları hatırlar ve şarkı yeniden çaldığında baştan eşler (şarkılar Spotify gibi uygulamalardaki başlıktan üretilen bir kodla ayırt edilir; başlıklar ve ses kaydedilmez)
 5ae7b468	Birkaç saniyede bir yapay zekâ (Beat This!) son sesi inceler ve ışıklar yanlış tempoyu ya da ara vuruşu izliyorsa düzeltir. Yalnızca bu bilgisayarda çalışır ve biraz CPU kullanır
@@ -1914,13 +1809,6 @@ b6ac496a	Kullanım kılavuzunu aç
 44b1af0b	Tarayıcı açılamadı: {0}
 ce000878	Kullanım kılavuzu açılamadı.
 52b3b243	OpenRGB bulunamadı. Lütfen OpenRGB'yi (ücretsiz) kurun ve başlatın ("OpenRGB çalışmıyorsa başlat" seçeneğini açarsanız, bu uygulama Program Files'a kurulmuş OpenRGB'yi başlatır).
-94a21ec2	Enstrüman dağılımı
-8703d0a3	"Her parça kendi rolünde" efektinde, "Tepki verilecek ses" ayarı "Parçaya göre" olan bir bölgenin hangi ses veya enstrümanla yanacağı. Bölge bazında seçtiğiniz sesler olduğu gibi kalır
-876fdd1c	Enstrümanlar sesten tahmin edildiği için bazı şarkılarda karışabilir. Hızlı sesler (hi-hat, trampet) küçük ışık noktalarıyla gösterilir; ekran kartı ve bellek gibi yavaş güncellenen cihazlar ise şarkının her bölümünde öne çıkan enstrümanın rengiyle yanar
-5519f7df	Tek renkte enstrümanlar renkle ayırt edilemez. Efekti "Enstrümanlar" yaparsanız enstrümanlar parlaklık, konum ve hareketle gösterilir (kick her yeri yakar, hi-hat küçük noktalar olur, vokal genel parlaklığı belirler vb.)
-1b6f3970	Enstrümanları AI ile tanı
-4e43701b	"Her parça kendi rolünde" efektinde bu bölgenin hangi sesle yanacağı. "Parçaya göre" seçiliyse "Enstrüman dağılımı" ayarına uyar (perdeye göre: fanlar bas, ekran kartı orta, bellek ve klavyeler tiz sesler). Aynı cihazda aynı sese düşen birden çok bölge varsa (fan konnektörleri gibi) sırayla paylaştırılır. Kick, trampet veya vokal gibi tek bir enstrüman da seçebilirsiniz
-b555c16c	Enstrüman tanıma (AI)
 dbb80bf4	{0:F0}°C hedefini korumak için gereken devir: %{1:F0} veya daha az (test erken bittiği için daha düşük devirler ölçülemedi)
 da6452ac	Depolama
 bb721e17	Anakart ve diğerleri
@@ -1933,35 +1821,11 @@ bb721e17	Anakart ve diğerleri
 d71badc6	"{0}" tabanlı eğriye geç
 d0514409	"{0}" profilinde "{1}" tabanlı standart eğriye geçildi.
 dc31499c	Sanal sensör "{0}": kaynak sensörler ({1}) okunamadığı için yalnızca kalan sensörlerle hesaplanıyor.
-a0b3b7dd	Enstrümanlar
-139d2c30	Kick her yeri, trampet bir tarafı, hi-hat küçük noktaları, bas uçları yakar; vokal genel parlaklığı belirler, gitar ve tuşlular akan bir ışıkla gösterilir. Tek renkte (Yalnızca seçilen renk) bile enstrümanlar ayırt edilir. Küçük bölgelerde ve yavaş güncellenen cihazlarda daha az ayrıntı görünür.
-d3efe37c	Enstrümana göre
-e8d8b63a	Yalnızca davul
-31b76718	Perdeye göre (bas, orta, tiz)
-ce37ccb7	Fanlar kick, bellek ve klavyeler hi-hat, ekran kartı vokalle olduğu gibi her parça kendi enstrümanıyla yanar. Birden çok fan konnektörü varsa sırasıyla kick, trampet, hi-hat ve basa paylaştırılır
-c7cc18b1	Yalnızca kick, trampet ve hi-hat ile yanar. Gitar ve vokalde yanmaz
-7b659d5a	Perdeye göre böler: fanlar bas, ekran kartı orta, bellek tiz seslerle yanar (önceki gibi)
-c33f330a	Kick
-8b911b1b	Trampet
-7ae7bcde	Hi-hat ve ziller
-f5489867	Bas (enstrüman)
-412c6fd5	Vokal ve solo
-203562ee	Akorlar (tuşlular, gitar)
-dac2be1c	Pad ve sentezleyici
 64270fa4	{0}: Test, hedefi koruyan en düşük devre ulaşmadan bitti; bu yüzden eğri oluşturulmadı ve mevcut eğri korundu ({1})
 d5a051f9	{0:F0}°C'yi korumak için gereken devir: %{1:F0} veya daha az (daha düşük devirler ölçülemedi)
 0c8c7106	* Hedefi koruyan en düşük devir ölçülemediği için Uygula'ya bassanız bile bu eğri uygulanmaz (mevcut eğri korunur)
 e2a336cd	Hedefi koruyan en düşük devir ölçülemediği için eğri uygulanmadı (mevcut eğri korundu).
 90a68504	%{0:F0} altında devir neredeyse değişmez (fanın kendi en düşük devri).
-f82e6ca4	Tepki: kick'te yanar (trampet daha sönük, davulsuz vuruşlar karanlık kalır; tempo kapalıyken basta). Renk, ölçü başındaki kick'te ve yeni bölümlerde değişir
-ba3eca1b	Tepki: uzunluk ses yüksekliğine göre değişir, kick ve trampette zıplar
-55d26131	Tepki: bas ucu kick ile yanar, geri kalanı tize kadar her perdedeki sesin gücüne göre yanar (her perdenin kendi rengi var)
-1b304b0e	Tepki: her kick'te (bas davul) bir ışık halkası çıkar (patlama gibi yüksek seslerde de). Tempo yakalanınca tekrar eden kick'lerden önce davranıp yanar
-06cc66f6	Tepki: kick, trampet, hi-hat ve gitar gibi nota başlangıçları (tempo yakalandığında) her biri farklı şekilde yanar
-4a0ca652	Tepki: yalnızca her parça (bölge) için seçilen ses: bas, orta, tiz veya bir enstrüman
-3d52d090	Tepki: her enstrüman (ekran kartı ve bellekte vuruşta kabarır ve öne çıkan enstrümanın renginde yanar)
-db443d49	Son 2 saniyelik sesi saniyede bir inceler. Renkler birkaç saniyede değişir ve yanıp sönmez. "Yalnızca seçilen renk" ve "Seçilen renge yakın renkler" paletlerinde ve Ses seviyesi göstergesi ve Her parça kendi rolünde efektlerinde renkler değişmez
-419d7bd1	AI (CED-Tiny), şarkının her bölümünde öne çıkan enstrümanı (vokal, gitar, piyano, bakır nefesliler, sentezleyici, yaylılar) tanır ve renkleri yavaşça değiştirir (vokal için mavi, bakır nefesliler için altın, gitar için turuncu vb.). Tek renkte ise "Enstrümanlar" efektinin hareketini değiştirir. Yalnızca bu PC'de çalışır, biraz CPU ve bellek kullanır
 eb06c11b	Ekran kartı: doğrudan yazma (saniyede en fazla {0}{1})
 965f43a6	Uygulama bu ekran kartına OpenRGB üzerinden değil, doğrudan (NVIDIA'nın I2C'si üzerinden) yazar. Tek renkli bir bölge tek seferde yazılır, bu yüzden hızlıdır ve parlaklık da müziği izler.
 0ac5666c	LED'lerin renkleri farklı olduğunda her yazma yaklaşık 35 ms sürer, bu yüzden otomatikte saniyede en fazla 10 kez gönderir (vuruş anında düzenli gönderimi beklemeden hemen gönderir).
@@ -1979,7 +1843,6 @@ bbdc7d0b	Şu an {0:F0}°C / fan %{1:F0} / tahmini oturma {2:F0}°C
 903dee0e	Yeniden ölçmek, bu mevsimde de sessiz ve güvenli kalan eğriler verir (yaklaşık 30–60 dk).
 47437bdc	Paletin renkleri arasında yavaşça geçiş yapar. Bir renkte bir süre kalır, sonra yumuşakça sonrakine geçer (sese tepki vermez, yanıp sönmez)
 cb281e71	Gökkuşağı 1× hızda bir turu 30 sn'de (3× hızda 10 sn, 10× hızda 3 sn), nefes 1× hızda bir nefesi 6 sn'de tamamlar. Ruh hâli 1× hızda her 8 sn'de bir sonraki renge geçer
-9409032e	Çalışırken veya gece için. Enstrümanlarla birlikte yumuşak ve sade yanar
 cba95295	Bir cihaz veya bölge için seçilen "Ruh hâli" renkleri
 3332ccb8	Grafik sürücüsü değiştiriliyor (GPU sıcaklıkları okunmuyor)
 c4cc7169	Zeph-Iris, grafik sürücüsü güncellemesiyle (yeniden kurulum) aynı anda kapandı; gözetleyici işlem onu otomatik olarak yeniden başlattı. Sürücü değişimi tamamlanınca fan kontrolü yeniden başlar.

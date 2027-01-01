@@ -111,10 +111,11 @@ public static class MusicFeel
         return trace;
     }
 
-    public static ResolvedMusic Preset(string preset, string? effect = null)
+    public static ResolvedMusic Resolve(string intensity, string? effect = null)
     {
         var cfg = new RgbConfig { Mode = RgbModes.Music };
-        MusicTuning.ApplyPreset(cfg, preset);
+        MusicTuning.ApplyIntensity(cfg.Music, intensity);
+        cfg.Music.Palette = Palettes.Neon;
         if (effect is not null) cfg.MusicStyle = effect;
         cfg.Music.TempoMode = TempoModes.Off;
         return MusicTuning.Resolve(cfg);
@@ -135,37 +136,21 @@ public static class MusicFeelTests
         T.Check(mine.MinBrightness == 25 && mine.Punch == 50, "values the user changed are kept");
     }
 
-    /// <summary>
-    /// 「ビートで色替え」: ビートで色が変わり（12 秒で 8 回以上）、拍の後すぐ暗くなる（拍の 0.2 秒後は、拍の直後の 6 割以下）
-    /// </summary>
-    public static void TestBeatHueCharacter()
-    {
-        foreach (var preset in new[] { MusicPresets.Groove, MusicPresets.Party })
-        {
-            // テンポ「自動」: 強いキックで色が進む（テンポをつかむ分析はここでは動かさない）
-            var hue = MusicFeel.Character(MusicFeel.Preset(preset, MusicStyles.BeatHue) with { Palette = Palettes.Neon, TempoMode = TempoModes.Auto }, 1, 24);
-            T.Info($"{preset,-7} BeatHue  color changes {hue.ColorChanges,2}  on {hue.On:F2}  +0.2s {hue.Mid:F2}  before next {hue.Off:F2}");
-            T.Check(hue.ColorChanges >= 8, $"{preset}: BeatHue changes colour on beats ({hue.ColorChanges})");
-            T.Check(hue.Mid / hue.On <= 0.6, $"{preset}: BeatHue fades soon after the beat ({hue.Mid / hue.On:F2})");
-        }
-    }
-
-    /// <summary>グルーヴ（標準）の強さで、光り方ごとの「拍の直後の明るさ」と「次の拍の直前の明るさ」の比を表示する</summary>
+    /// <summary>「標準」と「強め」で、光り方ごとの「拍の直後の明るさ」と「次の拍の直前の明るさ」の比を表示する</summary>
     public static void TestBeatContrastByStyle()
     {
         string[] styles =
         {
-            MusicStyles.BeatHue, MusicStyles.Meter, MusicStyles.Spectrum,
-            MusicStyles.Ripple, MusicStyles.Sparkle, MusicStyles.Role,
+            MusicStyles.Sparkle,
         };
-        foreach (var preset in new[] { MusicPresets.Groove, MusicPresets.Party })
+        foreach (var intensity in new[] { Intensities.Moderate, Intensities.High })
         {
             foreach (var s in styles)
             {
-                var m = MusicFeel.Preset(preset, s);
+                var m = MusicFeel.Resolve(intensity, s);
                 var (on, off) = MusicFeel.Measure(m, 1, 24);
                 double contrast = on > 1e-6 ? 1 - off / on : 0;
-                T.Info($"{preset,-7} {s,-9} on {on:F2} off {off:F2} contrast {contrast:F2}");
+                T.Info($"{intensity,-8} {s,-9} on {on:F2} off {off:F2} contrast {contrast:F2}");
             }
         }
     }

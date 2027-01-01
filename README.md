@@ -20,7 +20,7 @@
 
 - **One-button auto setup** — measures every fan, loads the CPU and GPU, and builds the quietest curve that still holds your target temperature. You check the result before it is applied.
 - **Safe by design** — emergency full speed, bad-sensor filtering, pump watch, a watchdog that restarts the app, and fans handed back to the BIOS on exit or sleep.
-- **Music sync lighting** — kick and snare detection and beat tracking, tuned on recorded songs; seven styles, with OpenRGB.
+- **Music sync lighting** — kick and snare detection and beat tracking, tuned on recorded songs; kicks light everything, snares a patch of light, hi-hats colourful sparks, with OpenRGB.
 - **No account, no telemetry** — see the [privacy policy](PRIVACY.md).
 
 > This app was called **ProFanController** up to 6.6.1 and **Fanlume** from 6.7.0 to 6.7.3. Settings and records carry over (see [Moving from Fanlume or ProFanController](#moving-from-fanlume-or-profancontroller)).
@@ -43,10 +43,9 @@
 - **Auto setup**: one button measures each fan (stop and start speeds), then loads the CPU and GPU and lowers the fans step by step to build the quietest safe curve. When the room gets 5°C or more warmer than when you measured, the app suggests measuring again
 - **Safety**: emergency full speed (also watches the CPU and GPU temperatures when no curve uses them), filtering of bad sensor values and stuck sensors, pump speed watch, a watchdog process (sets safe fan speeds and restarts the app if it crashes), and handing the fans back to the BIOS on exit and sleep
 - **Monitoring and diagnostics**: dashboard, history, electricity estimate, fan wear and dust checks that compare like with like (room temperature and fan-curve changes are taken into account), and a flight recorder for incidents
-- **LEDs (with OpenRGB)**: temperature, rainbow, breathing, static colour and music sync (kick and snare detection, beat tracking, seven styles), per device and per zone. Music sync can listen to one app only (for example Spotify). PNY ARGB Epic-X graphics cards are written directly, without OpenRGB
+- **LEDs (with OpenRGB)**: temperature, rainbow, breathing, static colour and music sync (kick and snare detection, beat tracking, sparkling light), per device and per zone. Music sync can listen to one app only (for example Spotify). PNY ARGB Epic-X graphics cards are written directly, without OpenRGB
 - **Switching from another app**: import curves and fan names from FanControl, and a warning (with how to fix it) when vendor software such as Armoury Crate, iCUE or L-Connect fights over the same fans or LEDs
 - **Other**: automatic profile switching, a phone view on the same network, ntfy / Discord notifications, tray icon and start at logon, "Report a problem" in the sidebar and tray menu, and a user interface in 18 languages
-- **Optional**: an AI cooling advisor using a local [Ollama](https://ollama.com/) model (off by default; turn it on at the top of the Diagnostics page; your data stays on the PC)
 
 > **The user interface is available in 18 languages**: English, Japanese, Chinese (Simplified and Traditional), Korean, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese (Brazil), Polish, Dutch, Turkish, Vietnamese, Thai and Indonesian. It follows the Windows display language; to choose another one, go to Settings → Appearance → Language. The original text is Japanese and the other languages are new translations, so some wording may read unnaturally; corrections are welcome (see [Translations](#translations)).
 
@@ -177,4 +176,4 @@ If something looks wrong, please say so in an [issue](../../issues/new/choose); 
 
 ## License
 
-Zeph-Iris is under the [MIT License](LICENSE). Licences of the components it uses (LibreHardwareMonitorLib: MPL-2.0; NAudio, QRCoder, .NET: MIT; fonts: SIL Open Font License 1.1; and others) are listed in [CREDITS.txt](CREDITS.txt). The installer is built with Inno Setup. OpenRGB, PawnIO and Ollama are not included in this repository; install them separately.
+Zeph-Iris is under the [MIT License](LICENSE). Licences of the components it uses (LibreHardwareMonitorLib: MPL-2.0; NAudio, QRCoder, .NET: MIT; fonts: SIL Open Font License 1.1; and others) are listed in [CREDITS.txt](CREDITS.txt). The installer is built with Inno Setup. OpenRGB and PawnIO are not included in this repository; install them separately.

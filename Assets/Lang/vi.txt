@@ -115,20 +115,7 @@ bec16825	Làm mát tối đa
 cc724aca	Làm mượt
 58bf73af	Càng nhỏ càng bỏ qua thay đổi nhiệt độ đột ngột và di chuyển êm hơn (hệ số EMA)
 ed1667bc	Đang khởi tạo phần cứng…
-762ee495	Tùy chọn
-3b807e37	Dùng trợ lý làm mát AI (thử nghiệm)
-6fa47fc1	Khi bật, ngay bên dưới sẽ có khung lời khuyên của AI. Số liệu thống kê từ bản ghi và cài đặt của bạn được gửi cho Ollama chạy trên PC này để phân tích (không có dữ liệu nào rời khỏi PC). Cần cài riêng Ollama và mô hình AI (vài GB). Trong lúc soạn câu trả lời, CPU và GPU bị tải nên nhiệt độ có thể tăng. Không bao giờ thay đổi cài đặt
-f406552c	Trợ lý làm mát AI (Ollama)
-cf692ab8	Gửi số liệu thống kê bản ghi (thấp nhất, trung bình, cao nhất…), cài đặt, kết quả chẩn đoán và kiểm tra làm mát cho Ollama chạy trên PC này để phân tích. Không có dữ liệu nào được gửi ra ngoài PC.
-662a0e08	URL của Ollama
-00a8f617	Mô hình
-1576035a	Làm mới danh sách
-ba9c8066	Điều muốn hỏi AI (tùy chọn)
-f1b60e47	Câu hỏi (tùy chọn)
-f8aac5e1	VD: muốn quạt êm hơn khi chơi game / muốn xem lại đường cong quạt két tản nhiệt (để trống vẫn phân tích được)
-59ed94e7	Phân tích
 de37473b	Dừng
-8ba6749e	Xem nội dung gửi cho AI
 15466e37	30 phút gần nhất
 d5eeddbf	2 giờ gần nhất
 33fe68e5	Toàn bộ bản ghi
@@ -152,7 +139,6 @@ cc4ae169	Kiểm tra làm mát
 16e5632b	Tự động đo theo thứ tự: nghỉ 30 giây → tải toàn bộ nhân CPU → ngừng tải và làm nguội. Cho biết cài đặt quạt hiện tại làm mát tốt đến đâu. Không bao gồm GPU; muốn thử cả GPU, hãy chạy game hoặc benchmark trong lúc kiểm tra.
 eb918d75	Khi đã sẵn sàng, nhấn "Bắt đầu kiểm tra". Đóng các ứng dụng nặng để đo chính xác.
 339697a1	Lưu báo cáo
-8a49bfd9	Nhờ AI phân tích
 1ba434e9	Kết quả
 d5adfca5	Tiền điện (¥)
 30ece901	Điện năng (kWh)
@@ -214,15 +200,12 @@ a08b7324	Bằng hoặc dưới nhiệt độ này, màu là xanh nhạt (mát)
 74068713	Bằng hoặc trên nhiệt độ này, màu là đỏ hoàn toàn (nóng). Ở giữa sẽ qua xanh lá → vàng
 181b9ba1	Tốc độ
 36bcf3d7	{0:F1}×
-f9dafe1e	Phân tích âm thanh phát ra từ PC và phát sáng theo nhịp trống, tiết tấu và cao độ. Hãy chọn cấu hình sẵn trước, rồi chỉ chỉnh bên dưới những chỗ bạn thấy chưa ưng.
+40d06ad7	Phân tích âm thanh phát ra từ PC và hiển thị bằng ánh sáng lấp lánh: trống kick sáng toàn bộ, trống snare là một mảng sáng, hi-hat là những chấm nhỏ, guitar và đàn phím là dải sáng lướt qua, giọng hát là độ sáng tổng thể. Khi bắt được tiết tấu, đèn sáng rõ theo từng nhịp. Hãy chọn cường độ và bảng màu trước, rồi chỉ chỉnh bên dưới những chỗ bạn thấy chưa ưng.
 5414b5c1	Âm thanh hiện tại chia thành 10 dải như bộ chỉnh âm (equalizer) thông thường (31 Hz đến 16 kHz), từ trầm (trái) đến cao (phải). Các thanh sáng bên trong là "tiếng đánh" như trống, đường trắng là đỉnh gần đây
 a8d258f0	Sáng lên mỗi khi phát hiện tiếng kick (trống bass). Trong lúc kiểm tra đồng bộ, đèn nháy trắng theo tiếng click
 9aa04ac9	Tiết tấu của bài (số nhịp mỗi phút). Khi bắt được tiết tấu, đèn dự đoán trước nhịp và sáng không bị trễ
 8d97f850	Âm lượng = độ lớn hiện tại. Mốc = độ lớn mà bộ chỉnh âm lượng tự động coi là "sáng nhất" (dBFS: 0 là tối đa, càng âm càng nhỏ)
 1634d9e9	Không phản ứng với âm rất nhỏ (tiếng ồn). Khi không có âm thanh, dùng hiệu ứng "Khi hết âm thanh" bên dưới
-2f3d51ba	Đặt hiệu ứng, cường độ và bảng màu thành tổ hợp được đề xuất. Tự thay đổi các cài đặt bên dưới sẽ chuyển thành "Tùy chỉnh"
-932cdbc7	Phong cách nhạc
-2c274961	Cách LED chuyển động theo nhạc. Muốn chọn riêng cho từng thiết bị, hãy dùng "Thiết bị" bên dưới
 c87d9699	Cường độ
 541920a5	Độ mạnh khi sáng theo nhịp và tần suất đổi màu. Khi chọn, "Độ mượt", "Độ nhấn" và "Tối nhất" bên dưới cũng được đặt theo cường độ đó
 a800602a	Bảng màu
@@ -238,7 +221,7 @@ b99839d0	Tốc độ ánh sáng tắt dần. Càng lớn càng tắt êm và ch�
 5b2abe07	Tối nhất
 f59ad0c8	Giữ ít nhất độ sáng này kể cả khi âm nhỏ. Đặt 0% thì khi không có âm thanh sẽ tối hẳn
 1b6feb60	Đặt lại mặc định
-23e2af21	Đưa độ khuếch đại, độ mượt, độ nhấn và các giá trị khác (kể cả trong "Nâng cao") về mặc định. Hiệu ứng, cường độ, bảng màu và bù độ trễ âm thanh giữ nguyên. Có thể hủy bằng "Hoàn tác" ở góc trên bên phải
+5a563296	Đưa độ khuếch đại, độ mượt, độ nhấn và các giá trị khác (kể cả trong "Nâng cao") về mặc định. Cường độ, bảng màu và bù độ trễ âm thanh giữ nguyên. Có thể hủy bằng "Hoàn tác" ở góc trên bên phải
 21444cf4	Bù độ trễ âm thanh
 a9eeb51b	Đặt + khi đèn sáng trước âm thanh, − khi sáng sau. Tai nghe, loa Bluetooth và TV (HDMI) phát âm thanh trễ nên hãy đặt +. Dùng "Kiểm tra đồng bộ" sẽ dễ chỉnh hơn
 a48b2636	Cho đèn sớm hơn 10 ms
@@ -253,7 +236,7 @@ ff4e5cc2	Giảm nhấp nháy
 68a5628b	Giới hạn nhấp nháy mạnh ở 3 lần mỗi giây
 03e1f9ef	⚠ Đèn có thể nhấp nháy mạnh. Nếu ánh sáng nhấp nháy làm bạn khó chịu, hãy bật lại "Giảm nhấp nháy" ngay.
 dc8c4f99	Tiết tấu
-9c0a6ff9	Tự động: khi bắt được tiết tấu, dự đoán trước nhịp và sáng không trễ. Chỉ kick: không dự đoán, chỉ sáng khi trống bass vang. Không dùng: không dùng tiết tấu hay nhịp, chỉ sáng theo độ lớn âm thanh
+916f4644	Tự động: khi bắt được tiết tấu, dự đoán trước nhịp và sáng không trễ. Không đoán trước: sáng sau khi tiếng trống thực sự vang lên. Không dùng: không dò tiết tấu, chỉ sáng theo những âm thanh vang lên
 19595ed1	Khi tiết tấu bị bắt gấp đôi thực tế (đèn nháy quá dồn dập), nhấn để sáng theo một nửa tiết tấu
 b74e97b3	Khi tiết tấu bị bắt bằng một nửa thực tế (đèn sáng cách một nhịp), nhấn để sáng theo gấp đôi tiết tấu
 fbc2bffb	Khi hết âm thanh
@@ -270,15 +253,8 @@ d120384c	Mọi âm thanh
 9905daf4	Không chỉ định ứng dụng, phản ứng với mọi âm thanh từ PC
 68010262	Cài đặt chi tiết (nâng cao)
 7f7d168e	Hiển thị các cài đặt chi tiết của việc phân tích âm thanh. Thường không cần thay đổi
-548593da	Thời gian để đèn sáng lên khi âm thanh to dần. Đặt 0 là nhanh nhất nhưng dễ chập chờn
 88a0aec8	Dải âm lượng dùng cho độ sáng
 4ce9ee35	Thể hiện các âm nhỏ hơn âm lớn nhất bao nhiêu dB thành khác biệt độ sáng. Nhỏ thì sáng tối rõ ràng, lớn thì phản ứng cả với âm nhỏ
-6986be54	Cân bằng cao độ
-8406bc01	Mức tự động san đều để mọi dải đều sáng vừa phải, kể cả với bài nhiều âm trầm hoặc nhiều âm cao. Đặt 0% thì giữ nguyên cân bằng âm thanh của bài
-417793f0	Tăng âm cao
-69e0667b	Mức tăng trọng số cho âm cao (cộng bao nhiêu dB mỗi quãng tám). Tăng lên khi muốn phản ứng nhiều hơn với hi-hat và các âm cao khác
-ed8c6bb1	Độ tương phản
-a4c8a92f	Càng lớn càng chỉ âm mạnh mới sáng rõ, âm yếu thì tối hơn. 1,0 là không đổi
 0c86ccaf	Màu và độ sáng
 f645ed15	Màu
 889d5957	Màu cho chế độ màu cố định và nhịp thở. Khi đồng bộ nhạc, đây là màu trung tâm của bảng màu "Màu đã chọn"
@@ -295,10 +271,9 @@ e61331df	Khi tắt, chọn từng thiết bị bên dưới
 4dbed8b1	Sáng trắng để so sánh
 9795e04b	Khi chỉnh màu, cho mọi thiết bị cùng một màu trắng (rời trang này sẽ trở lại)
 082c3f40	Danh sách thiết bị sẽ hiện khi kết nối với OpenRGB (cũng có thể tải bằng "Kiểm tra kết nối" ở trên).
-3922b0ea	fps = số lần gửi màu mỗi giây · hiệu ứng đồng bộ nhạc đang dùng
+11522a0c	fps = số lần gửi màu mỗi giây
 f3e43b07	Đổi màu các thiết bị được đánh dấu (khi bật "Đổi màu mọi thiết bị", tất cả đều được áp dụng)
 5f338e63	Màu cuối cùng đã gửi tới thiết bị này (hiển thị gần với màu trên màn hình)
-ccf4614e	Chỉ đổi hiệu ứng đồng bộ nhạc cho thiết bị này. "Tự động" thì dùng "Phong cách nhạc" ở trên (thiết bị cập nhật chậm sẽ tự đổi sang hiệu ứng mượt)
 91935430	Đối xứng
 f527b8c5	Sáng đối xứng từ giữa dãy LED ra hai bên (cho dải LED dài). "Tự động" sẽ bật cho nhóm từ 30 LED trở lên
 2d073419	Số lần gửi mỗi giây
@@ -307,7 +282,7 @@ b4d70ec0	Sáng sớm hơn
 df7472e3	Chỉ làm sớm hơn việc đổi màu theo nhạc cho thiết bị này. Tăng lên khi trông nó chậm hơn thiết bị khác (cho thiết bị cần thời gian để hiện màu như card đồ họa). Có tác dụng với nhịp đoán trước được nhờ bắt được tiết tấu. "Tự động" là USB 8 ms, RAM… 20 ms, card đồ họa 60 ms
 bce10cf7	Tắt (khuyên dùng): trên card đồ họa, cầu vồng (chảy) thành cầu vồng đứng yên, nhịp thở thành màu cố định. Card đồ họa ghi LED từng cái một nên chuyển động liên tục dễ nhấp nháy. Bật thì card đồ họa cũng chảy và thở
 44f9a4dc	Cho cả cầu vồng và nhịp thở chuyển động
-9e24740c	Đảo ngược thứ tự LED (khi hướng chảy hoặc thứ tự trầm–cao trông bị ngược)
+58a72267	Đảo ngược thứ tự LED (khi hướng chảy trông bị ngược)
 8ebe842f	Đảo ngược
 b35b1a81	Bật khi xanh nhạt trông như hồng, xanh lá trông như đỏ (cho thiết bị có thứ tự màu bị đảo)
 96aaf779	Đổi chỗ đỏ và xanh lá
@@ -321,15 +296,14 @@ b0ba1b8f	Xanh dương
 387da053	Độ sáng 
 4cba9eab	Cài đặt theo vùng (cổng)
 d64827fc	Có thể đổi hiệu ứng, hướng và tông màu theo từng cổng trên bo mạch chủ cho phù hợp với thứ được cắm (quạt, nguồn, đầu tản nước…). "Giống thiết bị" thì giữ cài đặt ở trên. Những thứ nối tiếp trên cùng một cổng là một vùng
-41860c08	Chỉ đổi hiệu ứng đồng bộ nhạc cho vùng này (VD: quạt két tản nhiệt dùng thanh âm lượng, nguồn dùng đổi màu theo nhịp)
 ed5a9363	Hướng
-3d275c1f	Mẹo: với cổng ARGB trên bo mạch chủ không cắm gì, hãy đặt số LED về 0 trong OpenRGB tại Devices → (bo mạch chủ) → "Edit Device" để giảm dữ liệu gửi đi và chuyển động mượt hơn. Đối xứng và Đảo ngược có tác dụng với các hiệu ứng dùng thứ tự LED (phổ âm, thanh âm lượng…).
+0570d149	Mẹo: với cổng ARGB trên bo mạch chủ không cắm gì, hãy đặt số LED về 0 trong OpenRGB tại Devices → (bo mạch chủ) → "Edit Device" để giảm dữ liệu gửi đi và chuyển động mượt hơn. Đối xứng và Đảo ngược có tác dụng khi đồng bộ nhạc. Vùng đã đặt vị trí trong thùng máy không thay đổi vì sáng theo vị trí đó.
 6a1f71f3	Bố trí trong thùng máy
-337d069f	Chọn vị trí của quạt, card đồ họa, RAM, dải LED… trong thùng máy để sóng, cầu vồng, thanh âm lượng, gợn sóng… chảy liền mạch qua các thiết bị trên toàn thùng máy. LED chưa có vị trí (như bàn phím) vẫn sáng theo thứ tự riêng như trước
+68d65a2a	Chọn vị trí của quạt, card đồ họa, RAM, dải LED… trong thùng máy để sóng, cầu vồng, ánh sáng đồng bộ nhạc… chảy liền mạch qua các thiết bị trên toàn thùng máy. LED chưa có vị trí (như bàn phím) vẫn sáng theo thứ tự riêng như trước
 12ccc5b1	Cho ánh sáng chảy theo vị trí trong thùng máy
 c699ba40	Khi tắt, dù đã chọn vị trí, vẫn sáng theo thứ tự của từng thiết bị
 7f06ca34	Hướng chảy của ánh sáng
-a7b5b016	Hướng sóng và cầu vồng chảy, thanh âm lượng dài ra và gợn sóng lan rộng (nhìn qua kính hông thùng máy)
+d05ebb25	Hướng chảy của sóng, cầu vồng và ánh sáng đồng bộ nhạc (nhìn qua kính hông thùng máy)
 c99b267f	Hình thùng máy nhìn từ bên hông. LED đã có vị trí hiển thị màu gửi gần nhất
 fa48084e	Hình nhìn qua kính hông (bên trái là mặt sau, bên phải là mặt trước). Hiển thị khi bật "Cho ánh sáng chảy theo vị trí trong thùng máy"
 b553839d	Danh sách thiết bị sẽ hiện khi kết nối với OpenRGB.
@@ -343,8 +317,8 @@ c447e46b	Khi nhiệt độ chạm ngưỡng và quạt chạy tối đa, LED s�
 f6b581bb	OpenRGB ghi LED của card PNY từng cái một nên mỗi lần đổi màu mất khoảng 35 ms, trễ hơn các LED khác. Khi bật, ứng dụng ghi trực tiếp qua driver NVIDIA. Nếu ghi thất bại liên tục, sẽ tự quay về cách qua OpenRGB
 e36ea0de	Ghi trực tiếp cả vào card chưa được kiểm chứng (chỉ khi thử)
 a6862cdb	Ghi trực tiếp mới được kiểm chứng trên máy thật với RTX 5070 Ti. Bật khi muốn thử với mẫu PNY ARGB Epic-X khác có cùng bố trí LED. Nếu màu bị sai, hãy tắt lại
-e90d8670	Khi đồng bộ nhạc, thiết bị cập nhật chậm như card đồ họa, RAM sẽ theo màu của các thiết bị khác
-a64d70bc	Card đồ họa và RAM chỉ đổi màu được 4–8 lần mỗi giây nên không thể hiện chuyển động chi tiết như phổ âm hay thanh âm lượng. Khi bật, chúng sáng theo màu trung bình mà các thiết bị nhanh (như quạt) đang hiển thị, nên màu trông đồng nhất. Thiết bị đã chọn hiệu ứng riêng vẫn giữ hiệu ứng đó
+0ba56024	Khi đồng bộ nhạc, card đồ họa chiếu sáng qua OpenRGB sẽ theo màu của các thiết bị khác
+f771b74f	Card đồ họa chiếu sáng qua OpenRGB chỉ đổi màu được 4–5 lần mỗi giây nên không thể hiện chuyển động chi tiết. Khi bật, chúng sáng theo màu mà các thiết bị nhanh (như quạt) đang hiển thị, nên màu trông đồng nhất. RAM và card đồ họa do ứng dụng chiếu sáng trực tiếp tự sáng theo nhịp. Thiết bị đã chọn hiệu ứng riêng vẫn giữ hiệu ứng đó
 7b9813d5	LED khi dừng
 74ebaadf	LED sẽ ra sao khi tắt liên kết, thoát ứng dụng hoặc khi PC ngủ
 4ba5fb63	LED sẽ ra sao khi tắt liên kết, thoát ứng dụng hoặc khi PC ngủ. "Giữ nguyên" sẽ dừng ở màu cuối cùng
@@ -643,29 +617,8 @@ ddf3f681	Chưa sẵn sàng thu
 0737216f	Dịch vụ âm thanh của Windows không phản hồi
 c4cea099	Tiếng click đã dừng: {0}
 60d54065	Không phát được tiếng click: {0}
-b49ebc51	Ollama trả về lỗi ({0}): {1}
-e4abf7e1	Chưa có bản ghi.
-12b1b1d4	# Khoảng ghi: {0:MM/dd HH:mm} – {1:MM/dd HH:mm} ({2:F0} phút; trước khi khởi động là trung bình mỗi phút, sau đó mỗi giây)
-ffa27fbb	# Cấu hình đang chạy: {0}
-fc54838c	# Tốc độ tối đa khẩn cấp: CPU… {0:F0}°C / GPU Hot Spot {1:F0}°C
-84e02914	## Nhiệt độ (nhỏ nhất / trung bình / phân vị 95 / lớn nhất, °C)
-64a1986f	({0} đã bị loại vì chưa kết nối hoặc giá trị không hợp lệ. Đừng nhắc đến chúng)
 04258b8c	,
-e059f424	## Tải và các mục khác (trung bình / lớn nhất)
-3bd31dc4	- {0} ({1}, điều khiển: {2})
 22f7e502	Bơm
-e6a77abc	 Duty trung bình {0:F0}% / lớn nhất {1:F0}%
-7a001c56	, tốc độ quay trung bình {0:F0} / lớn nhất {1:F0} rpm
-9100819e	  - Đường cong "{0}" cảm biến: {1} / {2} / độ trễ {3:F1}°C
-de44c455	  - Tốc độ tối thiểu {0:F0}%, tăng {1:F1}%/giây, giảm {2:F1}%/giây
-c25f9522	  - Hiệu chỉnh: tối đa {0:F0} rpm, dừng dưới {1:F0}%, bắt đầu quay ở {2:F0}%
-34cfa91d	## Kết quả chẩn đoán tự động
-fec5f212	## Lần kiểm tra làm mát gần nhất
-0fb6099a	## Xu hướng dài hạn (từ bản ghi vài tuần; kiểm tra hao mòn và bụi của quạt)
-193ad442	## Câu hỏi của người dùng
-b0bc7eac	Mục tiêu {0:F0}°C
-7d5e41f2	Cố định {0:F0}%
-f87c3ac9	Theo quạt khác
 1b56d605	config.json trống.
 c8d58466	Tiêu chuẩn
 52ed0fe4	Lớn nhất
@@ -1029,33 +982,10 @@ a2aace5a	Vaporwave
 65d57d9e	Băng
 6b03e35b	Các màu gần với màu đã chọn
 b1ecda1c	Chỉ màu đã chọn (một màu)
-f7121884	Chill (thư thái)
-864fde76	Groove (tiêu chuẩn)
-40238fad	Tiệc tùng
-4c4b9639	Club (sôi động)
-58c4acf6	Trình hiển thị âm thanh
-a4d4ce26	Tùy chỉnh
 68a0416e	Đổi màu chậm
 2ee44588	Tắt đèn
 9a137ab5	{0} {1} (mặc định {2})
-975db0d4	Đổi màu theo nhịp
-24bb482c	Lóe sáng mỗi tiếng kick và chuyển sang màu kế tiếp ở đầu ô nhịp hoặc đoạn mới
-d47d8919	Đồng hồ âm lượng
-c9601c4a	Sáng từ một đầu tương ứng với âm lượng, điểm đỉnh rơi xuống chậm
-b9056e5c	Phổ âm
-1f55a216	Xếp âm trầm đến âm cao dọc dãy LED, mỗi điểm sáng theo độ mạnh riêng
-7579942a	Gợn sóng
-8f1dc3a2	Mỗi tiếng trống kick lại lan ra một vòng sáng
-5c1949b1	Lấp lánh
-88272375	Trống kick làm toàn bộ sáng dịu, trống snare cho chùm sáng gọn, hi-hat làm các hạt trắng lấp lánh, tiếng bật guitar chạy một dải màu
-fa793be1	Mỗi linh kiện một vai
-e92a2994	Mỗi linh kiện sáng theo âm riêng, như quạt theo âm trầm, card đồ họa theo âm trung, RAM theo âm cao. Có thể phân biệt âm trầm, trung và cao qua màu sắc. Nếu có nhiều cổng quạt, chúng được chia cho âm trầm, trung và cao (đổi trong cài đặt vùng "Âm thanh để phản ứng")
 5d88da90	Tâm trạng
-3cada106	Theo linh kiện
-78733543	Âm trầm (kick · bass)
-23099007	Âm trung (snare · giọng hát)
-b599c0f6	Âm cao (hi-hat)
-34c5e8d2	Toàn bộ âm thanh (âm lượng)
 1e73f52b	Mức dùng thay đổi từ {0:F0} đến {1:F0}% nhưng giá trị vẫn đứng ở {3:F1}°C hơn {2:F0} phút
 f898c734	Không phải địa chỉ https: {0}
 9181a7c0	Ứng dụng đã thoát {1} lần trong {0:F0} phút nên đã ngừng tự khởi động lại.
@@ -1202,7 +1132,6 @@ cf0c037b	độ sáng không đổi (thể hiện nhịp bằng việc đổi mà
 fb923916	 cầu vồng (chảy) và nhịp thở trở thành cầu vồng đứng yên và màu cố định (đổi bằng "Cho cả cầu vồng và nhịp thở chuyển động"), cùng một màu được gửi lại mỗi 60 giây.
 8ed6eae0	Nếu thời điểm sáng lệch với thiết bị khác, hãy chỉnh bằng "Sáng sớm hơn"
 8444c4be	Các LED nối qua đường dây bên trong bo mạch (I2C), như RAM, mất thời gian cho mỗi lần gửi, nên ở chế độ tự động bị giới hạn tối đa 8 lần mỗi giây (đổi trong "Số lần gửi mỗi giây" bên phải). Việc đổi màu khi đồng bộ nhạc được gửi ngay, không chờ lượt gửi định kỳ. Cùng một màu được gửi lại mỗi 60 giây
-2a5ce6d5	Tự động (cài đặt chung)
 2e7616aa	Tím
 d624abb5	Xanh dương
 1740eec3	Xanh nhạt
@@ -1218,26 +1147,19 @@ faccb7c6	Màu cố định (màu đã chọn trong "Màu")
 a3ff6ad5	Sáng bằng màu đã chọn trong "Màu và độ sáng" và các màu kề hai bên
 b4e8382b	Tự động (đoán trước)
 3084a002	Khi đã nắm được tempo của bài, sẽ đoán trước nhịp tiếp theo và sáng không trễ (khuyên dùng)
-90659e1d	Chỉ trống kick
-86ca4d12	Không đoán trước; chỉ sáng khi trống bass vang. Dành cho bài có tempo thay đổi
-12e78249	Không dùng tempo hay nhịp; chỉ sáng theo độ lớn âm thanh
+75a745d2	Không đoán trước
+c7a7dc5b	Sáng sau khi tiếng trống thực sự vang lên. Dành cho bài có tempo thay đổi
+6ed5cdd3	Không dò tempo; chỉ sáng theo những âm thanh vang lên
 80f08891	Màu chuyển dần chậm rãi theo bảng màu
 df788b17	Màu đã chọn trong "Màu" từ từ sáng lên rồi tối đi
 680555ce	Sáng liên tục bằng màu đã chọn trong "Màu"
 3b1d43a4	Tắt LED khi âm thanh dừng
 25525b81	{0} ({1})
-bb1834e5	Bạn đã tự chỉnh các cài đặt bên dưới. Chọn cài sẵn khác sẽ trở về tổ hợp của cài sẵn đó
-9df36e7d	Phân vân thì chọn cái này. Đập nhịp dễ chịu theo âm trầm
-4beab2e2	Hiệu ứng sôi động, mỗi tiếng trống lại lan ra một vòng sáng
-f6ac23cd	Hiệu ứng dữ dội nhất, đổi màu mạnh theo từng nhịp
-b7e7d574	Xếp âm trầm đến âm cao dọc dãy LED để nhìn thấy âm thanh
-355fd781	{0}\nHiệu ứng: {1} · Cường độ: {2} · Màu: {3}
-67f5dc44	\n(Nếu tắt "Giảm nhấp nháy", đèn sẽ nhấp nháy còn mạnh hơn)
-e3c74af7	Thư thái, êm ả. Màu đổi chậm theo từng ô nhịp
-8265bcd4	Phản ứng vừa phải. Màu đổi mỗi 2 phách
-39194da9	Phản ứng nhanh nhạy. Màu đổi mỗi phách
-283c2191	Phản ứng tối đa. Màu đổi tức thì mỗi phách và nhấn mạnh đầu ô nhịp
-899bfdf5	{0}\nKhi chọn: phản ứng {1:F0} ms · độ mượt {2:F0} ms · độ tương phản {3:F0}% · tối nhất {4:F0}%
+117a6ede	Thư thái, êm ả. Màu cũng đổi chậm
+21df1593	Sáng với phản ứng vừa phải
+e87f9f7e	Phản ứng nhanh nhạy. Màu cũng đổi thường xuyên
+5fd666d0	Phản ứng tối đa. Màu cũng đổi nhanh
+7e6f2b89	{0}\nKhi chọn: Độ mượt {1:F0} ms · Độ nhấn {2:F0}% · tối nhất {3:F0}%
 782c7098	Hiện đang ở nửa tempo
 3da3fc0d	Hiện đang ở gấp đôi tempo
 587c7525	Tất cả là giá trị mặc định (của cường độ "{0}")
@@ -1273,8 +1195,8 @@ cde5d20f	Việc thu âm thanh bắt đầu khi bật "Liên kết với OpenRGB"
 a33ee710	Đang chuẩn bị thu âm thanh…
 aeb57d02	Hiển thị khi đồng bộ nhạc qua OpenRGB
 6a7d3717	Tempo: không dùng
-d9cb0d66	Đang sáng chỉ theo độ lớn âm thanh
-8d9ab8cc	Đang sáng theo trống kick
+1a492d11	Đang sáng chỉ theo những âm thanh vang lên
+2281cab5	Đang sáng theo tiếng trống vang lên
 58c9b655	Đã nắm được tempo (độ tin cậy {0:F0}%)
 7ddda7d0	Đang dò tempo…
 12235fc4	Ứng viên {0:F0} BPM (độ tin cậy {1:F0}%)
@@ -1355,20 +1277,6 @@ f028972c	Không khởi động được máy chủ web. Hãy thử số cổng k
 233ed082	 Có thể cài bằng một nút trong "An toàn & sao lưu" ở phần cài đặt.
 5d6faa41	Mở màn hình cài đặt
 f292e9e8	Hãy nhấn lại sau khi cài đặt PawnIO xong.
-302b3d1d	Đang kết nối Ollama…
-6b275359	Chưa có mô hình. Hãy tải một mô hình, ví dụ chạy "ollama pull qwen2.5:7b" trong PowerShell
-8b713e28	Không tìm thấy mô hình đã lưu "{0}" nên đã chuyển sang "{1}"
-5098c728	Tìm thấy {0} mô hình
-e234c1c6	Không kết nối được (Ollama đã chạy chưa?): {0}
-6ea85f7b	Không đọc được danh sách mô hình: {0}
-7577135d	{0}: {1} ({2})
-490ac71b	[Nội dung gửi cho AI]\n\n
-9c8917d5	Hãy chọn mô hình bằng "Làm mới danh sách" trước
-30d9aac4	Bản ghi quá ít. Hãy dùng máy vài phút rồi chạy lại
-3d4f2c52	Xong ({0:HH:mm})
-dea2940c	Đã dừng
-54fa54cb	Mô hình "{0}" không có trong Ollama. Hãy chọn lại bằng "Làm mới danh sách" hoặc chạy "ollama pull {1}" trong PowerShell
-d7dc8672	Lỗi: {0}
 2ccbef69	Sẽ kiểm tra làm mát trong khoảng {0} phút.\n\n
 502399da	• Trong lúc kiểm tra CPU chạy hết công suất nên tiếng quạt sẽ lớn.\n
 c0d1c3f1	• Khi nhiệt độ CPU đạt {0:F0}°C, tải sẽ tự dừng.\n
@@ -1378,7 +1286,6 @@ e8547f63	Hiện tại {0:F0}°C / cao nhất {1:F0}°C
 555758d6	Đã kiểm tra làm mát xong: {0}
 8c1ed861	Lưu báo cáo kiểm tra làm mát
 73ba74aa	Văn bản (*.txt)|*.txt
-dab5f292	Hãy đánh giá kết quả lần kiểm tra làm mát gần nhất và đề xuất cách cải thiện cài đặt quạt.
 6451d704	Truy cập phần cứng: LibreHardwareMonitor + PawnIO\n
 6c7b6a5b	Tệp cài đặt: {0}
 1ffe58b3	Nhiệt độ đã chạm giới hạn
@@ -1397,7 +1304,7 @@ b47a04b8	Thông báo
 d3ec144f	Ảo ({0})
 f45a5a37	Danh sách phần cứng đã phát hiện. Có thể thay hình bằng ảnh tự chụp… qua nút hình ảnh
 31e94c42	Đặt mối quan hệ giữa nhiệt độ và tốc độ cho từng quạt. Thay đổi được áp dụng và lưu ngay
-b5ccd0c3	Tự chẩn đoán từ bản ghi và kiểm tra bụi, độ xuống cấp của quạt (lời khuyên AI là tùy chọn)
+e60100f1	Tự chẩn đoán từ bản ghi và kiểm tra bụi, độ xuống cấp của quạt
 73339fb8	Nhiệt độ và tốc độ tối đa 24 giờ (trừ lúc ứng dụng đóng; trước khi khởi động lại là trung bình mỗi phút)
 389ce2cc	Ước tính tiền điện · bản ghi sự cố
 4bd55735	Cho LED của PC sáng theo nhiệt độ, cầu vồng, âm nhạc… qua liên kết OpenRGB
@@ -1455,7 +1362,6 @@ f64f01ee	Hiệu ứng LED
 bc541527	Liên kết LED
 555e63bb	Tắt đèn (vẫn điều khiển)
 16b197c1	Tắt mọi LED. Liên kết vẫn tiếp tục nên thiết bị không trở về hiệu ứng riêng
-08f31115	Hiệu ứng đồng bộ nhạc
 a673c69a	Hiện tiện ích mini
 df9fa4f9	Thoát (trả về BIOS)
 bb5165cb	Tắt liên kết LED
@@ -1749,17 +1655,6 @@ d74a156a	Đừng điều khiển cùng quạt hay LED trong CAM (thiết bị c�
 f095a744	Đây không phải tệp cài đặt của FanControl. Hãy chọn tệp .json trong thư mục Configurations bên trong thư mục FanControl.
 f94ca8e1	Tắt Aura (đèn) trong cài đặt của Armoury Crate, hoặc gỡ Armoury Crate.
 b9b79f98	FanControl ({0})
-1dda0fb4	{0} đang phân tích… (lần đầu sẽ mất thời gian tải mô hình; trong lúc đó card đồ họa làm việc nhiều nên màn hình có thể hơi chậm)
-2e1a67a7	  - Có {0} đường cong; dùng giá trị Duty cao nhất trong số đó
-427c4cc1	    Trong khoảng nhiệt độ đã ghi ({0:F0}–{1:F0}°C), đường cong này cho Duty {2:F0}–{3:F0}%
-78be23e3	{0}, đường cong "{1}" ({2}): mức cao nhất {3:F0}°C chỉ còn cách giới hạn tham khảo {4:F0}°C nên cần quay sớm hơn. Dời các điểm dưới {5:F0}% sang trái {6:F0}°C → {7} (Duty ở nhiệt độ cao nhất {8:F0}% → {9:F0}%)
-a0e14853	## Đề xuất do ứng dụng tính (cải thiện chỉ lấy từ đây)
-a94350a2	({0} do BIOS hoặc driver điều khiển, ứng dụng này không thể thay đổi. Đừng nhắc đến trong đề xuất hay lưu ý)
-bf70c08b	Đang tổng hợp dữ liệu ghi…
-d69c93be	{0}, đường cong "{1}" ({2}): mức cao nhất {3:F0}°C còn cách giới hạn tham khảo {4:F0}°C nên có thể êm hơn. Dời các điểm dưới {5:F0}% sang phải {6:F0}°C → {7} (Duty ở nhiệt độ cao nhất {8:F0}% → {9:F0}%)
-e0338723	- Không có (cài đặt hiện tại ổn)
-f1f22e7a	## Quạt do ứng dụng này điều khiển: cài đặt và kết quả
-f6280d14	 (giới hạn tham khảo {0:F0}°C, còn cách mức cao nhất {1:F0}°C)
 1b4c8ef3	Ghi nhớ bài hát đã nghe
 33f1fdda	Ghi nhớ các nhịp AI tìm được cho từng bài và khớp ngay từ đầu khi bài đó phát lại (phân biệt bài bằng mã tạo từ tên bài trong Spotify và các ứng dụng tương tự; không lưu tên bài hay âm thanh)
 5ae7b468	Vài giây một lần, AI (Beat This!) kiểm tra âm thanh gần nhất và sửa đèn nếu đang theo sai tempo hoặc phách lệch. Chỉ chạy trên PC này và dùng một ít CPU
@@ -1914,13 +1809,6 @@ b6ac496a	Mở hướng dẫn sử dụng
 44b1af0b	Không thể mở trình duyệt: {0}
 ce000878	Không thể mở hướng dẫn sử dụng.
 52b3b243	Không tìm thấy OpenRGB. Hãy cài OpenRGB (miễn phí) và khởi động nó (nếu bật "Khởi động OpenRGB nếu nó chưa chạy", ứng dụng này sẽ khởi động OpenRGB đã cài trong Program Files).
-94a21ec2	Cách chia nhạc cụ
-8703d0a3	Với hiệu ứng "Mỗi linh kiện một vai", chọn âm thanh hay nhạc cụ làm sáng vùng có "Âm thanh để phản ứng" là "Theo linh kiện". Âm thanh đã chọn riêng cho từng vùng vẫn giữ nguyên
-876fdd1c	Nhạc cụ được đoán từ âm thanh nên với một số bài sẽ bị nhầm. Âm nhanh (hi-hat, snare) hiện thành các hạt sáng nhỏ; thiết bị cập nhật chậm như card đồ họa, RAM chỉ sáng theo màu của nhạc cụ nổi bật trong từng đoạn bài hát
-5519f7df	Khi dùng một màu thì không phân biệt được nhạc cụ bằng màu. Chọn hiệu ứng "Sáng theo nhạc cụ" để thể hiện nhạc cụ bằng độ sáng, vị trí sáng và chuyển động (kick sáng toàn bộ, hi-hat là hạt nhỏ, giọng hát là độ sáng chung...)
-1b6f3970	Nhận biết nhạc cụ bằng AI
-4e43701b	Với hiệu ứng "Mỗi linh kiện một vai", vùng này sáng theo âm nào. "Theo linh kiện" sẽ theo "Cách chia nhạc cụ" (nếu chia theo cao độ: quạt âm trầm, card đồ họa âm trung, RAM và bàn phím âm cao). Nếu nhiều vùng trên cùng thiết bị trùng âm (như các cổng quạt), chúng được chia lần lượt. Cũng có thể chọn một nhạc cụ như kick, snare hoặc giọng hát
-b555c16c	AI nhạc cụ
 dbb80bf4	Tốc độ cần để giữ mục tiêu {0:F0}°C: {1:F0}% trở xuống (đã dừng giữa chừng nên chưa đo được tốc độ thấp hơn)
 da6452ac	Lưu trữ
 bb721e17	Bo mạch chủ, v.v.
@@ -1933,35 +1821,11 @@ bb721e17	Bo mạch chủ, v.v.
 d71badc6	Chuyển sang dựa trên "{0}"
 d0514409	Đã chuyển sang đường cong chuẩn dựa trên "{1}" trong cấu hình "{0}".
 dc31499c	Cảm biến ảo "{0}": không đọc được cảm biến nguồn ({1}) nên chỉ tính từ các cảm biến còn lại.
-a0b3b7dd	Sáng theo nhạc cụ
-139d2c30	Kick sáng toàn bộ, snare sáng một bên, hi-hat là hạt nhỏ, bass ở phía rìa, giọng hát là độ sáng chung, guitar và phím đàn là dải sáng chạy. Vẫn phân biệt được nhạc cụ dù chỉ một màu (Chỉ màu đã chọn). Vùng nhỏ và thiết bị có tốc độ cập nhật thấp hiển thị ít chi tiết hơn.
-d3efe37c	Theo từng nhạc cụ
-e8d8b63a	Chỉ trống
-31b76718	Cao độ (trầm, trung, cao)
-ce37ccb7	Mỗi linh kiện sáng theo một nhạc cụ riêng, như quạt theo kick, RAM và bàn phím theo hi-hat, card đồ họa theo giọng hát. Nếu có nhiều cổng quạt, chúng được chia lần lượt cho kick, snare, hi-hat và bass
-c7cc18b1	Chỉ sáng theo kick, snare và hi-hat. Không sáng theo guitar hay giọng hát
-7b659d5a	Chia theo cao độ, như quạt theo âm trầm, card đồ họa theo âm trung, RAM theo âm cao (như trước đây)
-c33f330a	Kick
-8b911b1b	Snare
-7ae7bcde	Hi-hat và cymbal
-f5489867	Bass (nhạc cụ)
-412c6fd5	Giọng hát và lead
-203562ee	Hợp âm (phím đàn, guitar)
-dac2be1c	Pad và synth
 64270fa4	{0}: đã dừng giữa chừng, chưa đo tới tốc độ thấp nhất giữ được mục tiêu, nên không tạo đường cong và giữ đường cong hiện tại ({1})
 d5a051f9	Tốc độ cần để giữ {0:F0}°C: {1:F0}% trở xuống (chưa đo được tốc độ thấp hơn)
 0c8c7106	* Chưa đo tới tốc độ thấp nhất giữ được mục tiêu, nên dù bấm Áp dụng, đường cong này cũng không được đặt (giữ đường cong hiện tại)
 e2a336cd	Chưa đo tới tốc độ thấp nhất giữ được mục tiêu, nên đã không đặt đường cong (giữ đường cong hiện tại).
 90a68504	Dưới {0:F0}%, tốc độ quay gần như không đổi (tốc độ tối thiểu của chính quạt).
-f82e6ca4	Âm thanh để phản ứng: sáng theo trống kick (trống snare sáng nhẹ hơn, nhịp không có trống vẫn tối; theo âm trầm khi không dùng tempo). Màu đổi ở tiếng kick đầu ô nhịp và khi sang đoạn mới
-ba3eca1b	Âm thanh để phản ứng: độ dài thay đổi theo âm lượng, nảy lên theo trống kick và snare
-55d26131	Âm thanh để phản ứng: đầu âm trầm sáng theo trống kick, phần còn lại đến âm cao sáng theo độ mạnh của từng cao độ (mỗi cao độ có màu riêng)
-1b304b0e	Âm thanh để phản ứng: mỗi tiếng trống kick (trống bass) lan ra một vòng sáng (cả với âm thanh lớn như tiếng nổ). Khi đã bắt được tempo, vòng sáng đi trước các tiếng kick lặp lại
-06cc66f6	Âm thanh để phản ứng: trống kick, snare, hi-hat và tiếng bật nốt như guitar (khi đã bắt được nhịp) mỗi loại sáng theo một cách khác nhau
-4a0ca652	Âm thanh để phản ứng: chỉ âm đã chọn cho từng linh kiện (vùng): âm trầm, trung, cao hoặc nhạc cụ
-3d52d090	Âm thanh để phản ứng: theo từng nhạc cụ (trên card đồ họa, RAM thì phồng lên theo nhịp với màu của nhạc cụ nổi bật)
-db443d49	Phân tích 2 giây âm thanh gần nhất mỗi 1 giây. Màu đổi dần trong vài giây và không nhấp nháy. Không đổi màu với bảng màu "Chỉ màu đã chọn", "Các màu gần với màu đã chọn", Đồng hồ âm lượng và Mỗi linh kiện một vai
-419d7bd1	Dùng AI (CED-Tiny) nhận biết nhạc cụ nổi bật trong từng đoạn bài hát (giọng hát, guitar, piano, kèn đồng, synth, đàn dây) và đổi màu chậm rãi (giọng hát màu xanh dương, kèn đồng màu vàng kim, guitar màu cam...). Khi dùng một màu, sẽ đổi cách chuyển động của hiệu ứng "Sáng theo nhạc cụ". Chỉ chạy trong PC và dùng một ít CPU và RAM
 eb06c11b	Card đồ họa: ghi trực tiếp (tối đa {0} lần mỗi giây{1})
 965f43a6	Ứng dụng ghi trực tiếp vào card đồ họa này (qua I2C của NVIDIA), không qua OpenRGB. Vùng một màu được ghi trong một lần nên nhanh, và độ sáng cũng thay đổi theo nhạc.
 0ac5666c	Khi mỗi LED có màu khác nhau, mỗi lần ghi mất khoảng 35 mili giây, nên ở chế độ tự động sẽ gửi tối đa 10 lần mỗi giây (đúng nhịp thì gửi ngay, không chờ lượt gửi định kỳ).
@@ -1979,7 +1843,6 @@ bbdc7d0b	Hiện tại {0:F0}°C / quạt {1:F0}% / dự kiến ổn định ở 
 903dee0e	Đo lại sẽ cho đường cong vẫn êm và an toàn trong mùa này (khoảng 30–60 phút).
 47437bdc	Chuyển chậm qua các màu trong bảng màu. Dừng ở một màu một lúc rồi chuyển mượt sang màu tiếp theo (không phản ứng với âm thanh, không nhấp nháy)
 cb281e71	Cầu vồng ở 1× mất 30 giây một vòng (3× là 10 giây, 10× là 3 giây); nhịp thở ở 1× mất 6 giây một lần. Tâm trạng ở 1× chuyển sang màu tiếp theo sau mỗi 8 giây
-9409032e	Khi làm việc hoặc ban đêm. Sáng dịu nhẹ, vừa phải theo các nhạc cụ
 cba95295	Màu của "Tâm trạng" đã chọn cho thiết bị hoặc vùng
 3332ccb8	Đang thay driver đồ họa (không đọc nhiệt độ GPU)
 c4cc7169	Zeph-Iris đã thoát cùng lúc với việc cập nhật (cài lại) driver đồ họa nên tiến trình giám sát đã tự khởi động lại. Việc điều khiển quạt sẽ tiếp tục khi việc thay driver hoàn tất.

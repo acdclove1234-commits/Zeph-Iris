@@ -66,7 +66,7 @@ public static class LightingReviewTests
     public static void TestGpuSkipsTinyChangesInEffectsWithoutSharedColour()
     {
         // グラボのスペクトラムの遅い版のミックスは共有の色（ビートの色替え）を描かないので、色替えのたびに小さな変化を送ってはいけない
-        var mix = new RgbConfig { Mode = RgbModes.Music, MusicStyle = MusicStyles.Spectrum, Gamma = false };
+        var mix = new RgbConfig { Mode = RgbModes.Music, MusicStyle = MusicStyles.Sparkle, Gamma = false };
         mix.Music.Intensity = Intensities.Moderate;
         var pny = Run(Pny(), mix, new RgbDeviceSettings { Name = Pny().Name }, true, 50, 5, RgbDeviceChannel.GpuChangeThreshold);
         T.Info($"PNY + スペクトラム（遅い版のミックス）: {pny.Writes} 回（うち差 24 以下 {pny.Small} 回）/ 45 秒");
@@ -139,7 +139,7 @@ public static class LightingReviewTests
     public static void TestGpuReceivesEveryColourStep()
     {
         // 自動（ビートで色替えの遅い版）: どの色替えも、差が小さくてもグラボに届く
-        var style = MusicStyles.BeatHue;
+        var style = MusicStyles.Sparkle;
         foreach (var intensity in new[] { Intensities.Moderate, Intensities.Intense })
         foreach (var dev in new[] { Pny(), Rx() })
         {
@@ -148,7 +148,7 @@ public static class LightingReviewTests
         }
         // デバイスごとに選んだ波紋（グラボでも選べる。共有の色で色替えする）: 色替えの最後の色まで届く
         {
-            var r = RunSteps(Pny(), MusicStyles.BeatHue, Intensities.Intense, new RgbDeviceSettings { Name = Pny().Name, Effect = MusicStyles.Ripple }, steady: false);
+            var r = RunSteps(Pny(), MusicStyles.Sparkle, Intensities.Intense, new RgbDeviceSettings { Name = Pny().Name, Effect = MusicStyles.Sparkle }, steady: false);
             T.Info($"PNY Ripple/Intense: 色替え {r.Steps} 回、書き込み {r.Writes} 回、送った色と描いた色の差の平均 {r.Mismatch:F1}");
             T.Check(r.Writes >= r.Steps * 0.8 && r.Mismatch <= 8, $"PNY Ripple/Intense: colour steps are delivered (mismatch {r.Mismatch:F1}, {r.Writes} writes for {r.Steps} steps)");
         }
@@ -169,7 +169,7 @@ public static class LightingReviewTests
     /// </summary>
     private static void IdleEndCase(RgbDevice dev, string idleEffect, string palette, double brightness, string staticColor)
     {
-        var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = MusicStyles.BeatHue, Gamma = true, Brightness = brightness, StaticColor = staticColor };
+        var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = MusicStyles.Sparkle, Gamma = true, Brightness = brightness, StaticColor = staticColor };
         cfg.Music.IdleEffect = idleEffect;
         cfg.Music.IdleDelaySec = 2;
         cfg.Music.Palette = palette;
@@ -209,7 +209,7 @@ public static class LightingReviewTests
     {
         // 短い音がときどき鳴る（ゲーム・会話など）: 止まっているときの光り方へ切り替わりかけて戻るたびに、
         // スペクトラム（グラボでは遅い版のミックス）のグラボへ小さな差を書き込まない
-        foreach (var style in new[] { MusicStyles.Spectrum })
+        foreach (var style in new[] { MusicStyles.Sparkle })
         {
             var dev = Pny();
             var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = style, Gamma = true, Brightness = 30 };

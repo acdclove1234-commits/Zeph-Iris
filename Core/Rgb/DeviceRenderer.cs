@@ -58,12 +58,10 @@ public sealed class RenderInput
     public bool AllowDither = true;
     /// <summary>全デバイスで共有する色の位置（null ならデバイスごとに数える）。RgbSync が 1 つ作って全デバイスに渡す</summary>
     public SharedColor? SharedColor;
-    /// <summary>曲の部分ごとに目立つ楽器（楽器の AI。使っていなければ場面なし）。RgbSync が 1 コマに 1 回読んで全デバイスに渡す</summary>
-    public MusicScene Scene = MusicScene.None;
 }
 
 /// <summary>
-/// デバイス 1 台分の描画。光り方の状態（波紋・残光・色の切り替えなど）を持つので、デバイスごとに 1 つ作る。
+/// デバイス 1 台分の描画。光り方の状態（残光・色の切り替えなど）を持つので、デバイスごとに 1 つ作る。
 /// LED を光らせるスレッドからだけ使う。1 コマの流れ:
 ///   1. 緊急時は赤い点滅だけ（いちばん上。明るさ・ガンマ補正もかけない）
 ///   2. 同期テスト中は、クリック音のたびに白く光らせる（0.08 秒で消える）。それ以外は消灯
@@ -89,8 +87,11 @@ public sealed class DeviceRenderer
     public const double SyncFlashTauSec = 0.08;
     /// <summary>温度モードで、温度をならす時定数（秒）。色が段々に跳ばないように</summary>
     public const double TemperatureTauSec = 0.5;
-    /// <summary>更新の遅いデバイスの、音楽連動でいちばん暗いときの明るさ（0〜1）。チカチカを抑える</summary>
-    public const double SlowMinBrightness = 0.75;
+    /// <summary>
+    /// 更新の遅いデバイス（メモリ）の、音楽連動でいちばん暗いときの明るさ（0〜1）。
+    /// 6.15 までは 0.75（色替えだけで拍を見せていた）。「きらめき」は拍のふくらみで見せ、間隔を SwellGapSec 以上あけるので、明るさの差が見えるところまで下げる
+    /// </summary>
+    public const double SlowMinBrightness = 0.5;
     /// <summary>消灯するとき・点灯に戻すときの時定数（秒）</summary>
     public const double LightsOffSec = 0.25, LightsOnSec = 0.20;
     /// <summary>消灯の明るさの倍率（1 = ふつう、0 = 消灯。まだ決めていなければ −1）</summary>
@@ -108,7 +109,6 @@ public sealed class DeviceRenderer
     private readonly AttackHold _attack = new();
     private readonly LedSteady _steady = new();
     private readonly FlashGuard _guard = new();
-    private LedSteady.Kind[] _steadyKinds = Array.Empty<LedSteady.Kind>();
     private readonly SectionMeter _section = new();
     private readonly PresenceMeter _presence = new();
     /// <summary>最後に音の手ごたえを進めた時刻（描いた時刻。音楽連動で描いていない間が長ければ、測り直す）</summary>
@@ -129,14 +129,7 @@ public sealed class DeviceRenderer
     private RgbDeviceSettings? _settingsRef;
     private string _layoutKey = "";
     private string _caseKey = "";
-    private string _roleSet = MusicRoleSets.Bands;
     private double[] _pos = Array.Empty<double>();
-    // ゾーンごとの光り方（まとまりごと。null ならデバイスの光り方）と、このコマで使う光り方
-    private string?[] _segEffect = Array.Empty<string?>();
-    private EffectVariant[] _segVariant = Array.Empty<EffectVariant>();
-    private MusicRole[] _segRole = Array.Empty<MusicRole>();
-    private bool _hasZoneEffects;
-    private int _zoneSig;
     // 色合わせ（LED ごとの赤・緑・青の倍率。デバイスとゾーンの色合わせ・明るさを掛けたもの）
     private LinColor[] _gain = Array.Empty<LinColor>();
     private bool _hasGain;
@@ -160,6 +153,7 @@ public sealed class DeviceRenderer
     private EffectVariant? _activeVariant;
     private ColorPalette? _pal;
     private string _idleName = "";
+    private string? _intensity;
     private bool _hasLast;
     private bool _inEmergency;
     private bool _ditherAllowed;
@@ -184,25 +178,24 @@ public sealed class DeviceRenderer
         Device = device;
         Array.Fill(_effectLayout, -1);
         Array.Fill(_effectFrame, long.MinValue / 2);
-        // きらめきの乱数はデバイスごと（同じデバイスなら毎回同じ並び）
+        // ハイハットの粒の乱数はデバイスごと（同じデバイスなら毎回同じ並び）
         _ctx.Rng = new XorShift32((uint)(device.Index + 1) * 2654435761u ^ (uint)device.LedCount * 40503u ^ 0x9E3779B9u);
     }
 
     public RgbDevice Device { get; }
 
-    /// <summary>いま使っている音楽連動の光り方（表示用。更新の遅いデバイスは置き換えた後の名前）</summary>
+    /// <summary>音楽連動で、ほかのデバイスの色に合わせているときの表示名（FollowEffectName。それ以外は空）</summary>
     public string ActiveEffect { get; private set; } = "";
 
-    /// <summary>いま動かしている光り方（遅いデバイス用の版を含む。音楽連動でなければ null）</summary>
+    /// <summary>いま動かしている音楽連動の光り方の版（音楽連動でなければ null）</summary>
     public EffectVariant? ActiveVariant => _layer == Layer.Music ? _variant : null;
 
     /// <summary>音が止まったときの光り方の割合（0〜1。表示・テスト用）</summary>
     public float IdleWeight => _idle.Weight;
 
     /// <summary>
-    /// いま、ビートの色替え（全デバイスで共有する色・追いかけの色の段）を描いているか（音楽連動で音が鳴っているとき）。
+    /// いま、ビートの色替え（全デバイスで共有する色）を描いているか（音楽連動で音が鳴っているとき）。
     /// グラボは小さな色の変化を送らないので、このときだけ、色替えが終わったところで差が小さくても 1 回送る。
-    /// ムード・スペクトラムなど色替えを描かない光り方では、共有の色が変わっても見た目は変わらないので送らない
     /// </summary>
     public bool DrawsColorSteps => _layer == Layer.Music && _idle.Weight < 1 && UsesColorSteps(_variant);
 
@@ -212,12 +205,14 @@ public sealed class DeviceRenderer
     /// <summary>
     /// このコマで、音が止まったときの光り方に切り替わってから 0.5 秒たった、またはビートの色替えを描く光り方で音楽連動に戻った。
     /// グラボは切り替えの最後のわずかな差を送らない（ちかちかしやすいグラボは、一度の切り替えでも差が 40 以下だと送らない）ので、
-    /// ここで 1 回送る。ムード・スペクトラムなど少しずつ変わる光り方へ戻ったときは、ふだんと同じく小さな差は送らない
+    /// ここで 1 回送る。少しずつ変わる光り方へ戻ったときは、ふだんと同じく小さな差は送らない
     /// </summary>
     public bool IdleRampDone { get; private set; }
 
     /// <summary>このコマで、光り方が定期便を待たずに早めに送ってほしいと言った（EffectContext.SendNow）</summary>
     public bool SendNowRequested { get; private set; }
+    /// <summary>LED のまとまり（テスト用）</summary>
+    internal ReadOnlySpan<LedSegment> Segments => _ctx.Segments.AsSpan(0, _ctx.SegmentCount);
 
     /// <summary>このコマで、光り方が小さな変化でも送ってほしいと言った（EffectContext.SendEvenIfSmall）</summary>
     public bool SendEvenIfSmallRequested { get; private set; }
@@ -268,11 +263,8 @@ public sealed class DeviceRenderer
     /// <summary>音が止まったときの光り方に切り替わってから、最後の色を 1 回送るまでの秒数（すぐ音が戻るときは送らない）</summary>
     public const double IdleFlushAfterSec = 0.5;
 
-    /// <summary>
-    /// ビートの色替えを描く光り方か（共有の色を描く: ビートで色替え・波紋、小さなゾーンでパルスを描く音量メーター）
-    /// </summary>
-    public static bool UsesColorSteps(EffectVariant v) => v is EffectVariant.BeatHue or EffectVariant.BeatHueSlow
-        or EffectVariant.PulseLoudSlow or EffectVariant.Ripple or EffectVariant.Meter;
+    /// <summary>ビートの色替えだけを描く版か（全デバイスで共有する色をそのまま描く、ちかちかしやすいグラボ用の版）</summary>
+    public static bool UsesColorSteps(EffectVariant v) => v is EffectVariant.SparkleStep;
 
     /// <summary>激しい点滅の制限（受け付けた光の数など。表示・テスト用）</summary>
     public FlashLimiter Limiter => _beat.Limiter;
@@ -280,11 +272,14 @@ public sealed class DeviceRenderer
     /// <summary>最後のコマの色（光の量。明るさを掛けた後、0〜255 にする前）。テスト・プレビュー用</summary>
     public ReadOnlySpan<LinColor> LastLight => _light;
 
+    /// <summary>
+    /// 音楽連動の下地の色（ほかの遅いデバイスを合わせる元）。スネアのかたまり・粒の色は含まない。
+    /// 音楽連動以外・止まっているときの光り方・クロスフェードの途中は null（そのときは LED の色の平均を使う）
+    /// </summary>
+    public LinColor? MusicGround => _layer == Layer.Music && _prevIdleW <= 0 && !_fade.Active && CurrentEffect is SparkleEffect fx ? fx.Ground : null;
+
     /// <summary>1 コマ分の材料（テスト用）</summary>
     internal EffectContext Context => _ctx;
-
-    /// <summary>k 番目のまとまりで、最後のコマに使った音楽連動の光り方（テスト用）</summary>
-    internal EffectVariant SegmentVariant(int k) => _segVariant[k];
 
     /// <summary>いま動かしている光り方のオブジェクト（テスト用）</summary>
     internal IMusicEffect? CurrentEffect => _activeVariant is EffectVariant v ? _effects[(int)v] : null;
@@ -310,48 +305,8 @@ public sealed class DeviceRenderer
     public double TimeFor(string mode, RgbDeviceSettings? settings, double t) =>
         AmbientEffects.Handles(mode) && Device.IsLowWrite && !(settings?.AnimateOnGpu == true && !Device.IsFlickerProne) ? 0 : t;
 
-    /// <summary>
-    /// ちかちかしやすいデバイスで使う音楽連動の光り方（書き込みの回数を減らす）: 音量メーターは音量で光る遅い版のパルス、
-    /// ほかは遅い版の「ビートで色替え」（デバイスごとに選んだ光り方も同じ）
-    /// </summary>
-    public static EffectVariant FlickerProneVariant(EffectVariant v, string? deviceEffect) => v switch
-    {
-        EffectVariant.PulseLoudSlow or EffectVariant.Meter => EffectVariant.PulseLoudSlow,
-        _ => EffectVariant.BeatHueSlow,
-    };
-
-    /// <summary>
-    /// 書き込みを最小限にする描き方（明るさ一定・色は一度に切り替え）にするか。
-    /// ちかちかしやすいデバイスは常に、ほかのグラボはビートで色が切り替わる光り方のときだけ
-    /// </summary>
-    private bool IsLowWriteFor(EffectVariant variant) => Device.IsFlickerProne
-        || (Device.IsGpu && variant is EffectVariant.BeatHue or EffectVariant.BeatHueSlow or EffectVariant.PulseLoudSlow);
-
     /// <summary>0.4 秒のクロスフェードの途中（テスト用）</summary>
     internal bool Crossfading => _fade.Active;
-
-    // 前のコマの楽器の AI の場面と、そのときの「AI で楽器を聞き分ける」
-    private MusicScene _lastScene = MusicScene.None;
-    private bool _lastSceneColors;
-
-    /// <summary>場面がパレットの色のまま（移り変わりも終わっている）か</summary>
-    private static bool SceneSettledNone(MusicScene s, double t) => s.Group == SceneGroup.None && s.Progress(t) >= 1;
-
-    /// <summary>
-    /// 楽器の AI の場面（色・光り方）が、ゆっくり移り変わらずに変わったか（前のコマと比べる）。
-    /// ふつうの切り替えは、前の場面が移り終わってから、新しい場面が移り変わりの始め（0〜5%）で届くので、変わったことにしない
-    /// </summary>
-    private bool SceneJumped(MusicScene s, bool on, double t)
-    {
-        var old = _lastScene;
-        bool wasOn = _lastSceneColors;
-        _lastScene = s;
-        _lastSceneColors = on;
-        if (on != wasOn) return !(SceneSettledNone(old, t) && SceneSettledNone(s, t));
-        if (!on || ReferenceEquals(s, old) || s == old) return false;
-        if (SceneSettledNone(old, t) && SceneSettledNone(s, t)) return false;
-        return !(s.From == old.Group && old.Progress(t) >= 0.98f && s.Progress(t) <= 0.05f);
-    }
 
     /// <summary>1 コマ描いて output（長さ = LED の数）に入れる</summary>
     public void Render(RenderInput input, Rgb[] output)
@@ -362,7 +317,7 @@ public sealed class DeviceRenderer
         if (n == 0) return;
         var cfg = input.Cfg ?? new RgbConfig();
         var settings = input.Device ?? new RgbDeviceSettings();
-        EnsureLayout(n, settings, cfg, input.Music?.RoleSet);
+        EnsureLayout(n, settings, cfg);
         float dt = MeasureDt(input);
         if (!ReferenceEquals(cfg.StaticColor, _staticHex))
         {
@@ -391,10 +346,8 @@ public sealed class DeviceRenderer
         EffectVariant variant = _variant;
         if (layer == Layer.Music)
         {
-            variant = EffectCatalog.Resolve(music.Effect, settings.Effect, Device.IsSlow);
-            // 光り方の置き換えは、ちかちかしやすいデバイス（ASRock の Radeon）だけ。
-            // ほかのグラボは全体と同じ光り方にする（グラボだけ違う動きになって、連動していないように見えないように）
-            if (Device.IsFlickerProne) variant = FlickerProneVariant(variant, settings.Effect);
+            // ちかちかしやすいデバイス（ASRock の Radeon）は、書き込みがいちばん少ない版にする
+            variant = EffectCatalog.Resolve(Device.IsSlow, Device.IsFlickerProne);
             if (!ReferenceEquals(music.Palette, _palName) || !ReferenceEquals(cfg.StaticColor, _palHex))
             {
                 _palName = music.Palette;
@@ -402,15 +355,12 @@ public sealed class DeviceRenderer
                 _palette = ColorPalette.Get(music.Palette, cfg.StaticColor);
             }
         }
-        int zoneSig = layer == Layer.Music ? ResolveZoneVariants(variant, music) : 0;
         bool changed = layer != _layer
             || (layer == Layer.Mode && cfg.Mode != _mode)
-            || (layer == Layer.Music && (variant != _variant || zoneSig != _zoneSig || !ReferenceEquals(_palette, _pal) || music.IdleEffect != _idleName));
+            || (layer == Layer.Music && (variant != _variant || !ReferenceEquals(_palette, _pal) || music.IdleEffect != _idleName || music.Intensity != _intensity));   // 強さで色の巡る速さが変わるので、色の位置も飛ぶ
         // 緊急の赤い点滅が終わったときも、赤からクロスフェードする（音楽連動の状態はそのまま続ける）
-        // 楽器の AI の場面が、ゆっくり移らずに変わったとき（オンオフ・AI を止めた・付け直した）も同じ
         // （ちかちかしやすいデバイスは、途中の色を何度も送ることになるのでクロスフェードしない）
-        bool sceneJump = layer == Layer.Music && SceneJumped(input.Scene ?? MusicScene.None, music.SceneColors, input.TEval);
-        if ((changed || afterEmergency || sceneJump) && _hasLast && (_layer != Layer.None || afterEmergency) && !Device.IsLowWrite) _fade.Start(_light, input.T);
+        if ((changed || afterEmergency) && _hasLast && (_layer != Layer.None || afterEmergency) && !Device.IsLowWrite) _fade.Start(_light, input.T);
         if (changed)
         {
             if (layer == Layer.Music && _layer != Layer.Music) _idle.Reset();
@@ -418,9 +368,9 @@ public sealed class DeviceRenderer
             _layer = layer;
             _mode = cfg.Mode;
             _variant = variant;
-            _zoneSig = zoneSig;
             _pal = _palette;
             _idleName = music.IdleEffect;
+            _intensity = music.Intensity;
         }
 
         // 3. 光の量（明るさを掛ける前）を _main に描く
@@ -435,14 +385,13 @@ public sealed class DeviceRenderer
                 ActiveEffect = "";
                 break;
             case Layer.Music when input.FollowColor is LinColor follow:
-                // ほかのデバイスの色に合わせる（明るさは、書き込みを減らすグラボは一定、ほかは遅いデバイスの下限まで）
-                float level = Device.IsLowWrite ? 1f : (float)Math.Max(SlowMinBrightness, Math.Clamp(input.FollowLevel, 0f, 1f));
-                Array.Fill(_main, follow * level);
+                // ほかのデバイスの色に合わせる（合わせるのは書き込みを減らすグラボだけなので、明るさは一定）
+                Array.Fill(_main, follow);
                 ActiveEffect = FollowEffectName;
                 break;
             case Layer.Music:
                 RenderMusic(input, cfg, music, variant, dt);
-                ActiveEffect = EffectCatalog.NameOf(variant);
+                ActiveEffect = "";
                 break;
             default:
                 RgbEffects.FillLinear(ModeFor(cfg.Mode, settings), cfg, _staticRgb, TimeFor(cfg.Mode, settings, input.T), SmoothTemperature(cfg, input), _pos, _main);
@@ -480,14 +429,13 @@ public sealed class DeviceRenderer
         }
         _fade.Apply(_light, input.T);
         // 音楽連動: 明るくなった直後の小さな下がりを止める（低音の値の上下で、光の立ち上がりが段つきになってちらつく）。
-        // 波紋・音量メーターは使わない（AttackHold.Applies）。
         // 書き込みを減らすデバイス（グラボ）は、光り方の側で立ち上がりを遅らせているので使わない（NoAttackHold は調べる用。ふだんはオフ）
         if (layer == Layer.Music && !Device.IsLowWrite && !NoAttackHold && AttackHold.Applies(variant)) _attack.Apply(_light, n, dt);
         else _attack.Reset();
         // 音楽連動: LED ごとに、明るさの向きが短い間に戻らないようにする（ちらつき止め）。
         // 書き込みを減らすデバイス（グラボ）は明るさを一定にしているので使わない（NoSteady は調べる用。ふだんはオフ）
         if (afterEmergency) _steady.Reset();
-        if (layer == Layer.Music && !Device.IsLowWrite && !NoSteady && SteadyKinds(variant) is var (any, kinds, kind) && any) _steady.Apply(_light, n, dt, kinds, kind);
+        if (layer == Layer.Music && !Device.IsLowWrite && !NoSteady && LedSteady.Enabled) _steady.Apply(_light, n, dt);
         else _steady.Reset();
         // 音楽連動で「激しい点滅を抑える」がオン: デバイス全体・ゾーンごと・長いデバイスの 4 分の 1 ずつで、強い点滅（0.1 秒で平均 +0.2）を
         // 1 秒に 3 回までにする。
@@ -519,32 +467,6 @@ public sealed class DeviceRenderer
         _hasLast = true;
     }
 
-    /// <summary>
-    /// ちらつき止め（LedSteady）の LED ごとの直し方。ゾーンごとの光り方がなければ、デバイスの光り方で全部同じ（kinds は null）。
-    /// ゾーンごとに選んだ光り方があれば、ゾーンの光り方ごと
-    /// </summary>
-    private (bool Any, LedSteady.Kind[]? Kinds, LedSteady.Kind Kind) SteadyKinds(EffectVariant variant)
-    {
-        var kind = LedSteady.KindOf(variant);
-        var c = _ctx;
-        // 小さいゾーン（Small）の波紋は、光が動かず、ゾーン全体が 1 色で明るさだけが変わる（PulseEffect）ので、
-        // 動く光の直し方ではなく、すべての直し方を使う（風・雨の音で、明るさが細かく上下していた）
-        if (!_hasZoneEffects && !(kind == LedSteady.Kind.Moving && c.HasSmallSegment)) return (kind != LedSteady.Kind.Skip, null, kind);
-        int n = _light.Length;
-        if (_steadyKinds.Length != n) _steadyKinds = new LedSteady.Kind[n];
-        Array.Fill(_steadyKinds, kind);
-        for (int k = 0; k < c.SegmentCount; k++)
-        {
-            var s = c.Segments[k];
-            var zk = _hasZoneEffects && k < _segVariant.Length ? LedSteady.KindOf(_segVariant[k]) : kind;
-            if (zk == LedSteady.Kind.Moving && s.Small) zk = LedSteady.Kind.Full;
-            for (int j = s.Start; j < s.Start + s.Count && j < n; j++) _steadyKinds[j] = zk;
-        }
-        bool any = false;
-        foreach (var zk in _steadyKinds) any |= zk != LedSteady.Kind.Skip;
-        return (any, _steadyKinds, kind);
-    }
-
     /// <summary>前のコマからの秒数。描画の時刻 T の差（なければ input.Dt）を 0〜0.25 秒に収める</summary>
     private float MeasureDt(RenderInput input)
     {
@@ -555,35 +477,23 @@ public sealed class DeviceRenderer
     }
 
     /// <summary>
-    /// LED の数・設定が変わったときだけ、LED の並び（ゾーンごとの左右対称・向き）・ゾーンごとの光り方・色合わせを作り直す。
+    /// LED の数・設定が変わったときだけ、LED の並び（ゾーンごとの左右対称・向き）・色合わせを作り直す。
     /// 設定のオブジェクトが同じなら何もしない。変わっても、並びの中身が同じなら並びは作り直さない
     /// （明るさなどほかの設定を変えただけで、光り方が最初からにならないように）
     /// </summary>
-    private void EnsureLayout(int n, RgbDeviceSettings settings, RgbConfig cfg, string? roleSet)
+    private void EnsureLayout(int n, RgbDeviceSettings settings, RgbConfig cfg)
     {
         // ケースの配置（オン・オフと流れる向き）は全体の設定なので、デバイスの設定とは別に見る
         string caseKey = cfg.CaseLayout ? CaseDirections.Normalize(cfg.CaseDirection) : "";
-        // 「パーツに合わせる」のゾーンの分け方（音の高さ・楽器ごと・ドラムだけ）も全体の設定
-        roleSet = MusicRoleSets.Normalize(roleSet);
-        if (n == _layoutN && ReferenceEquals(settings, _settingsRef) && caseKey == _caseKey && roleSet == _roleSet) return;
+        if (n == _layoutN && ReferenceEquals(settings, _settingsRef) && caseKey == _caseKey) return;
         _settingsRef = settings;
         _caseKey = caseKey;
-        _roleSet = roleSet;
         // ファンごとに分けたゾーン（RgbZoneSettings.Fans）は、分けた部分をそれぞれ 1 つのゾーンとして扱う
         _zx = RgbZoneSplit.Expand(Device.Zones, Device.ZoneName, settings);
         RgbEffects.SegmentZones(n, _zx.Zones, _segZones);
         var zoneSet = new RgbZoneSettings?[_segZones.Count];
         var key = new System.Text.StringBuilder();
         key.Append(n).Append('|').Append(settings.Mirror?.ToString() ?? "-").Append('|').Append(settings.Reverse).Append('|').Append(caseKey);
-        _hasZoneEffects = false;
-        if (_segEffect.Length != zoneSet.Length)
-        {
-            _segEffect = new string?[zoneSet.Length];
-            _segVariant = new EffectVariant[zoneSet.Length];
-        }
-        var natural = new MusicRole[zoneSet.Length];
-        var autoSound = new bool[zoneSet.Length];
-        var segLeds = new int[zoneSet.Length];
         for (int k = 0; k < zoneSet.Length; k++)
         {
             int zone = _segZones[k].Zone;
@@ -592,17 +502,7 @@ public sealed class DeviceRenderer
                 : _segZones.Count == 1 ? _zx.Settings(settings, 0) : null;
             zoneSet[k] = z;
             key.Append('|').Append(z?.Mirror?.ToString() ?? "-").Append(',').Append(z?.Reverse?.ToString() ?? "-").Append(',').Append(z?.Place ?? "");
-            // 反応する音（光り方「パーツごとの役割」用。設定がなければパーツの種類・ケースの中の場所から決める）
-            natural[k] = MusicSounds.Resolve(z?.Sound, Device, _zx.Name(Math.Max(0, zone)), z?.Place, roleSet);
-            autoSound[k] = MusicSounds.Normalize(z?.Sound) == MusicSounds.Auto;
-            segLeds[k] = _segZones[k].Length;
-            string? effect = z is null || z.Effect == RgbZoneSettings.SameAsDevice ? null : z.Effect;
-            _segEffect[k] = effect;
-            if (effect is not null) _hasZoneEffects = true;
         }
-        // 同じ音になった「パーツに合わせる」のゾーンが 2 つ以上あれば、低音・中音・高音（楽器ごとなら キック・スネア・ハイハット…）に振り分ける
-        _segRole = MusicSounds.Spread(natural, autoSound, segLeds, roleSet);
-        foreach (var role in _segRole) key.Append(',').Append((int)role);
         BuildGains(n, settings);
         BuildLightPlan(n, settings);
         string layoutKey = key.ToString();
@@ -634,7 +534,7 @@ public sealed class DeviceRenderer
             if (caseKey.Length > 0 && CaseLayout.Find(zoneSet[k]?.Place) is { } place)
             {
                 var along = CaseLayout.Positions(place, count, caseKey);
-                var placed = new LedSegment(start, count, Mirror: false, Reverse: false, Ring: false, Span: CaseLayout.Span, Role: _segRole[k]);
+                var placed = new LedSegment(start, count, Mirror: false, Reverse: false, Ring: false, Span: CaseLayout.Span);
                 c.Segments[k] = placed;
                 if (placed.Small) c.HasSmallSegment = true;
                 for (int j = 0; j < count; j++)
@@ -651,7 +551,7 @@ public sealed class DeviceRenderer
             // 左右対称の設定がどちらにもなければ、LED が 30 個以上のゾーンだけ自動でオン（長いテープは中央から）
             bool? mirror = zoneSet[k]?.Mirror ?? settings.Mirror;
             bool reverse = zoneSet[k]?.Reverse ?? settings.Reverse;
-            var s = new LedSegment(start, count, mirror ?? count >= EffectContext.AutoMirrorLeds, reverse, Role: _segRole[k]);
+            var s = new LedSegment(start, count, mirror ?? count >= EffectContext.AutoMirrorLeds, reverse);
             c.Segments[k] = s;
             if (s.Small) c.HasSmallSegment = true;
             float ne = s.Ne;
@@ -666,9 +566,31 @@ public sealed class DeviceRenderer
                 c.Jx[start + j] = x * Math.Max(0f, ne - 1);
             }
         }
+        if (Device.LooseZones is not null) SplitLoose(c, zoneSet, settings);
         c.LedCount = n;
         c.LayoutVersion++;
         _layoutN = n;
+    }
+
+    /// <summary>LED の本当の数が分からないゾーン（RgbDevice.LooseZones）を、TileLeds 個ほどずつに分ける（LED ごとの位置 P・X はそのまま）</summary>
+    private void SplitLoose(EffectContext c, RgbZoneSettings?[] zoneSet, RgbDeviceSettings settings)
+    {
+        var list = new List<LedSegment>();
+        for (int k = 0; k < c.SegmentCount; k++)
+        {
+            var s = c.Segments[k];
+            int zone = _segZones[k].Zone, tiles = (int)Math.Round(s.Count / (double)LedSegment.TileLeds);
+            if (zone < 0 || tiles < 2 || !Device.IsLoose(_zx.Parents[zone])) { list.Add(s); continue; }
+            // 左右対称は、自分で選んだときだけ（長さが分からないので、中央も分からない）
+            bool mirror = !s.Placed && (zoneSet[k]?.Mirror ?? settings.Mirror ?? false);
+            for (int q = 0; q < tiles; q++)
+            {
+                int a = q * s.Count / tiles, b = (q + 1) * s.Count / tiles;
+                list.Add(s with { Start = s.Start + a, Count = b - a, Mirror = mirror, Tile = true });
+            }
+        }
+        c.Segments = list.ToArray();
+        c.SegmentCount = list.Count;
     }
 
     /// <summary>LED ごとの色合わせの倍率を作る（デバイスの色合わせ × ゾーンの色合わせ。どれも 100% なら掛けない）</summary>
@@ -695,40 +617,17 @@ public sealed class DeviceRenderer
         }
     }
 
-    /// <summary>
-    /// まとまりごとの音楽連動の光り方を決める（ゾーンで光り方を選んでいなければ、デバイスの光り方）。
-    /// 選び方が変わったか比べるための数を返す
-    /// </summary>
-    private int ResolveZoneVariants(EffectVariant deviceVariant, ResolvedMusic music)
-    {
-        int sig = 17;
-        for (int k = 0; k < _segVariant.Length; k++)
-        {
-            var v = deviceVariant;
-            if (_hasZoneEffects && _segEffect[k] is string effect)
-            {
-                v = EffectCatalog.Resolve(music.Effect, effect, Device.IsSlow);
-                if (Device.IsFlickerProne) v = FlickerProneVariant(v, effect);
-            }
-            _segVariant[k] = v;
-            sig = unchecked(sig * 31 + (int)v + 1);
-        }
-        return sig;
-    }
-
     /// <summary>音楽連動の 1 コマ（音が止まったときの光り方との混ぜ合わせまで）を _main に描く</summary>
     private void RenderMusic(RenderInput input, RgbConfig cfg, ResolvedMusic music, EffectVariant variant, float dt)
     {
         var c = _ctx;
         c.Music = music;
         c.Gamma = cfg.Gamma;
-        // 更新の遅いデバイス（GPU など）は 1 秒に数回しか色が変わらないので、明るさの上下が大きいとチカチカして見える。
-        // いちばん暗いときの明るさを 75% 以上にして、明るさはほぼ一定・色の切り替えでビートを見せる
+        // 更新の遅いデバイス（メモリ）は 1 秒に数回しか色が変わらないので、真っ暗近くまでは下げない（SlowMinBrightness）
         // グラボ（書き込みに時間がかかる・ちかちかしやすい）は明るさを変えず、ビートで色だけを切り替える（書き込みを最小にする）
         // グラボは、どの光り方でも明るさを一定にする（グラボは 1 回の書き込みで LED を 1 個ずつ書き換えるので、
         // 明るさの細かい変化を送り続けると、ちかちかして見える）。色はほかのデバイスと同じように変わる。
-        // さらにビートで色が切り替わる光り方では、色を一度に切り替える（途中の色を書いて、色替えが遅れないように）
-        bool lowWrite = IsLowWriteFor(variant);
+        // さらにちかちかしやすいグラボでは、色を一度に切り替える（途中の色を書いて、色替えが遅れないように）
         double floor = Device.IsLowWrite ? 1.0 : Device.IsSlow ? Math.Max(music.MinBrightness, SlowMinBrightness) : music.MinBrightness;
         c.F0 = OutputStage.Floor(floor, cfg.Gamma);
         c.Pal = _palette;
@@ -737,12 +636,9 @@ public sealed class DeviceRenderer
         c.FixedBrightness = Device.IsLowWrite;
         c.DirectWrite = Device.DirectGpu;
         c.SendNow = c.SendEvenIfSmall = false;
-        c.NoFade = lowWrite;
-        c.Speed = (float)music.Speed;
+        c.NoFade = Device.IsFlickerProne;
         c.Frame = input.Frame ?? _silent;
         c.Beat = input.Beat ?? BeatState.None;
-        c.Scene = input.Scene ?? MusicScene.None;
-        c.SceneOn = ScenePalettes.Applies(music, variant);
         c.Events = input.Events;
         c.Features = input.Features;
         c.Beats = _beat;
@@ -768,24 +664,15 @@ public sealed class DeviceRenderer
         _presenceT = input.T;
         _presence.Update(c.Frame, dt);
         // 出来事（銃声・爆発・キックなど）は、その音量ですぐ手ごたえを上げる（ならした音量が追いつく前の、光の頭を暗くしない）
-        // （ギターの音の出だし Tonal はきらめきだけが使う。ほかの光り方・手ごたえは今までどおり）
+        // （ギターの音の出だし Tonal は使わない）
         foreach (var e in c.Events) if (e.T <= c.T && e.Kind != AudioEventKind.Tonal) _presence.Lift(c.LoudDbAt(e.T));
         c.Presence = _presence.Value;
 
         _beat.Update(c, t0, t1);
         BeatDriver.SyncSharedColor(c);
 
-        Use(variant);
+        var fx = Use(variant);
         _activeVariant = variant;
-        if (_hasZoneEffects)
-        {
-            // ゾーンごとに選んだ光り方も、1 コマに 1 回だけ進める
-            for (int k = 0; k < _segVariant.Length; k++)
-            {
-                if (_segVariant[k] == variant) continue;
-                Use(_segVariant[k]);
-            }
-        }
 
         // 静かな場面（音の手ごたえが小さい）が続いたとき、更新の遅いデバイス（メモリ・直接書き込むグラボ）は、止まっているときの光り方へ切り替える
         // （いちばん暗いときの明るさが高く、暗くしても小さな音で色が変わり続けるため）。速いデバイスは暗くするだけ（ApplyPresence。光り方の見た目のまま）。
@@ -802,7 +689,7 @@ public sealed class DeviceRenderer
         _prevIdleW = w;
         if (w < 1)
         {
-            RenderMusicSegments(variant, _main);
+            RenderSegments(fx, _main);
             ApplyPresence(_main, c);
         }
         // 光り方が早めに送ってほしい・小さな変化でも送ってほしいコマ（音が止まったときの光り方だけのときは使わない）
@@ -878,35 +765,8 @@ public sealed class DeviceRenderer
             _effectLayout[i] = _ctx.LayoutVersion;
         }
         _effectFrame[i] = _frame;
-        bool slow = _ctx.Slow, sceneOn = _ctx.SceneOn;
-        _ctx.Slow = EffectCatalog.IsSlowVariant(v) || SlowTiming;
-        _ctx.SceneOn = ScenePalettes.Applies(_ctx.Music, v);
         fx.Update(_ctx);
-        _ctx.Slow = slow;
-        _ctx.SceneOn = sceneOn;
         return fx;
-    }
-
-    /// <summary>まとまりごとに、そのまとまりの光り方で描く</summary>
-    private void RenderMusicSegments(EffectVariant deviceVariant, LinColor[] dst)
-    {
-        var c = _ctx;
-        for (int k = 0; k < c.SegmentCount; k++)
-        {
-            var v = k < _segVariant.Length ? _segVariant[k] : deviceVariant;
-            var fx = _effects[(int)v]!;
-            if (v == deviceVariant)
-            {
-                fx.Render(c, c.Segments[k], dst);
-                continue;
-            }
-            bool slow = c.Slow, sceneOn = c.SceneOn;
-            c.Slow = EffectCatalog.IsSlowVariant(v) || SlowTiming;
-            c.SceneOn = ScenePalettes.Applies(c.Music, v);
-            fx.Render(c, c.Segments[k], dst);
-            c.Slow = slow;
-            c.SceneOn = sceneOn;
-        }
     }
 
     /// <summary>
@@ -915,15 +775,6 @@ public sealed class DeviceRenderer
     /// ちかちかしやすいデバイスのムードは、色を 20 秒ごとに一度に進める（少しずつ書き換えない）
     /// </summary>
     private void RenderIdle(RenderInput input, RgbConfig cfg, ResolvedMusic music)
-    {
-        // 音が止まったときの光り方は、楽器の AI の場面の色を使わない（選んだパレットのまま）
-        bool sceneOn = _ctx.SceneOn;
-        _ctx.SceneOn = false;
-        RenderIdleCore(input, cfg, music);
-        _ctx.SceneOn = sceneOn;
-    }
-
-    private void RenderIdleCore(RenderInput input, RgbConfig cfg, ResolvedMusic music)
     {
         switch (music.IdleEffect)
         {
@@ -961,14 +812,9 @@ public sealed class DeviceRenderer
         var c = _ctx;
         var pk = c.Peak;
         pk.CopyFrom(c.Frame);
-        double tNow = c.FrameTime;
-        c.BassPeakT = c.LoudPeakT = tNow;
-        Array.Fill(c.PunchPeakT, tNow);
-        c.LoudCount = 0;
         if (ring is null)
         {
             _gridCursor = double.NaN;
-            AddLoud(tNow, c.Frame);
             return;
         }
         double end = Math.Min(t1, ring.LatestT);
@@ -983,8 +829,7 @@ public sealed class DeviceRenderer
             if (!ring.Sample(t, _scratch)) break;
             _gridCursor = t;
             var s = _scratch;
-            double ts = t;
-            if (s.BassE > pk.BassE) { pk.BassE = s.BassE; c.BassPeakT = ts; }
+            pk.BassE = Math.Max(pk.BassE, s.BassE);
             pk.SubE = Math.Max(pk.SubE, s.SubE);
             pk.MidE = Math.Max(pk.MidE, s.MidE);
             pk.TrebleE = Math.Max(pk.TrebleE, s.TrebleE);
@@ -993,27 +838,15 @@ public sealed class DeviceRenderer
             pk.Mid = Math.Max(pk.Mid, s.Mid);
             pk.Treble = Math.Max(pk.Treble, s.Treble);
             pk.KickEnv = Math.Max(pk.KickEnv, s.KickEnv);
-            if (s.LoudVU > pk.LoudVU) { pk.LoudVU = s.LoudVU; c.LoudPeakT = ts; }
-            AddLoud(ts, s);
+            pk.LoudVU = Math.Max(pk.LoudVU, s.LoudVU);
             for (int b = 0; b < AudioFrame.BandCount; b++)
             {
                 pk.Band[b] = Math.Max(pk.Band[b], s.Band[b]);
-                if (s.Punch[b] > pk.Punch[b]) { pk.Punch[b] = s.Punch[b]; c.PunchPeakT[b] = ts; }
+                pk.Punch[b] = Math.Max(pk.Punch[b], s.Punch[b]);
             }
         }
         // 何も見なかったときも、ここより前は見ない（次のコマはここから）
         if (double.IsNaN(_gridCursor) || _gridCursor < from) _gridCursor = from;
-    }
-
-    /// <summary>音量の並び（LoudT・LoudV）に 1 つ足す（いっぱいなら足さない）</summary>
-    private void AddLoud(double t, AudioFrame f)
-    {
-        var c = _ctx;
-        int k = c.LoudCount;
-        if (k >= EffectContext.MaxWindowSamples) return;
-        c.LoudT[k] = t;
-        c.LoudV[k] = f.LoudVU;
-        c.LoudCount = k + 1;
     }
 
     /// <summary>同期テスト: クリック音（Click）の本当の時刻から、白い光を 0.08 秒で消していく。それ以外は消灯</summary>

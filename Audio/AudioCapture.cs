@@ -117,33 +117,6 @@ public sealed class AudioCapture : IDisposable
         catch (Exception ex) { Logger.Warn($"拍の AI を付けられません: {ex.Message}"); }   // no-loc（ログだけ）
     }
 
-    /// <summary>楽器の AI を作る（サンプリング周波数を受け取る。null を返せば使わない）。音の分析を作り直すたびに呼ぶ（渡す周波数は AssistFactory と同じ）</summary>
-    public Func<int, SceneTagger?>? TaggerFactory { get; set; }
-
-    /// <summary>楽器の AI を付け直す（設定を変えた・モデルの読み込みが終わった）</summary>
-    public void RefreshTagger()
-    {
-        lock (_feedGate)
-        {
-            // 止めるのは待たない（計算中なら、AI のスレッドが終えてからモデルを手放す）
-            var shown = Engine.Tagger?.Current;
-            Engine.Tagger?.Dispose();
-            Engine.Tagger = null;
-            AttachTagger(shown);
-        }
-    }
-
-    /// <summary>_feedGate の中で呼ぶ。shown = 前の楽器の AI の場面（新しい AI はそこからゆっくり続ける。いきなり色を変えない）</summary>
-    private void AttachTagger(MusicScene? shown = null)
-    {
-        if (Engine.Tagger is not null) return;
-        try
-        {
-            Engine.Tagger = TaggerFactory?.Invoke(Engine.AnalysisRate);
-            if (shown is not null) Engine.Tagger?.ContinueFrom(shown);
-        }
-        catch (Exception ex) { Logger.Warn($"楽器の AI を付けられません: {ex.Message}"); }   // no-loc（ログだけ）
-    }
     public bool Running => _thread is not null;
 
     /// <summary>同期テストのクリック音を記録させる（エンジンを作り直しても引き継ぐ）</summary>
@@ -304,12 +277,9 @@ public sealed class AudioCapture : IDisposable
 
         lock (_feedGate)
         {
-            MusicScene? shown = null;
             if (Engine.SampleRate != format.SampleRate)
             {
                 Engine.Assist?.Dispose();
-                shown = Engine.Tagger?.Current;
-                Engine.Tagger?.Dispose();
                 Engine = new AudioEngine(format.SampleRate) { Settings = _settings, ClickDetect = _clickDetect, StatsLogging = true };
             }
             else
@@ -317,7 +287,6 @@ public sealed class AudioCapture : IDisposable
                 Engine.Reset(); // 出力先が変わった・取り込み直した: テンポの記録などを最初から
             }
             AttachAssist();
-            AttachTagger(shown);
             _clock = new SampleClock(format.SampleRate);
             _lastArrival = double.NegativeInfinity;
             _nextSampleT = double.NegativeInfinity;
@@ -594,12 +563,9 @@ public sealed class AudioCapture : IDisposable
 
         lock (_feedGate)
         {
-            MusicScene? shown = null;
             if (Engine.SampleRate != ProcessLoopbackCapture.SampleRate)
             {
                 Engine.Assist?.Dispose();
-                shown = Engine.Tagger?.Current;
-                Engine.Tagger?.Dispose();
                 Engine = new AudioEngine(ProcessLoopbackCapture.SampleRate) { Settings = _settings, ClickDetect = _clickDetect, StatsLogging = true };
             }
             else
@@ -609,7 +575,6 @@ public sealed class AudioCapture : IDisposable
             // ほかのアプリの音は混ざらないので、反応の強さはそのまま（取り込みを始める前に 1 にしておく）
             Engine.AppGate = 1;
             AttachAssist();
-            AttachTagger(shown);
             _clock = new SampleClock(ProcessLoopbackCapture.SampleRate);
             _lastArrival = double.NegativeInfinity;
             _nextSampleT = double.NegativeInfinity;

@@ -45,8 +45,6 @@ public partial class App : Application
     public AudioCapture Audio { get; } = new();
     /// <summary>音楽連動の拍の AI と曲の記憶</summary>
     public MusicAi? MusicAi { get; private set; }
-    /// <summary>音楽連動の楽器の AI（曲の部分ごとに目立つ楽器を聞き分ける）</summary>
-    public SceneAi? SceneAi { get; private set; }
     /// <summary>音と光のずれを合わせる「同期テスト」のクリック音</summary>
     public SyncTestPlayer SyncTestPlayer { get; } = new();
 
@@ -777,8 +775,6 @@ public partial class App : Application
         // 音楽連動のときだけ音を取り込む（それ以外のときは何も読み取らない）
         MusicAi ??= new MusicAi(Audio);
         MusicAi.Apply(copy.Enabled && copy.Mode == RgbModes.Music, copy.MusicAi, copy.MusicMemory);
-        SceneAi ??= new SceneAi(Audio);
-        SceneAi.Apply(copy.Enabled && copy.Mode == RgbModes.Music, copy.MusicScenes);
         if (copy.Enabled && copy.Mode == RgbModes.Music)
         {
             Audio.Configure(copy.MusicSource, MusicTuning.EngineSettings(copy));
@@ -1029,13 +1025,11 @@ public partial class App : Application
                 _controller.Config.Rgb.LightsOff = false;
                 _controller.Commit(recordUndo: false);
                 break;
-            // なくした光り方の名前（6.15.10 までのショートカットなど）は、置き換え先の光り方にする
-            case "music" when MusicStyles.Normalize(arg, "") is { Length: > 0 } style:
-                _controller.Config.Rgb.MusicStyle = style;
+            // 光り方は 1 つなので、以前の版の光り方の名前（ショートカットなど）は、どれも音楽連動にする
+            case "music" when MusicStyles.IsKnown(arg):
                 _controller.Config.Rgb.Mode = RgbModes.Music;
                 _controller.Config.Rgb.Enabled = true;
                 _controller.Config.Rgb.LightsOff = false; // 光り方を選んだら点灯する
-                _controller.Config.Rgb.Music.Preset = MusicPresets.Custom;
                 _controller.Commit(recordUndo: false);
                 break;
             case "led" when RgbModes.IsKnown(arg):
@@ -1282,7 +1276,6 @@ public partial class App : Application
         Try(L("同期テスト"), () => SyncTestPlayer.Dispose());
         Try("LED", () => Rgb.Dispose());
         Try(L("拍の AI"), () => MusicAi?.Dispose());
-        Try(L("楽器の AI"), () => SceneAi?.Dispose());
         Try(L("音の取り込み"), () => Audio.Dispose());
         Try(L("スマホ監視"), () => _web?.Stop());
         Try(L("設定"), () => _controller?.Dispose());

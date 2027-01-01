@@ -86,9 +86,7 @@ public sealed class LightingHistory
         cfg.Music ??= new MusicConfig();
 
         foreach (var p in RgbScalars) Copy(p, src, cfg);
-        // プリセットの名前は最後に戻す（値を書き換えている途中で「カスタム」にされないように）
-        foreach (var p in MusicScalars.Where(p => p.Name != nameof(MusicConfig.Preset))) Copy(p, src.Music, cfg.Music);
-        cfg.Music.Preset = src.Music.Preset;
+        foreach (var p in MusicScalars) Copy(p, src.Music, cfg.Music);
 
         bool changed = false;
         if (Json(cfg.Devices) != Json(src.Devices)) { cfg.Devices = src.Devices ?? new(); changed = true; }

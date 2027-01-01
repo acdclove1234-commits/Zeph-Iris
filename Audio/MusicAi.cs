@@ -14,7 +14,7 @@ namespace ProFanController;
 /// 曲の記憶をオンにしていれば、流れている曲（Spotify のウィンドウのタイトル、または Windows のメディアの情報の「アーティスト - 曲名」）が
 /// 変わったのを 1 秒ごとに見て、曲が変わったと知らせる。曲名はその場で SHA-256 の印にするだけで、保存も記録もしない。
 /// 前に曲名を読めた Spotify のウィンドウだけは QuickSec 秒ごとにも見る（曲間なしで次の曲に変わったのを早く知らせるため。
-/// 知らせが 1 秒遅れると、その間「ビートで色替え」が前の曲の拍で光った）
+/// 知らせが 1 秒遅れると、その間、前の曲の拍で光った）
 /// </summary>
 public sealed class MusicAi : IDisposable
 {
@@ -134,7 +134,7 @@ public sealed class MusicAi : IDisposable
             // 曲の記憶より先に知らせる（新しい曲の記憶に、前の曲の拍を入れない）
             if (act == TitleWatch.Act.Changed)
                 _audio.Engine.NewSong(!full || (knewWindow && _titlePid > 0) ? AudioEngine.SongNoticeQuickSec : AudioEngine.SongNoticeFullSec);
-            Memory.BeginSong(s.Key, s.Legacy);
+            Memory.BeginSong(s.Key, s.Legacy, fromStart: act == TitleWatch.Act.Changed && _lastSongKey is { Length: > 0 });
             _lastSongKey = s.Key;
         }, TaskScheduler.FromCurrentSynchronizationContext());
     }

@@ -24,10 +24,6 @@ namespace ProFanController;
 /// <summary>ライティング画面の選択肢の種類（押されたときに、設定のどこを変えるか）</summary>
 public enum LightingChoiceKind
 {
-    /// <summary>プリセット（MusicConfig.Preset）</summary>
-    Preset,
-    /// <summary>音楽の表現（RgbConfig.MusicStyle）</summary>
-    Effect,
     /// <summary>強さ（MusicConfig.Intensity）</summary>
     Intensity,
     /// <summary>色の組み合わせ（MusicConfig.Palette）</summary>
@@ -38,8 +34,6 @@ public enum LightingChoiceKind
     Tempo,
     /// <summary>音が止まったときの光り方（MusicConfig.IdleEffect）</summary>
     Idle,
-    /// <summary>「パーツごとの役割」のゾーンの分け方（MusicConfig.RoleSet）</summary>
-    RoleSet,
     /// <summary>色の候補（RgbConfig.StaticColor）</summary>
     Color,
     /// <summary>画面のアクセント色（AppearanceConfig.Accent）</summary>
@@ -111,7 +105,7 @@ public static class LightOverrideChoices
 }
 
 /// <summary>
-/// ライティング画面のチップ・カード 1 つ分（プリセット・音楽の表現・強さ・色の組み合わせ・テンポ・音が止まったとき・色の候補）。
+/// ライティング画面のチップ・カード 1 つ分（強さ・色の組み合わせ・テンポ・音が止まったとき・色の候補）。
 /// IsSelected が true のものは、画面で色が付いて「選ばれている」と分かるようになる
 /// </summary>
 public sealed class LightingChoiceVm : ObservableObject
@@ -120,12 +114,10 @@ public sealed class LightingChoiceVm : ObservableObject
     private Brush? _swatch;
 
     public required LightingChoiceKind Kind { get; init; }
-    /// <summary>設定に保存する値（"Groove"・"BeatHue"・"#6A00FF" など）</summary>
+    /// <summary>設定に保存する値（"High"・"Neon"・"#6A00FF" など）</summary>
     public required string Id { get; init; }
     /// <summary>画面に出す名前</summary>
     public required string Label { get; init; }
-    /// <summary>カードの下に出す説明（音楽の表現だけ）</summary>
-    public string Description { get; init; } = "";
     /// <summary>マウスを乗せたときの説明</summary>
     public string? Tip { get; init; }
     /// <summary>色の見本（パレットのグラデーション・色の候補の丸）</summary>
@@ -151,13 +143,9 @@ public sealed class RgbZoneVm : ObservableObject
         new(SameId, L("デバイスと同じ")), new("on", L("逆向き")), new("off", L("そのまま")),
     });
 
-    public static IReadOnlyList<ChoiceOption> SoundChoices => _soundChoices.Value;
-    private static readonly PerLanguage<IReadOnlyList<ChoiceOption>> _soundChoices =
-        new(() => MusicSounds.Ids.Select(id => new ChoiceOption(id, MusicSounds.Label(id))).ToList());
-
-    private string _effectId = RgbZoneSettings.SameAsDevice, _mirrorId = SameId, _reverseId = SameId, _soundId = MusicSounds.Auto;
+    private string _mirrorId = SameId, _reverseId = SameId;
     private int _gainR = 100, _gainG = 100, _gainB = 100, _level = 100;
-    private bool _showEffect, _loading;
+    private bool _loading;
     private string _lightModeId = LightOverrideChoices.SameId, _lightColorId = LightOverrideChoices.SameId;
     private IReadOnlyList<ColorOption> _colorOptions = LightOverrideChoices.Colors(zone: true, "");
 
@@ -165,7 +153,7 @@ public sealed class RgbZoneVm : ObservableObject
     public string LightModeId
     {
         get => _lightModeId;
-        set { if (!string.IsNullOrEmpty(value) && Set(ref _lightModeId, value)) { Raise(nameof(ShowColor)); Raise(nameof(ShowMusicEffect)); NotifyEdited(); } }
+        set { if (!string.IsNullOrEmpty(value) && Set(ref _lightModeId, value)) { Raise(nameof(ShowColor)); NotifyEdited(); } }
     }
     /// <summary>このゾーンの色（"same" ならデバイスの色）</summary>
     public string LightColorId
@@ -213,21 +201,10 @@ public sealed class RgbZoneVm : ObservableObject
     /// <summary>ファンの数を変えたとき（ゾーンの行を作り直す）</summary>
     internal Action? FansChanged { get; set; }
     public string LedText => L($"LED {Leds} 個");
-    /// <summary>光り方の選択肢（先頭が「デバイスと同じ」）</summary>
-    public required IReadOnlyList<ChoiceOption> EffectOptions { get; init; }
     public IReadOnlyList<ChoiceOption> MirrorOptions => MirrorChoices;
     public IReadOnlyList<ChoiceOption> ReverseOptions => ReverseChoices;
-    public IReadOnlyList<ChoiceOption> SoundOptions => SoundChoices;
-    /// <summary>光り方を表示する（音楽連動のときだけ）</summary>
-    public bool ShowEffect { get => _showEffect; set { if (Set(ref _showEffect, value)) Raise(nameof(ShowMusicEffect)); } }
-    /// <summary>音楽連動の光り方・反応する音を表示する（音楽連動で、このゾーンの光り方を変えていないとき）</summary>
-    public bool ShowMusicEffect => _showEffect && _lightModeId == LightOverrideChoices.SameId;
-
-    public string EffectId { get => _effectId; set { if (!string.IsNullOrEmpty(value) && Set(ref _effectId, value)) NotifyEdited(); } }
     public string MirrorId { get => _mirrorId; set { if (!string.IsNullOrEmpty(value) && Set(ref _mirrorId, value)) NotifyEdited(); } }
     public string ReverseId { get => _reverseId; set { if (!string.IsNullOrEmpty(value) && Set(ref _reverseId, value)) NotifyEdited(); } }
-    /// <summary>反応する音（光り方「パーツごとの役割」で使う）</summary>
-    public string SoundId { get => _soundId; set { if (!string.IsNullOrEmpty(value) && Set(ref _soundId, value)) NotifyEdited(); } }
     public int GainR { get => _gainR; set { if (Set(ref _gainR, Math.Clamp(value, 0, 100))) NotifyEdited(); } }
     public int GainG { get => _gainG; set { if (Set(ref _gainG, Math.Clamp(value, 0, 100))) NotifyEdited(); } }
     public int GainB { get => _gainB; set { if (Set(ref _gainB, Math.Clamp(value, 0, 100))) NotifyEdited(); } }
@@ -238,16 +215,17 @@ public sealed class RgbZoneVm : ObservableObject
 
     /// <summary>ケースの中の場所（「ケースの中の配置」の欄で選ぶ。ここでは保存のときに消さないよう持っておくだけ）</summary>
     internal string Place { get; set; } = "";
+    /// <summary>以前の版の音楽連動の光り方の上書き（画面では変えない。RgbConfig.PendingMood が使うので、保存のときに消さない）</summary>
+    internal string SavedEffect { get; private set; } = RgbZoneSettings.SameAsDevice;
 
     /// <summary>設定に保存する形</summary>
     public RgbZoneSettings ToSettings() => new()
     {
         Name = Name,
-        Effect = _effectId,
+        Effect = SavedEffect,
         Mirror = _mirrorId switch { "on" => true, "off" => false, _ => null },
         Reverse = _reverseId switch { "on" => true, "off" => false, _ => null },
         GainR = _gainR, GainG = _gainG, GainB = _gainB, Level = _level,
-        Sound = _soundId,
         Place = Place,
         LightMode = LightOverrideChoices.ToSetting(_lightModeId),
         LightColor = LightOverrideChoices.ToSetting(_lightColorId),
@@ -260,7 +238,7 @@ public sealed class RgbZoneVm : ObservableObject
         _loading = true;
         try
         {
-            EffectId = z?.Effect is { Length: > 0 } e ? e : RgbZoneSettings.SameAsDevice;
+            SavedEffect = z?.Effect is { Length: > 0 } e ? e : RgbZoneSettings.SameAsDevice;
             MirrorId = z?.Mirror switch { true => "on", false => "off", null => SameId };
             ReverseId = z?.Reverse switch { true => "on", false => "off", null => SameId };
             GainR = z?.GainR ?? 100;
@@ -268,7 +246,6 @@ public sealed class RgbZoneVm : ObservableObject
             GainB = z?.GainB ?? 100;
             Level = z?.Level ?? 100;
             Place = z?.Place ?? "";
-            SoundId = MusicSounds.Normalize(z?.Sound);
             string color = RgbLightModes.NormalizeColor(z?.LightColor);
             ColorOptions = LightOverrideChoices.Colors(zone: true, color, part: IsFanPart);
             LightModeId = LightOverrideChoices.FromSetting(RgbLightModes.Normalize(z?.LightMode));
@@ -375,12 +352,10 @@ public sealed class RgbDeviceVm : ObservableObject
         new("-1", L("自動")), new("0", L("0 ミリ秒")), new("20", L("20 ミリ秒")), new("40", L("40 ミリ秒")), new("60", L("60 ミリ秒")),
         new("80", L("80 ミリ秒")), new("100", L("100 ミリ秒")), new("150", L("150 ミリ秒")), new("200", L("200 ミリ秒")),
     });
-    private static IReadOnlyList<ChoiceOption> Effects => _effects.Value;
-    private static readonly PerLanguage<IReadOnlyList<ChoiceOption>> _effects = new(CreateEffectOptions);
 
-    private bool _selected, _canSelect, _showEffect, _swap, _reverse, _animateOnGpu, _showDetails;
+    private bool _selected, _canSelect, _swap, _reverse, _animateOnGpu, _showDetails;
     private int _gainR = 100, _gainG = 100, _gainB = 100, _level = 100;
-    private string _effect = "Auto", _mirrorId = "auto", _fpsId = "0", _leadId = "-1", _statusText = "", _errorText = "";
+    private string _mirrorId = "auto", _fpsId = "0", _leadId = "-1", _statusText = "", _errorText = "";
     private string _lightModeId = LightOverrideChoices.SameId, _lightColorId = LightOverrideChoices.SameId;
     private IReadOnlyList<ColorOption> _colorOptions = LightOverrideChoices.Colors(zone: false, "");
 
@@ -388,7 +363,7 @@ public sealed class RgbDeviceVm : ObservableObject
     public string LightModeId
     {
         get => _lightModeId;
-        set { if (!string.IsNullOrEmpty(value) && Set(ref _lightModeId, value)) { Raise(nameof(ShowColor)); Raise(nameof(ShowMusicEffect)); NotifyEdited(); } }
+        set { if (!string.IsNullOrEmpty(value) && Set(ref _lightModeId, value)) { Raise(nameof(ShowColor)); NotifyEdited(); } }
     }
     /// <summary>このデバイスの色（"same" なら全体の色）</summary>
     public string LightColorId
@@ -543,28 +518,12 @@ public sealed class RgbDeviceVm : ObservableObject
               + L("LED ごとに色が違うときは 1 回に約 35 ミリ秒かかるので、自動では 1 秒に 10 回まで送ります（ビートの瞬間は定期便を待たずに送ります）。")
               + L("右の「1 秒に送る回数」で変えられますが、増やすと CPU を多く使います。LED ごとに色が違うコマは、増やしても 1 秒に 14 回ほどが上限です（書き込みと同じ時間だけ休むため）")
             : L("メモリなど、基板の内側の配線（I2C）でつながる LED は、1 回送るのに時間がかかるため、自動では 1 秒に 8 回までにしています（右の「1 秒に送る回数」で変えられます）。音楽連動の色の切り替えは定期便を待たずにすぐ送ります。同じ色の送り直しは 60 秒ごとです");
-    public IReadOnlyList<ChoiceOption> EffectOptions => Effects;
     public IReadOnlyList<ChoiceOption> MirrorOptions => MirrorChoices;
 
     /// <summary>色を変える対象（「すべてのデバイス」のときは常に true）</summary>
     public bool Selected { get => _selected; set => Set(ref _selected, value); }
     /// <summary>チェックを変えられる（「すべてのデバイス」がオフのときだけ）</summary>
     public bool CanSelect { get => _canSelect; set => Set(ref _canSelect, value); }
-    /// <summary>光り方の上書きを表示する（音楽連動のときだけ）</summary>
-    public bool ShowEffect
-    {
-        get => _showEffect;
-        set
-        {
-            if (!Set(ref _showEffect, value)) return;
-            Raise(nameof(ShowMusicEffect));
-            foreach (var z in Zones) z.ShowEffect = value;
-        }
-    }
-
-    /// <summary>音楽連動の光り方を表示する（音楽連動で、このデバイスの光り方を変えていないとき）</summary>
-    public bool ShowMusicEffect => _showEffect && _lightModeId == LightOverrideChoices.SameId;
-
     /// <summary>「ゾーンと色合わせ」を開いている</summary>
     public bool ShowDetails { get => _showDetails; set => Set(ref _showDetails, value); }
 
@@ -588,13 +547,11 @@ public sealed class RgbDeviceVm : ObservableObject
         var zones = device.Zones;
         if (zones is not null && (zones.Count(z => z > 0) >= 2 || zones.Count(z => z > 0) == 1 && zones.Max() >= 8))
         {
-            var options = new List<ChoiceOption> { new(RgbZoneSettings.SameAsDevice, L("デバイスと同じ")) };
-            options.AddRange(EffectOptions);
             for (int k = 0; k < zones.Count; k++)
             {
                 if (zones[k] <= 0) continue;
                 string name = device.ZoneName(k);
-                var z = new RgbZoneVm { Name = name, Leds = zones[k], EffectOptions = options, ShowEffect = _showEffect, ModePalette = _modePalette };
+                var z = new RgbZoneVm { Name = name, Leds = zones[k], ModePalette = _modePalette };
                 z.Load(settings.ZoneFor(name));
                 z.Edited = () => NotifyEdited(nameof(Zones));
                 Zones.Add(z);
@@ -607,7 +564,7 @@ public sealed class RgbDeviceVm : ObservableObject
                     for (int f = 0; f < fans; f++)
                     {
                         string part = RgbZoneSplit.PartName(name, f);
-                        var p = new RgbZoneVm { Name = part, Leds = each + (f < extra ? 1 : 0), EffectOptions = options, ShowEffect = _showEffect, IsFanPart = true, FanIndex = f + 1, ModePalette = _modePalette };
+                        var p = new RgbZoneVm { Name = part, Leds = each + (f < extra ? 1 : 0), IsFanPart = true, FanIndex = f + 1, ModePalette = _modePalette };
                         p.Load(settings.ZoneFor(part));
                         p.Edited = () => NotifyEdited(nameof(Zones));
                         Zones.Add(p);
@@ -657,14 +614,6 @@ public sealed class RgbDeviceVm : ObservableObject
         set { if (Set(ref _swap, value)) NotifyEdited(); }
     }
 
-    /// <summary>音楽連動の光り方の上書き（"Auto" なら全体の設定）</summary>
-    public string Effect
-    {
-        get => _effect;
-        // 一覧から外れるときに ComboBox が null を書き戻すことがあるので、空の値は無視する
-        set { if (!string.IsNullOrEmpty(value) && Set(ref _effect, value)) NotifyEdited(); }
-    }
-
     /// <summary>左右対称: "auto" / "on" / "off"</summary>
     public string MirrorId
     {
@@ -681,7 +630,7 @@ public sealed class RgbDeviceVm : ObservableObject
         set { if (Set(ref _reverse, value)) NotifyEdited(); }
     }
 
-    /// <summary>送っている回数といまの光り方（例: "60 fps ・ ビートで色替え"）</summary>
+    /// <summary>送っている回数と、ほかのデバイスの色に合わせているか（例: "60 fps ・ ほかのデバイスの色"）</summary>
     public string StatusText { get => _statusText; set => Set(ref _statusText, value ?? ""); }
 
     /// <summary>このデバイスへの送信で起きた最後のエラー（なければ空）</summary>
@@ -700,7 +649,7 @@ public sealed class RgbDeviceVm : ObservableObject
     internal Action<RgbDeviceVm, string>? Edited { get; set; }
 
     /// <summary>設定から読んだ値を入れる（このときは Edited を呼ばない）</summary>
-    internal void Load(bool swapRedGreen, string? effect, bool? mirror, bool reverse, int maxFps = 0, int latencyMs = -1, bool animateOnGpu = false)
+    internal void Load(bool swapRedGreen, bool? mirror, bool reverse, int maxFps = 0, int latencyMs = -1, bool animateOnGpu = false)
     {
         _loading = true;
         try
@@ -714,7 +663,6 @@ public sealed class RgbDeviceVm : ObservableObject
             _fpsChosen = false;
             if (IsGpu && maxFps > AutoFps) maxFps = 0;
             FpsId = maxFps > 0 ? maxFps.ToString(System.Globalization.CultureInfo.InvariantCulture) : "0";
-            Effect = string.IsNullOrEmpty(effect) ? "Auto" : effect;
             MirrorId = mirror switch { true => "on", false => "off", null => "auto" };
             Reverse = reverse;
         }
@@ -729,12 +677,6 @@ public sealed class RgbDeviceVm : ObservableObject
         if (!_loading) Edited?.Invoke(this, name ?? "");
     }
 
-    private static IReadOnlyList<ChoiceOption> CreateEffectOptions()
-    {
-        var list = new List<ChoiceOption> { new("Auto", L("自動（全体の設定）")) };
-        foreach (var style in MusicStyles.All) list.Add(new(style, MusicTuning.Describe(style).Label));
-        return list;
-    }
 }
 
 /// <summary>
@@ -831,7 +773,7 @@ internal static class LightingRules
         if (IsDefault(s)) list.Remove(s);
     }
 
-    public static void UpsertDeviceSettings(List<RgbDeviceSettings> list, string name, string effect, bool? mirror, bool reverse, int maxFps = -1,
+    public static void UpsertDeviceSettings(List<RgbDeviceSettings> list, string name, bool? mirror, bool reverse, int maxFps = -1,
         int? latencyMs = null, bool? animateOnGpu = null, Action<RgbDeviceSettings>? apply = null)
     {
         RgbDeviceSettings? entry = null;
@@ -840,7 +782,6 @@ internal static class LightingRules
             if (d.Name == name) { entry = d; break; }
         }
         var s = entry ?? new RgbDeviceSettings { Name = name };
-        s.Effect = string.IsNullOrEmpty(effect) ? "Auto" : effect;
         s.Mirror = mirror;
         s.Reverse = reverse;
         if (maxFps >= 0) s.MaxFps = maxFps;
@@ -868,35 +809,11 @@ internal static class LightingRules
         return false;
     }
 
-    /// <summary>
-    /// プリセットが書き換える値か。これを手で変えたら、プリセットは「カスタム」になる。
-    /// 感度・音の遅れの補正など「使う環境に合わせる値」は、変えてもプリセットのまま
-    /// </summary>
-    public static bool IsPresetProperty(object? sender, string? property) => sender switch
-    {
-        RgbConfig => property == nameof(RgbConfig.MusicStyle),
-        MusicConfig => property is nameof(MusicConfig.Intensity) or nameof(MusicConfig.Palette) or nameof(MusicConfig.ReactionMs)
-            or nameof(MusicConfig.SmoothnessMs) or nameof(MusicConfig.Punch) or nameof(MusicConfig.MinBrightness),
-        _ => false,
-    };
-
     /// <summary>テンポの倍率を 1 段上げる（0.5 → 1 → 2）</summary>
     public static double TempoUp(double factor) => factor < 0.75 ? 1.0 : 2.0;
 
     /// <summary>テンポの倍率を 1 段下げる（2 → 1 → 0.5）</summary>
     public static double TempoDown(double factor) => factor > 1.5 ? 1.0 : 0.5;
-
-    /// <summary>その光り方で「メリハリ」が効くか（音量メーターは音量だけを使うので効かない）</summary>
-    public static bool UsesPunch(string effect) => effect != MusicStyles.Meter;
-
-    /// <summary>その光り方でテンポを使うか（音量メーターは使わない）</summary>
-    public static bool UsesTempo(string effect) => effect != MusicStyles.Meter;
-
-    /// <summary>光り方「パーツごとの役割」を、全体・デバイス・ゾーンのどこかで使っているか（「楽器の分け方」を出す）</summary>
-    public static bool UsesRoles(RgbConfig cfg) => MusicRoleSets.InUse(cfg);
-
-    /// <summary>単色なのに「楽器で光る」を使っていない（案内を出す）</summary>
-    public static bool SuggestEnsemble(RgbConfig cfg) => Palettes.SuggestEnsemble(cfg);
 
     /// <summary>「色」（StaticColor）を使う設定か（固定色・呼吸・パレット「選んだ色」・止まったとき／止めるときの固定色）</summary>
     public static bool UsesStaticColor(RgbConfig cfg)
@@ -971,14 +888,11 @@ public partial class MainWindow
     /// <summary>Bluetooth の案内を出すのは、音の遅れの補正がこれより小さいとき（ミリ秒）</summary>
     private const double BluetoothHintBelowMs = 150;
 
-    private readonly List<LightingChoiceVm> _presetChoices = new();
-    private readonly List<LightingChoiceVm> _effectChoices = new();
     private readonly List<LightingChoiceVm> _intensityChoices = new();
     private readonly List<LightingChoiceVm> _paletteChoices = new();
     private readonly List<LightingChoiceVm> _modePaletteChoices = new();
     private readonly List<LightingChoiceVm> _tempoChoices = new();
     private readonly List<LightingChoiceVm> _idleChoices = new();
-    private readonly List<LightingChoiceVm> _roleSetChoices = new();
     private readonly List<LightingChoiceVm> _colorChoices = new();
     private readonly ObservableCollection<RgbDeviceVm> _rgbDeviceRows = new();
 
@@ -988,8 +902,6 @@ public partial class MainWindow
     private IReadOnlyList<RgbDevice>? _rgbSyncDevicesSeen;
     private RgbConfig? _litRgb;
     private MusicConfig? _litMusic;
-    /// <summary>プリセットを当てている間（このときの変更では「カスタム」にしない）</summary>
-    private bool _applyingPreset;
     /// <summary>ライティングの元に戻す・やり直す（ファンの設定の履歴とは別。InitLighting で作る）</summary>
     private LightingHistory? _lightHistory;
     /// <summary>色の入力欄の文字をコードから書き換えている間（TextChanged を無視する）</summary>
@@ -1021,14 +933,11 @@ public partial class MainWindow
     {
         LightingPage.DataContext = Config;
         BuildLightingChoices();
-        PresetChoices.ItemsSource = _presetChoices;
-        EffectChoices.ItemsSource = _effectChoices;
         IntensityChoices.ItemsSource = _intensityChoices;
         PaletteChoices.ItemsSource = _paletteChoices;
         ModePaletteChoices.ItemsSource = _modePaletteChoices;
         TempoChoices.ItemsSource = _tempoChoices;
         IdleChoices.ItemsSource = _idleChoices;
-        RoleSetChoices.ItemsSource = _roleSetChoices;
         ColorSwatches.ItemsSource = _colorChoices;
         OnStopCombo.ItemsSource = StopOptions;
         RgbDevices.ItemsSource = _rgbDeviceRows;
@@ -1050,15 +959,6 @@ public partial class MainWindow
     /// <summary>チップ・カードの選択肢を作る（説明文もここで作る）</summary>
     private void BuildLightingChoices()
     {
-        foreach (var id in MusicPresets.All)
-            _presetChoices.Add(new LightingChoiceVm { Kind = LightingChoiceKind.Preset, Id = id, Label = MusicPresets.Label(id), Tip = PresetTip(id) });
-
-        foreach (var id in MusicStyles.All)
-        {
-            var (label, description) = MusicTuning.Describe(id);
-            _effectChoices.Add(new LightingChoiceVm { Kind = LightingChoiceKind.Effect, Id = id, Label = label, Description = description, Tip = description });
-        }
-
         foreach (var id in Intensities.All)
             _intensityChoices.Add(new LightingChoiceVm { Kind = LightingChoiceKind.Intensity, Id = id, Label = Intensities.Label(id), Tip = IntensityTip(id) });
 
@@ -1086,8 +986,8 @@ public partial class MainWindow
         foreach (var (id, label, tip) in new[]
         {
             (TempoModes.Auto, L("自動（先読み）"), L("曲のテンポをつかんだら、次のビートを先読みして遅れなく光らせます（おすすめ）")),
-            (TempoModes.KickOnly, L("キックだけ"), L("先読みはせず、バスドラムが鳴ったときだけ光ります。テンポが変わる曲向け")),
-            (TempoModes.Off, L("使わない"), L("テンポもビートも使わず、音の大きさだけで光ります")),
+            (TempoModes.KickOnly, L("先読みしない"), L("ドラムの音が実際に鳴ってから光ります。テンポが変わる曲向け")),
+            (TempoModes.Off, L("使わない"), L("テンポを調べず、鳴った音だけで光ります")),
         })
         {
             _tempoChoices.Add(new LightingChoiceVm { Kind = LightingChoiceKind.Tempo, Id = id, Label = label, Tip = tip });
@@ -1106,31 +1006,8 @@ public partial class MainWindow
             _idleChoices.Add(new LightingChoiceVm { Kind = LightingChoiceKind.Idle, Id = id, Label = IdleEffects.Label(id), Tip = tip });
         }
 
-        foreach (var id in MusicRoleSets.All)
-            _roleSetChoices.Add(new LightingChoiceVm { Kind = LightingChoiceKind.RoleSet, Id = id, Label = MusicRoleSets.Label(id), Tip = MusicRoleSets.Tip(id) });
-
         foreach (var (hex, name) in SwatchColors)
             _colorChoices.Add(new LightingChoiceVm { Kind = LightingChoiceKind.Color, Id = hex, Label = name, Tip = L($"{name}（{hex}）"), Swatch = SolidBrush(hex) });
-    }
-
-    /// <summary>プリセットの説明（中身は実際に当てて調べるので、MusicTuning の表とずれない）</summary>
-    private static string PresetTip(string id)
-    {
-        if (id == MusicPresets.Custom) return L("下の設定を自分で調整した状態です。ほかのプリセットを選ぶと、その組み合わせに戻ります");
-        var sample = new RgbConfig();
-        MusicTuning.ApplyPreset(sample, id);
-        string scene = id switch
-        {
-            MusicPresets.Chill => L("作業中や夜に。楽器に合わせて、控えめにやわらかく光ります"),
-            MusicPresets.Groove => L("迷ったらこれ。低音に合わせて気持ちよく脈打ちます"),
-            MusicPresets.Party => L("ドラムのたびに光の輪が広がる、にぎやかな光り方です"),
-            MusicPresets.Club => L("ビートごとに強く色が切り替わる、いちばん激しい光り方です"),
-            MusicPresets.Visualizer => L("LED の並びに低音〜高音を並べて、音を目で見る光り方です"),
-            _ => "",
-        };
-        string tip = L($"{scene}\n光り方: {MusicTuning.Describe(sample.MusicStyle).Label} ・ 強さ: {Intensities.Label(sample.Music.Intensity)} ・ 色: {Palettes.Label(sample.Music.Palette)}");
-        if (id == MusicPresets.Club) tip += L("\n（「激しい点滅を抑える」をオフにすると、さらに激しく点滅します）");
-        return tip;
     }
 
     /// <summary>「強さ」の説明（選ぶと変わる値も書く）</summary>
@@ -1139,13 +1016,13 @@ public partial class MainWindow
         var p = MusicTuning.Profile(id);
         string feel = id switch
         {
-            Intensities.Subtle => L("ゆったり穏やか。色は小節ごとにゆっくり変わります"),
-            Intensities.Moderate => L("ほどよい反応。色は 2 拍ごとに変わります"),
-            Intensities.High => L("キビキビ反応。色は 1 拍ごとに変わります"),
-            Intensities.Intense => L("最大の反応。色は 1 拍ごとに一瞬で変わり、小節の頭を強調します"),
+            Intensities.Subtle => L("ゆったり穏やか。色もゆっくり変わります"),
+            Intensities.Moderate => L("ほどよい反応で光ります"),
+            Intensities.High => L("キビキビ反応。色もよく変わります"),
+            Intensities.Intense => L("最大の反応。色も速く変わります"),
             _ => "",
         };
-        return L($"{feel}\n選ぶと: 反応の速さ {p.ReactionMs:F0} ms ・ 滑らかさ {p.SmoothnessMs:F0} ms ・ メリハリ {p.Punch:F0}% ・ いちばん暗いとき {p.MinBrightness:F0}%");
+        return L($"{feel}\n選ぶと: 滑らかさ {p.SmoothnessMs:F0} ms ・ メリハリ {p.Punch:F0}% ・ いちばん暗いとき {p.MinBrightness:F0}%");
     }
 
     // =====================================================================
@@ -1206,9 +1083,7 @@ public partial class MainWindow
         if (_lightHistory is null) return;
         FlushCommit(); // 保存の予約中の変更も、先に 1 段にする
         bool ok, lists;
-        _applyingPreset = true; // 戻している途中の値の変化で、プリセットを「カスタム」にしない
-        try { ok = undo ? _lightHistory.Undo(Config.Rgb, out lists) : _lightHistory.Redo(Config.Rgb, out lists); }
-        finally { _applyingPreset = false; }
+        ok = undo ? _lightHistory.Undo(Config.Rgb, out lists) : _lightHistory.Redo(Config.Rgb, out lists);
         if (!ok) return;
         // デバイスの一覧は変更の知らせが出ないので、行を作り直して LED へ反映する（ほかの値は知らせで反映される）
         if (lists)
@@ -1228,10 +1103,6 @@ public partial class MainWindow
     private void OnLightingConfigChanged(object? sender, PropertyChangedEventArgs e)
     {
         var rgb = Config.Rgb;
-        var m = rgb.Music;
-        // 個別の値を手で変えたら、プリセットは「カスタム」（プリセットを当てている間は除く）
-        if (!_applyingPreset && m.Preset != MusicPresets.Custom && LightingRules.IsPresetProperty(sender, e.PropertyName))
-            m.Preset = MusicPresets.Custom;
         // 音楽連動でなくなったら、同期テストは続けられない
         if (sender is RgbConfig && (e.PropertyName is nameof(RgbConfig.Mode) or nameof(RgbConfig.Enabled)) && !(rgb.Enabled && rgb.Mode == RgbModes.Music))
             StopSyncTest();
@@ -1246,14 +1117,11 @@ public partial class MainWindow
     {
         var rgb = Config.Rgb;
         var m = rgb.Music;
-        foreach (var c in _presetChoices) c.IsSelected = c.Id == m.Preset;
-        foreach (var c in _effectChoices) c.IsSelected = c.Id == rgb.MusicStyle;
         foreach (var c in _intensityChoices) c.IsSelected = c.Id == m.Intensity;
         foreach (var c in _paletteChoices) c.IsSelected = c.Id == m.Palette;
         foreach (var c in _modePaletteChoices) c.IsSelected = c.Id == rgb.ModePalette;
         foreach (var c in _tempoChoices) c.IsSelected = c.Id == m.TempoMode;
         foreach (var c in _idleChoices) c.IsSelected = c.Id == m.IdleEffect;
-        foreach (var c in _roleSetChoices) c.IsSelected = c.Id == MusicRoleSets.Normalize(m.RoleSet);
         foreach (var c in _colorChoices) c.IsSelected = string.Equals(c.Id, rgb.StaticColor, StringComparison.OrdinalIgnoreCase);
 
         // パレット「選んだ色」の見本と、いまの色の丸は、色が変わったときだけ作り直す
@@ -1283,12 +1151,8 @@ public partial class MainWindow
         bool music = rgb.Mode == RgbModes.Music;
         SpeedRow.Visibility = VisibleIf(RgbModes.UsesSpeed(rgb.Mode));
         RefreshModePaletteRow();
-        PunchRow.Visibility = VisibleIf(LightingRules.UsesPunch(rgb.MusicStyle));
         RefreshTuningDefaults();
-        TempoRow.Visibility = VisibleIf(LightingRules.UsesTempo(rgb.MusicStyle));
-        RoleSetRow.Visibility = VisibleIf(music && LightingRules.UsesRoles(rgb));
         ColorRow.Visibility = VisibleIf(LightingRules.UsesStaticColor(rgb));
-        SolidEnsembleNote.Visibility = VisibleIf(LightingRules.SuggestEnsemble(rgb));
         FlashWarning.Visibility = VisibleIf(!m.ReduceFlashing);
 
         // テンポの倍率（×2・÷2）
@@ -1314,20 +1178,6 @@ public partial class MainWindow
         var m = rgb.Music;
         switch (c.Kind)
         {
-            case LightingChoiceKind.Preset:
-                // 「カスタム」を押しても値は変えない（今の調整をそのまま残す）
-                if (c.Id == MusicPresets.Custom)
-                {
-                    m.Preset = MusicPresets.Custom;
-                    break;
-                }
-                _applyingPreset = true;
-                try { MusicTuning.ApplyPreset(rgb, c.Id); }
-                finally { _applyingPreset = false; }
-                break;
-            case LightingChoiceKind.Effect:
-                rgb.MusicStyle = c.Id;
-                break;
             case LightingChoiceKind.Intensity:
                 // 反応の速さ・滑らかさ・メリハリ・いちばん暗いときも、その強さの値にする
                 MusicTuning.ApplyIntensity(m, c.Id);
@@ -1343,9 +1193,6 @@ public partial class MainWindow
                 break;
             case LightingChoiceKind.Idle:
                 m.IdleEffect = c.Id;
-                break;
-            case LightingChoiceKind.RoleSet:
-                m.RoleSet = c.Id;
                 break;
             case LightingChoiceKind.Color:
                 rgb.StaticColor = c.Id;
@@ -1402,9 +1249,7 @@ public partial class MainWindow
         string changed = MusicTuning.ChangedTuningSummary(Config.Rgb);
         if (changed.Length == 0) return;
         FlushCommit(); // 直前のスライダーの変更とは別の 1 段にする
-        _applyingPreset = true;
-        try { MusicTuning.ResetTuning(Config.Rgb); }
-        finally { _applyingPreset = false; }
+        MusicTuning.ResetTuning(Config.Rgb);
         FlushCommit(); // すぐに「元に戻す」を押せるようにする
         Logger.Info($"音楽連動の反応のしかたを初期値に戻しました（{changed}）");
         ShowAlert(L("反応のしかたの値を初期値に戻しました。右上の「元に戻す」で、戻す前の値にできます。"), AlertLevel.Info);
@@ -1639,7 +1484,7 @@ public partial class MainWindow
             var s = rgb.SettingsFor(d.Name);
             var vm = RgbDeviceVm.Create(RgbDeviceVm.AsDriven(d, rgb, LiveRgbStatus()));
             vm.ModePalette = rgb.ModePalette;
-            vm.Load(rgb.SwapRedGreen.Contains(d.Name), s.Effect, s.Mirror, s.Reverse, s.MaxFps, s.LatencyMs, s.AnimateOnGpu);
+            vm.Load(rgb.SwapRedGreen.Contains(d.Name), s.Mirror, s.Reverse, s.MaxFps, s.LatencyMs, s.AnimateOnGpu);
             vm.LoadCalibration(s);
             vm.LoadLight(s);
             vm.LoadZones(d, s);
@@ -1728,7 +1573,6 @@ public partial class MainWindow
         {
             vm.CanSelect = !all;
             vm.Selected = all || rgb.Devices.Contains(vm.Name);
-            vm.ShowEffect = music;
         }
     }
 
@@ -1790,7 +1634,7 @@ public partial class MainWindow
         if (property == nameof(RgbDeviceVm.SwapRedGreen))
             rgb.SwapRedGreen = LightingRules.MergeNames(rgb.SwapRedGreen, PresentRgbNames(), _rgbDeviceRows.Where(r => r.SwapRedGreen).Select(r => r.Name));
         else
-            LightingRules.UpsertDeviceSettings(rgb.DeviceSettings, vm.Name, vm.Effect, vm.Mirror, vm.Reverse, vm.ShowFps ? vm.MaxFpsToSave : -1, vm.LatencyMs,
+            LightingRules.UpsertDeviceSettings(rgb.DeviceSettings, vm.Name, vm.Mirror, vm.Reverse, vm.ShowFps ? vm.MaxFpsToSave : -1, vm.LatencyMs,
                 vm.ShowAnimateOnGpu ? vm.AnimateOnGpu : null, vm.WriteCalibration);
         LightingListsChanged();
     }
@@ -2248,7 +2092,7 @@ public partial class MainWindow
                 vm.ErrorText = "";
                 continue;
             }
-            string effect = st.ActiveEffect.Length > 0 ? L(" ・ ") + MusicTuning.Describe(st.ActiveEffect).Label : "";
+            string effect = st.ActiveEffect.Length > 0 ? L(" ・ ") + st.ActiveEffect : "";
             vm.StatusText = $"{st.Fps:F0} fps{effect}";
             vm.ErrorText = st.LastError;
         }
@@ -2300,13 +2144,13 @@ public partial class MainWindow
         if (m.TempoMode == TempoModes.Off)
         {
             SetText(BpmText, L("テンポ: 使わない"));
-            SetText(BeatInfoText, L("音の大きさだけで光っています"));
+            SetText(BeatInfoText, L("鳴った音だけで光っています"));
         }
         else if (beat.Locked)
         {
             SetText(BpmText, $"{beat.Bpm:F0} BPM");
             SetText(BeatInfoText, m.TempoMode == TempoModes.KickOnly
-                ? L("キックに合わせて光っています")
+                ? L("鳴ったドラムに合わせて光っています")
                 : L($"テンポをつかんでいます（確かさ {beat.Confidence * 100:F0}%）"));
         }
         else

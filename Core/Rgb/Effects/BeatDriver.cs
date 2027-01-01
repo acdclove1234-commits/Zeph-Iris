@@ -19,11 +19,11 @@ namespace ProFanController;
 ///       切り替えにかける時間は CrossfadeSec と 1 拍の PreFadeMaxBeats 倍の短いほう）。
 ///       つかんでいないときはキックで進めるので前もって切り替えられない: 速いデバイスはキックの光と同時に一度に切り替える
 ///       （クロスフェードすると、キックの光のいちばん明るいところが途中の色になり、そのあと色だけが変わって見える）
-///   全体の光り方が「ビートで色替え」（テンポ Auto）なら、テンポをつかんでいても拍の数では進めず、拍に乗ったキックで進める（HitSteps）:
+///   テンポが Auto なら、テンポをつかんでいても拍の数では進めず、拍に乗ったキックで進める（HitSteps）:
 ///       ふだんは前の切り替えから ColorStepBeats × HitStepMul 拍たったキックの拍で、和音・ベースの音が変わる拍の位置（たいてい小節の頭）がわかればそこで。
-///       キックが来そうな拍（1 小節前の同じ拍と直前の拍にキック）なら、ほかの光り方と同じく拍の前から切り替え始める。
+///       キックが来そうな拍（1 小節前の同じ拍と直前の拍にキック）なら、拍の前から切り替え始める。
 ///       しばらくキックがなかったあとの最初のキック・直近より大きいキックは区切りとして早めに進める。キックのない間奏では進めない
-///       （キックが HitNoKickSec 秒なければ、ゆっくり拍で進める）。遅いデバイスの拍の光の強さ FlHit も、その拍で鳴った音で決める
+///       （キックが HitNoKickSec 秒なければ、ゆっくり拍で進める）
 /// 時刻はすべて「音が鳴った本当の時刻」で計算するので、1 秒間のコマ数が違っても同じ光り方になる
 /// </summary>
 public sealed class BeatDriver
@@ -38,6 +38,9 @@ public sealed class BeatDriver
     public const double SameHitSec = 0.06;
     /// <summary>出来事の光が消えていく時定数（秒）</summary>
     public const double OnsetFlashTauSec = 0.25;
+    /// <summary>無音とみなす音量（dBFS。これ以下なら、予測した拍でも光らせない）と、無音の拍の頭のあと音を待つ秒数</summary>
+    public const float SilenceDb = -70f;
+    public const double ConfirmSec = 0.1;
     /// <summary>更新の遅いデバイスでの、ビートの光が消えていく時定数の下限（秒）。速く消えると見逃すため</summary>
     public const double SlowFlashTauMinSec = 0.30;
     /// <summary>更新の遅いデバイスでの、色の切り替えにかける時間の下限（秒）</summary>
@@ -53,7 +56,7 @@ public sealed class BeatDriver
     internal static bool PreFade { get; set; } = true;
 
     /// <summary>
-    /// 全体の光り方が「ビートで色替え」（テンポ Auto）なら、テンポをつかんでいても、色は拍の数ではなく、拍に乗ったキックで進める（false = 6.15.10 までの、
+    /// テンポが Auto なら、テンポをつかんでいても、色は拍の数ではなく、拍に乗ったキックで進める（false = 6.15.10 までの、
     /// 決まった拍の数ごと。調べる用。アプリの中では変えない）。6.15.10 までは決まった間隔で色が変わるだけで、ドラムのない間奏でも変わり続け、
     /// 小節の頭の見当がずれると 2・4 拍目で変わっていた
     /// </summary>
@@ -111,9 +114,6 @@ public sealed class BeatDriver
     // 拍に乗ったキックがあった拍の番号（直近 8 拍。次の拍にキックが来そうかを見る）
     private readonly long[] _kickBeats = Enumerable.Repeat(long.MinValue, 8).ToArray();
     private int _kickBeatHead;
-    // 遅いデバイスの拍の光の強さ（FlHit）: いまの拍の時刻と強さ、直近のキック・スネアの時刻と強さ
-    private double _hitBeatT = double.NegativeInfinity, _hitT = double.NegativeInfinity;
-    private float _hitBeatA = 1, _hitA;
     // 拍の位置（拍の番号を 8 で割った余り）ごとの、和音・ベースの音の変わり方と、まだ測っていない拍の時刻（NaN = なし）
     private readonly double[] _harm = new double[8];
     private readonly double[] _harmT = { double.NaN, double.NaN, double.NaN };
@@ -130,13 +130,11 @@ public sealed class BeatDriver
         _onA1 = _onA0 = 0;
         _onG1 = _onG0 = _predGain = 1;
         _silentT = double.NaN;
-        _hitStepT = _hitKickT = _onBeatKickT = _hitBeatT = _hitT = double.NegativeInfinity;
+        _hitStepT = _hitKickT = _onBeatKickT = double.NegativeInfinity;
         Array.Fill(_kickTs, double.NegativeInfinity);
         Array.Fill(_kickDbT, double.NegativeInfinity);
         Array.Clear(_harm);
         Array.Fill(_harmT, double.NaN);
-        _hitBeatA = 1;
-        _hitA = 0;
         Array.Fill(_kickBeats, long.MinValue);
         _crossing.Reset();
         Limiter.Reset();
@@ -159,6 +157,7 @@ public sealed class BeatDriver
         c.Conf = c.HasTempo ? (float)Math.Clamp(beat.Confidence, 0, 1) : 0f;
         c.Locked = c.HasTempo && beat.Locked;
         c.GridStale = c.HasTempo && beat.Stale;
+        c.SongLocked = !off && beat.HasTempo && beat.Period > 0 && beat.Locked && !beat.Stale;
         c.Period = c.HasTempo ? beat.Period : 0.5;
         c.Phase = c.HasTempo ? beat.Phase(t1) : 0;
         c.BeatIndex = c.HasTempo ? beat.Index(t1) : 0;
@@ -182,27 +181,25 @@ public sealed class BeatDriver
                 beatPending = false;
             }
             if (off) continue;
-            if (ev.Kind is AudioEventKind.Kick or AudioEventKind.Snare && ev.Strength >= FlashMinStrength) NoteHit(ev);
             bool kickLike = ev.Kind == AudioEventKind.Kick || (auto && ev.Kind == AudioEventKind.Onset);
             if (!kickLike) continue;
             OnOnset(c, ev);
         }
         if (beatPending) OnPredictedBeat(c);
-        // 無音で待っていた拍の頭: RippleEffect.ConfirmSec 秒以内に音が来たら、その拍の光を出す（来なければ光らない）
+        // 無音で待っていた拍の頭: ConfirmSec 秒以内に音が来たら、その拍の光を出す（来なければ光らない）
         bool late = false;
         if (!double.IsNaN(_silentT))
         {
-            if (t1 - _silentT >= RippleEffect.ConfirmSec) _silentT = double.NaN;
-            else if (c.Frame.RmsDb > RippleEffect.SilenceDb) { _predGain = Limiter.Decide(_silentT); late = true; }
+            if (t1 - _silentT >= ConfirmSec) _silentT = double.NaN;
+            else if (c.Frame.RmsDb > SilenceDb) { _predGain = Limiter.Decide(_silentT); late = true; }
         }
         if (c.Locked && !off && UsesHitSteps(c)) UpdateHarmony(c);
         if (c.Locked && !off) PreStep(c, t1);
 
         // ---- ビートの光（今の時刻の値と、このコマの間の最大値） ----
-        c.Fl = c.FlPeak = c.FlHit = 0;
+        c.Fl = c.FlPeak = 0;
         c.FlPeakT = t1;
         if (off) return;
-        c.FlHit = (float)Math.Clamp(m.FlashAmp * FlashAt(c, t1, hitScaled: true), 0, 1);
         double now = FlashAt(c, t1);
         double peak = now, peakT = t1;
         // 光が最大になるのは光り始めの瞬間（予測したビートの頭・キックの時刻）。このコマの間にあったか、
@@ -227,10 +224,9 @@ public sealed class BeatDriver
     }
 
     /// <summary>
-    /// 時刻 t のビートの光（FlashAmp を掛ける前）= 確かさ × 予測の光 + (1 − 確かさ) × 出来事の光。
-    /// hitScaled なら、予測の光をその拍で実際に鳴った音の強さ倍にする（キック 1・スネア・音のない拍。FlHit）
+    /// 時刻 t のビートの光（FlashAmp を掛ける前）= 確かさ × 予測の光 + (1 − 確かさ) × 出来事の光
     /// </summary>
-    public double FlashAt(EffectContext c, double t, bool hitScaled = false)
+    public double FlashAt(EffectContext c, double t)
     {
         if (c.Music.TempoMode == TempoModes.Off) return 0;
         var beat = c.Beat;
@@ -241,7 +237,7 @@ public sealed class BeatDriver
         {
             double tauF = Math.Clamp(0.35 * beat.Period, 0.12, 0.28);
             if (slow) tauF = Math.Max(tauF, SlowFlashTauMinSec);
-            fpred = Math.Exp(-beat.Phase(t) * beat.Period / tauF) * _predGain * (hitScaled ? _hitBeatA : 1);
+            fpred = Math.Exp(-beat.Phase(t) * beat.Period / tauF) * _predGain;
         }
         double tauO = slow ? Math.Max(OnsetFlashTauSec, SlowFlashTauMinSec) : OnsetFlashTauSec;
         double fons = Math.Max(Pulse(t, _onT1, _onA1 * _onG1, tauO), Pulse(t, _onT0, _onA0 * _onG0, tauO));
@@ -269,12 +265,9 @@ public sealed class BeatDriver
         if (PredictFlash(c))
         {
             // 拍の頭が無音（デジタルの無音）なら、まだ光らない（音のない拍で光って見えた。色の切り替えはそのまま）
-            if (c.Frame.RmsDb <= RippleEffect.SilenceDb) { _predGain = 0; _silentT = tb; }
+            if (c.Frame.RmsDb <= SilenceDb) { _predGain = 0; _silentT = tb; }
             else { _predGain = Limiter.Decide(tb); _silentT = double.NaN; }
         }
-        // 遅いデバイスの拍の光の強さ（FlHit）: 拍の頭までに届いたキック・スネアの強さ、なければ音のない拍の強さ（あとから届いたら上げる）
-        _hitBeatT = tb;
-        _hitBeatA = Math.Abs(tb - _hitT) <= HitOnBeatSec ? _hitA : BeatFlash.Tune.LockedNoHitAmp;
         if (!c.Locked) return;
         bool step;
         if (UsesHitSteps(c))
@@ -286,7 +279,7 @@ public sealed class BeatDriver
             // キックはあるのに拍に乗っていない（拍の並びがキックとずれている）ときは、それより早めに拍で進める（色が止まったままにならない）
             double b = StepEvery(c) * HitStepMul;
             double every = tb - _hitKickT > HitNoKickSec ? b * HitDrumlessMul : tb - _onBeatKickT > HitNoKickSec ? b * HitOffGridMul : double.PositiveInfinity;
-            step = (tb - LastHitStep(c)) / c.Period >= every - 0.25 && c.Frame.RmsDb > RippleEffect.SilenceDb;
+            step = (tb - LastHitStep(c)) / c.Period >= every - 0.25 && c.Frame.RmsDb > SilenceDb;
             if (step) _hitStepT = tb;
             // 一度に切り替えるデバイス（拍の前から切り替えない）は、キックが来そうな拍なら、拍の頭で進める
             else if (!(Math.Min(CrossfadeSec(c), PreFadeMaxBeats * c.Period) > 0) && PreFade) step = HitStepDue(c, tb);
@@ -297,18 +290,9 @@ public sealed class BeatDriver
         FireTrigger(c, tb, 1f, step, sameSec: SameBeatSec(c));
     }
 
-    /// <summary>キックで色を進めるか（全体の光り方が「ビートで色替え」・テンポ Auto。色はほかのデバイスと共有するので、全体の光り方で決める）</summary>
+    /// <summary>キックで色を進めるか（テンポ Auto のとき）</summary>
     internal static bool UsesHitSteps(EffectContext c) =>
-        HitSteps && c.Music.Effect == MusicStyles.BeatHue && c.Music.TempoMode == TempoModes.Auto;
-
-    /// <summary>キック・スネアが来た（遅いデバイスの拍の光の強さ FlHit）</summary>
-    private void NoteHit(AudioEvent ev)
-    {
-        float a = ev.Kind == AudioEventKind.Kick ? 1f : BeatFlash.Tune.LockedSnareAmp;
-        if (Math.Abs(ev.T - _hitT) < SameHitSec) _hitA = Math.Max(_hitA, a);
-        else if (ev.T >= _hitT) { _hitT = ev.T; _hitA = a; }
-        if (Math.Abs(ev.T - _hitBeatT) <= HitOnBeatSec) _hitBeatA = Math.Max(_hitBeatA, a);
-    }
+        HitSteps && c.Music.TempoMode == TempoModes.Auto;
 
     /// <summary>
     /// キックで色を進めるとき、時刻 tn の拍で、キックを待たずに拍の頭で進めるか: 進める時期（前の切り替えから ColorStepBeats × HitStepMul 拍）で、
@@ -502,7 +486,7 @@ public sealed class BeatDriver
                 _onT1 = ev.T; _onA1 = a; _onG1 = Limiter.Decide(ev.T, db, c); _fresh1 = true;
             }
         }
-        // キックで色を進める（全体の光り方が「ビートで色替え」。テンポをつかんでいるときだけ進める。つかんでいないときは下の合図で）
+        // キックで色を進める（テンポをつかんでいるときだけ進める。つかんでいないときは下の合図で）
         if (ev.Kind == AudioEventKind.Kick && ev.Strength >= FlashMinStrength && UsesHitSteps(c)) HitStep(c, ev);
         // テンポをつかんでいなければ、強いキックが合図
         if (!c.Locked && ev.Strength >= TriggerMinStrength && ev.T - _lastTriggerT >= TriggerMinGapSec)

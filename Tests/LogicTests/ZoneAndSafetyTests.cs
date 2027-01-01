@@ -66,25 +66,23 @@ public static class ZoneAndSafetyTests
         T.Check(o.All(c => c == new Rgb(255, 204, 255)), $"white test: every LED white with the color calibration ({o[0]})");
     }
 
-    public static void TestZoneOverridesLayoutAndEffect()
+    public static void TestZoneOverridesLayout()
     {
         var dev = Board();
         var ds = new RgbDeviceSettings { Name = dev.Name, Reverse = true };
-        ds.Zones.Add(new RgbZoneSettings { Name = "Addressable Header 1", Reverse = false, Effect = MusicStyles.Meter });
+        ds.Zones.Add(new RgbZoneSettings { Name = "Addressable Header 1", Reverse = false });
         var r = new DeviceRenderer(dev);
-        var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = MusicStyles.BeatHue, Brightness = 100 };
+        var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = MusicStyles.Sparkle, Brightness = 100 };
         var input = new RenderInput { Cfg = cfg, Music = MusicTuning.Resolve(cfg), Device = ds, T = 1, TEval = 1, TPrevEval = 1 };
         var output = new Rgb[dev.LedCount];
         r.Render(input, output);
         var c = r.Context;
         T.Check(!c.Segments[1].Reverse && c.Segments[2].Reverse && c.Segments[3].Reverse, "zone setting overrides the device direction only for its header");
-        T.Check(r.SegmentVariant(1) == EffectVariant.Meter, $"header 1 uses its own effect ({r.SegmentVariant(1)})");
-        T.Check(r.SegmentVariant(2) == r.SegmentVariant(3) && r.SegmentVariant(2) != EffectVariant.Meter, "other headers keep the device effect");
 
         // 明るさなど、並びに関係のない設定だけ変えたときは、光り方を最初からにしない
         int version = c.LayoutVersion;
         var ds2 = new RgbDeviceSettings { Name = dev.Name, Reverse = true, Level = 60 };
-        ds2.Zones.Add(new RgbZoneSettings { Name = "Addressable Header 1", Reverse = false, Effect = MusicStyles.Meter });
+        ds2.Zones.Add(new RgbZoneSettings { Name = "Addressable Header 1", Reverse = false });
         input.Device = ds2;
         input.T = input.TEval = 1.02;
         input.TPrevEval = 1;
@@ -164,13 +162,6 @@ public static class ZoneAndSafetyTests
         r.Render(input, o);
         T.Check(o.All(x => x == new Rgb(0, 255, 0)), $"the GPU shows the other devices' color at full level (no flicker from brightness changes) ({o[0]})");
         T.Check(r.ActiveEffect == DeviceRenderer.FollowEffectName, "status shows that it follows the others");
-
-        var ram = new RgbDevice(2, "ENE DRAM", 8, RgbDevice.TypeDram, null, "I2C: PIIX4");
-        var rr = new DeviceRenderer(ram);
-        input.Device = new RgbDeviceSettings { Name = ram.Name };
-        var o2 = new Rgb[8];
-        rr.Render(input, o2);
-        T.Check(o2[0].G == (byte)Math.Round(255 * DeviceRenderer.SlowMinBrightness) && o2[0].R == 0, $"memory follows the color, brightness not below the slow floor ({o2[0]})");
     }
 
     public static void TestConflictingSoftware()

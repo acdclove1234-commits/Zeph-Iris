@@ -55,12 +55,8 @@ public static class MusicFinishTests
         q[0] = new LinColor(0.6f, 0, 0);
         slow.Apply(q, 1, 0.125f);
         T.Check(Math.Abs(q[0].R - 0.6f) < 1e-4, "at 8 fps nothing is held");
-        T.Check(AttackHold.Applies(EffectVariant.BeatHue) && AttackHold.Applies(EffectVariant.Role) && AttackHold.Applies(EffectVariant.Spectrum),
-            "used for beat flashes and band lights (BeatHue, Role, Spectrum)");
-        T.Check(AttackHold.Applies(EffectVariant.Sparkle) && AttackHold.Applies(EffectVariant.Ensemble),
-            "also used for Sparkle and Ensemble (their brightness also follows the beat flash and the bass)");
-        T.Check(!AttackHold.Applies(EffectVariant.Ripple) && !AttackHold.Applies(EffectVariant.Meter),
-            "not for Ripple (a held LED behind the thin ring would look like the ring lagging) or Meter");
+        T.Check(AttackHold.Applies(EffectVariant.Sparkle) && !AttackHold.Applies(EffectVariant.SparkleSlow) && !AttackHold.Applies(EffectVariant.SparkleStep),
+            "used for the full version of the music effect only");
     }
 
     private static AudioFrame Frame(float loudDb, bool open = true) => new() { LoudDb = loudDb, GateOpen = open };
@@ -93,21 +89,4 @@ public static class MusicFinishTests
         finally { SectionMeter.Enabled = true; }
     }
 
-    public static void TestOffBeatDuck()
-    {
-        var c = new EffectContext { Locked = true, Conf = 1, Phase = 0 };
-        T.Check(c.OffBeatDuck(0.25f) == 1, "on the beat: full");
-        c.Phase = 0.5;
-        T.Check(Math.Abs(c.OffBeatDuck(0.25f) - 0.75f) < 1e-4, "half way between beats: 1 − duck");
-        c.Phase = 0.94;
-        T.Check(c.OffBeatDuck(0.25f) == 1, "just before the next beat: full");
-        c.Phase = 3.5;
-        T.Check(Math.Abs(c.OffBeatDuck(0.25f) - 0.75f) < 1e-4, "phase counts within the beat");
-        c.Conf = 0.4f;
-        T.Check(Math.Abs(c.OffBeatDuck(0.25f) - 0.9f) < 1e-4, "scaled by the tempo confidence");
-        c.Locked = false;
-        T.Check(c.OffBeatDuck(0.25f) == 1, "without a locked tempo nothing is ducked");
-        c.Section = 0.5f;
-        T.Check(Math.Abs(c.SectionGain(0.6f) - 0.8f) < 1e-4, "section gain = min + (1 − min) × section");
-    }
 }

@@ -73,10 +73,15 @@ public sealed class SongMemory
     private readonly List<double> _beats = new(), _downs = new();
     private SongRecord? _known;
     private bool _aligned, _alignTried;
+    /// <summary>覚えた拍に表と裏が混じっている: 拍は使わず、頭が合えば、聴き終えたときに拍だけ覚え直す</summary>
+    private bool _relearn;
+    private bool _fromStart;
     private double _lastT;
 
     /// <summary>覚えた曲に合わせられている（拍の AI を休ませてよい）</summary>
-    public bool Aligned => _aligned && _known is not null;
+    public bool Aligned => _aligned && _known is not null && !_relearn;
+    /// <summary>曲が変わった・止まったと知らされた回数（同じ曲をはじめから聴き直したときも増える）</summary>
+    internal int Songs { get; private set; }
     /// <summary>調査・ログ用</summary>
     public Action<string>? Log;
     public int Saved { get; private set; }
@@ -113,9 +118,10 @@ public sealed class SongMemory
     public void BeginSong(string? key) => _pending = new Pending(key ?? "", null);
 
     /// <summary>曲が変わった（どのスレッドからでも）。前の版の印（legacy）で覚えた曲があれば、いまの印に移す</summary>
-    public void BeginSong(string key, string? legacy) => _pending = new Pending(key, legacy);
+    /// <param name="fromStart">ほかの曲から変わった（曲の頭から流れている）。途中から流れているかもしれないときは false</param>
+    public void BeginSong(string key, string? legacy, bool fromStart = false) => _pending = new Pending(key, legacy, fromStart);
 
-    private sealed record Pending(string Key, string? Legacy);
+    private sealed record Pending(string Key, string? Legacy, bool FromStart = false);
 
     /// <summary>分析のコマごとに呼ぶ（tHop は音の時刻、odf は立ち上がりの強さ）</summary>
     public void Tick(double tHop, double odf, bool gateOpen)
@@ -124,6 +130,10 @@ public sealed class SongMemory
         if (Interlocked.Exchange(ref _pending, null) is { } next)
         {
             EndSong(tHop);
+            Songs++;
+            // 止まった: 前の曲の拍の並びを返し続けない（時計だけで進むので、止まったあとの話し声の上にも並びが続いていた）
+            _known = null;
+            _aligned = _relearn = false;
             if (next.Key.Length > 0) StartSong(next, tHop);
         }
         if (_key is null) return;
@@ -145,6 +155,7 @@ public sealed class SongMemory
     {
         string key = id.Key;
         _key = key;
+        _fromStart = id.FromStart;
         _songStartT = t;
         _offset = 0;
         _env.Clear();
@@ -152,7 +163,7 @@ public sealed class SongMemory
         _envNextT = t;
         _beats.Clear();
         _downs.Clear();
-        _aligned = _alignTried = false;
+        _aligned = _alignTried = _relearn = false;
         _known = Load(key);
         if (id.Legacy is { Length: > 0 } legacy && legacy != key) MoveLegacy(legacy, key);
         // 前の版の時計で覚えた曲: 拍がずれているかもしれない（96 / 192 kHz の出力先）ので使わず、聴き終えたら覚え直す（ファイルは上書きする）
@@ -160,6 +171,12 @@ public sealed class SongMemory
         {
             Log?.Invoke($"覚えた曲は前の版の時計で覚えたものです（拍 {k.Beats.Count} 個）。使わずに覚え直します");   // no-loc（ログだけ）
             _known = null;
+        }
+        if (_known is { } m && !Consistent(m.Beats))
+        {
+            Log?.Invoke($"覚えた曲の拍に、表と裏の拍が混じっています（拍 {m.Beats.Count} 個）。使わずに覚え直します");   // no-loc（ログだけ）
+            // 始まりの音の強さは使える。頭が合うかは確かめる（途中から流したとき、ずれた時刻で覚え直さないように）
+            _relearn = true;
         }
     }
 
@@ -204,6 +221,10 @@ public sealed class SongMemory
         {
             _offset = bestLag / (double)EnvelopeFps;
             _aligned = true;
+            // 合わせる前に貯めた拍も、曲の頭からの時刻にそろえる
+            for (int i = 0; i < _beats.Count; i++) _beats[i] -= _offset;
+            for (int i = 0; i < _downs.Count; i++) _downs[i] -= _offset;
+            if (_relearn) return;
             Recalled++;
             Log?.Invoke($"覚えた曲: 流れ始めのずれ {_offset * 1000:F0} ms（似ている度合い {bestCorr:F2}）・拍 {_known.Beats.Count} 個");   // no-loc（ログだけ）
         }
@@ -232,9 +253,107 @@ public sealed class SongMemory
     {
         if (_key is null) return;
         double origin = _songStartT + _offset;
-        foreach (var t in beats) Insert(_beats, t - origin);
-        foreach (var t in downbeats) Insert(_downs, t - origin);
+        var b = beats.Select(t => t - origin).Where(t => t >= 0).ToList();
+        double shift = SideShift(_beats, b);
+        Fill(_beats, b, shift);
+        foreach (var t in downbeats) Insert(_downs, t - origin + shift);
     }
+
+    /// <summary>
+    /// 足す拍 add が、もうある拍 list の並びと半拍ずれているなら、ずらす量（秒）。合っているか、比べられなければ 0。
+    /// AI は、同じ曲でも窓によって裏拍を拍と言うことがある。そのまま足すと、表と裏の両方が入って、曲の一部だけ倍のテンポになり、
+    /// 次に聴くときに拍の並びが行ったり来たりしていた
+    /// </summary>
+    internal static double SideShift(List<double> list, List<double> add)
+    {
+        if (list.Count < 8 || add.Count < 8) return 0;
+        int on = 0, half = 0;
+        double sum = 0;
+        foreach (double t in add)
+        {
+            int i = Below(list, t);
+            // 重なっている所は、その前後の拍で。まだない所は、すぐ前の 8 拍の並びを少しだけ（ReachBeats 拍）延ばして比べる
+            double p, a;
+            if (i >= 0 && i + 1 < list.Count) { a = list[i]; p = list[i + 1] - a; if (LocalPeriod(list, i) is { } lp && p > 1.4 * lp) continue; }
+            else
+            {
+                if (i < 7 || FitGrid(list.GetRange(i - 7, 8)) is not { } g || t - list[i] > ReachBeats * g.Period) continue;
+                a = g.A;
+                p = g.Period;
+            }
+            double d = Math.Abs((t - a) / p - Math.Round((t - a) / p));
+            if (d < 0.2) on++;
+            else if (d > 0.3) { half++; sum += p; }
+        }
+        return half >= 3 && half > 2 * on ? sum / half / 2 : 0;
+    }
+
+    /// <summary>SideShift: まだ拍のない所を、前の並びを延ばして比べる長さ（拍の数）</summary>
+    private const int ReachBeats = 12;
+
+    /// <summary>t 以前のいちばん近い拍の添え字（なければ −1）</summary>
+    private static int Below(List<double> list, double t)
+    {
+        int i = list.BinarySearch(t);
+        return i >= 0 ? i : ~i - 1;
+    }
+
+    /// <summary>添え字 i の近くの拍の間隔（前後 8 拍の中央値。拍が少なければ null）</summary>
+    private static double? LocalPeriod(List<double> list, int i)
+    {
+        int lo = Math.Max(0, i - 8), hi = Math.Min(list.Count - 1, i + 8);
+        if (hi - lo < 4) return null;
+        var d = new List<double>(hi - lo);
+        for (int j = lo; j < hi; j++) d.Add(list[j + 1] - list[j]);
+        d.Sort();
+        return d[d.Count / 2];
+    }
+
+    /// <summary>拍 add を shift ずらして、もうある拍から GapShare 拍より離れた所（抜けている所・まだない所）にだけ入れる</summary>
+    internal static void Fill(List<double> list, List<double> add, double shift)
+    {
+        if (add.Count == 0) return;
+        var gaps = add.Zip(add.Skip(1), (x, y) => y - x).OrderBy(x => x).ToList();
+        double min = gaps.Count > 0 ? Math.Max(0.07, GapShare * gaps[gaps.Count / 2]) : 0.07;
+        foreach (double t0 in add)
+        {
+            double t = t0 + shift;
+            if (t < 0) continue;
+            int i = Below(list, t);
+            // もうある拍の間（抜けは 3 拍ほどまで）では、まわりの拍の間隔で決める。倍のテンポで数えた窓の裏拍を、そろった拍の間に入れない
+            double near = min;
+            if (i >= 0 && i + 1 < list.Count && LocalPeriod(list, i) is { } lp && list[i + 1] - list[i] < 3.5 * lp) near = Math.Max(min, GapShare * lp);
+            if (i >= 0 && t - list[i] < near) continue;
+            if (i + 1 < list.Count && list[i + 1] - t < near) continue;
+            list.Insert(i + 1, t);
+        }
+    }
+
+    /// <summary>Fill: もうある拍から、これより離れていれば入れる（拍の間隔に対する割合。半拍ずれた拍は入れない）</summary>
+    private const double GapShare = 0.6;
+
+    /// <summary>
+    /// 覚えた拍に、間隔が半分ほどの所（表と裏の両方が入った所）が混じっていないか。6.15.13 までに覚えた曲にあり、使うと
+    /// 途中だけ倍のテンポに合わせてしまう
+    /// </summary>
+    internal static bool Consistent(IReadOnlyList<float> beats)
+    {
+        if (beats.Count < 16) return true;
+        var d = new List<double>(beats.Count);
+        for (int i = 1; i < beats.Count; i++) d.Add(beats[i] - beats[i - 1]);
+        // 1 つだけ抜けた拍（前後はふつうの間隔で、そこだけ 2〜3 倍）は、遅い所とは数えない
+        bool Hole(int i) => i > 0 && i + 1 < d.Count && Math.Abs(d[i - 1] / d[i + 1] - 1) < 0.15 && d[i] > 1.7 * d[i - 1];
+        var solid = d.Where((_, i) => !Hole(i)).OrderBy(x => x).ToList();
+        // 曲の半分以上で混じっていると中央値も半分になるので、長いほうの間隔（上から 1/10）を拍とみなす
+        double beat = solid[solid.Count * 9 / 10];
+        return d.Count(x => x < ShortGap * beat) <= MaxShortShare * d.Count;
+    }
+
+    /// <summary>Consistent: 拍の半分とみなす間隔（曲の途中でテンポが 130 → 80 BPM に変わる曲は 0.62 なので、混じっているとは数えない）</summary>
+    private const double ShortGap = 0.58;
+
+    /// <summary>Consistent: 短い間隔の割合の上限</summary>
+    private const double MaxShortShare = 0.03;
 
     /// <summary>近くに同じ拍がなければ、時刻の順に入れる（重なった窓で同じ拍が何度も来る）</summary>
     private static void Insert(List<double> list, double t)
@@ -254,7 +373,8 @@ public sealed class SongMemory
     /// </summary>
     public (double Period, double BeatT)? GridAt(double t) => GridAt(t, lightingTempo: false);
 
-    internal (double Period, double BeatT)? GridAt(double t, bool lightingTempo)
+    /// <param name="phase">光らせるテンポのとき、半分にする前に表か裏かを決め直す（半分にしたあとでは、元の半拍のずれを直せない）</param>
+    internal (double Period, double BeatT)? GridAt(double t, bool lightingTempo, Func<(double Period, double BeatT), (double Period, double BeatT)>? phase = null)
     {
         if (!Aligned) return null;
         double origin = _songStartT + _offset, rel = t - origin;
@@ -265,7 +385,9 @@ public sealed class SongMemory
         double last = g.A + k * g.Period;
         if (!lightingTempo) return (g.Period, origin + last);
         var downs = _known.Downbeats.Where(x => x >= rel - GridSpanSec && x <= rel + GridSpanSec).Select(x => (double)x).ToList();
-        var grid = BeatAssist.FoldSlow(BeatAssist.HalveFast(g.Period, last, downs));
+        double side = 0;
+        if (phase is not null && 60 / g.Period > BeatAssist.HalveAboveBpm) side = phase((g.Period, origin + last)).BeatT - (origin + last);
+        var grid = BeatAssist.FoldSlow(BeatAssist.HalveFast(g.Period, last + side, side == 0 ? downs : downs.Select(x => x + side).ToList()));
         return (grid.Period, origin + grid.BeatT);
     }
 
@@ -281,7 +403,10 @@ public sealed class SongMemory
         var ibi = b.Zip(b.Skip(1), (x, y) => y - x).OrderBy(x => x).ToList();
         double med = ibi[ibi.Count / 2];
         if (!(med > 0) || ibi.Count(d => Math.Abs(d / med - 1) < 0.1) < 0.75 * ibi.Count) return null;
-        var k = b.Select(x => Math.Round((x - b[0]) / med)).ToList();
+        // 拍の番号は、前の拍からの間隔で 1 つずつ数える。AI の拍は 20 ミリ秒刻みなので、間隔の中央値は本当の周期から 1〜2% ずれる。
+        // 最初の拍からの時間をそれで割ると、30 拍ほどで番号が 1 つずれ、そろった拍を「そろっていない」と捨てていた（128・141 BPM など）
+        var k = new List<double>(b.Count) { 0 };
+        for (int i = 1; i < b.Count; i++) k.Add(k[i - 1] + Math.Round((b[i] - b[i - 1]) / med));
         if (b.Count < BeatAssist.MinGridCover * (k[^1] + 1)) return null;
         double mk = k.Average(), mt = b.Average(), sxy = 0, sxx = 0;
         for (int i = 0; i < b.Count; i++) { sxy += (k[i] - mk) * (b[i] - mt); sxx += (k[i] - mk) * (k[i] - mk); }
@@ -309,15 +434,31 @@ public sealed class SongMemory
         double covered = _beats[^1] - _beats[0];
         if (covered < MinCoverage * len) return;
         // 覚えている曲なのに頭が合わなかった（途中から流した）: 時刻の基準が違うので、混ぜずにそのままにする
-        if (_known is not null && !_aligned) return;
+        // ただし、使えない記録（表と裏が混じっている）で、曲の頭から流れたと分かっているなら、覚えた始まりのほうが違うので、全部覚え直す
+        if (_known is not null && !_aligned)
+        {
+            if (!_relearn || !_fromStart) return;
+            _known = null;
+        }
         var rec = _known ?? new SongRecord { Key = key };
+        if (_relearn)
+        {
+            rec.Beats = new();
+            rec.Downbeats = new();
+        }
         // 前に覚えた拍があれば合わせる（聴くたびに抜けた部分が埋まる）
         var merged = rec.Beats.Select(x => (double)x).ToList();
-        foreach (var x in _beats) Insert(merged, x);
+        double shift = SideShift(merged, _beats);
+        Fill(merged, _beats, shift);
         var mergedDown = rec.Downbeats.Select(x => (double)x).ToList();
-        foreach (var x in _downs) Insert(mergedDown, x);
-        rec.Beats = merged.Select(x => (float)x).ToList();
-        rec.Downbeats = mergedDown.Select(x => (float)x).ToList();
+        foreach (var x in _downs) Insert(mergedDown, x + shift);
+        var beats = merged.Select(x => (float)x).ToList();
+        // そろっていた記録に、表と裏の混じった拍を足してしまうなら、前の拍のままにする
+        if (rec.Beats.Count == 0 || Consistent(beats) || !Consistent(rec.Beats))
+        {
+            rec.Beats = beats;
+            rec.Downbeats = mergedDown.Select(x => (float)x).ToList();
+        }
         if (rec.Envelope.Length == 0 || !_aligned)
         {
             float max = Math.Max(1e-6f, _env.DefaultIfEmpty(0).Max());

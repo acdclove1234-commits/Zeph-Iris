@@ -389,6 +389,21 @@ public static class OpenRgbTests
         T.Check(missing.Count == 0, "present device without LEDs is not reported as missing");
     }
 
+    /// <summary>早めに送るきっかけがあっても、次のビートが「間隔の 6 割」より近ければ、ビートのコマまで待つ（ビートの光が遅れない）</summary>
+    public static void TestEarlySendWaitsForACloseBeat()
+    {
+        const double tick = 1 / 60.0, interval = 0.1;
+        foreach (var (beatIn, want) in new[] { (3 * tick, SendReason.None), (0.2, SendReason.Aligned), (double.PositiveInfinity, SendReason.Aligned) })
+        {
+            var s = new SendScheduler();
+            s.Commit(1, tick, interval, SendReason.Regular);
+            s.Latch();
+            var got = s.Decide(1 + 4 * tick, tick, interval, false, beatIn);
+            T.Check(got == want, $"a hit with the next beat {beatIn:F2} s away → {want} ({got})");
+            if (want == SendReason.None) T.Check(s.AccentLatched && s.Decide(1 + 7 * tick, tick, interval, true, 0.5) == SendReason.Aligned, "and it goes out with the beat");
+        }
+    }
+
     public static void TestParseProtocol0()
     {
         var v1 = FakeOpenRgbServer.Blob("Strip", 0, "HID: x", 7, 1);
@@ -397,6 +412,13 @@ public static class OpenRgbTests
         var b = OpenRgbClient.ParseControllerInfo(v0, 0);
         T.Check(a.Name == "Strip" && a.LedCount == 7 && a.Location == "HID: x" && a.Zones.SequenceEqual(new[] { 7 }), "protocol 1 blob");
         T.Check(b.Name == "Strip" && b.LedCount == 7 && b.Location == "HID: x", "protocol 0 blob (no vendor string)");
+        // LED の数を選べるゾーンが上限のまま → 本当の数は分からない。上限より少ない・数が決まっているゾーンは分かる
+        foreach (var (min, max, loose) in new[] { (0, 7, true), (0, 100, false), (7, 7, false) })
+        {
+            var list = new List<bool>();
+            OpenRgbClient.ParseControllerInfo(FakeOpenRgbServer.Blob("Strip", 0, "HID: x", 7, 1, min: min, max: max), 1, null, list);
+            T.Check(list.SequenceEqual(new[] { loose }), $"a zone of 7 LEDs that takes {min}–{max}: the real count is {(loose ? "unknown" : "known")}");
+        }
     }
 
     // =====================================================================
@@ -888,7 +910,7 @@ public static class OpenRgbTests
         }
 
         /// <summary>コントローラー情報（protocol 1 ならメーカー名つき）。モード 1 個・ゾーン 1 個</summary>
-        public static byte[] Blob(string name, int type, string location, int leds, uint protocol, string mode = "Direct")
+        public static byte[] Blob(string name, int type, string location, int leds, uint protocol, string mode = "Direct", int min = 0, int max = -1)
         {
             var ms = new MemoryStream();
             var w = new BinaryWriter(ms);
@@ -901,7 +923,7 @@ public static class OpenRgbTests
             w.Write((ushort)1); w.Write(0);
             Str(mode); for (int k = 0; k < 9; k++) w.Write(0u); w.Write((ushort)0);
             w.Write((ushort)1);
-            Str("Zone"); w.Write(1); w.Write(0u); w.Write((uint)leds); w.Write((uint)leds); w.Write((ushort)0);
+            Str("Zone"); w.Write(1); w.Write((uint)min); w.Write((uint)(max < 0 ? leds : max)); w.Write((uint)leds); w.Write((ushort)0);
             w.Write((ushort)leds); for (int l = 0; l < leds; l++) { Str($"LED {l}"); w.Write((uint)l); }
             w.Write((ushort)leds); for (int l = 0; l < leds; l++) w.Write(0u);
             var data = ms.ToArray();

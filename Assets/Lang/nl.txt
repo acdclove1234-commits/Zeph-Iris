@@ -115,20 +115,7 @@ bec16825	Maximale koeling
 cc724aca	Demping
 58bf73af	Lager negeert plotselinge temperatuursprongen en beweegt rustiger (EMA-factor)
 ed1667bc	Hardware initialiseren…
-762ee495	Optie
-3b807e37	AI-koeladviseur gebruiken (experimenteel)
-6fa47fc1	Als dit aan staat, verschijnt er direct eronder een paneel met AI-advies. De statistieken van je metingen en je instellingen worden ter analyse doorgegeven aan Ollama op deze pc (er verlaten geen gegevens de pc). Ollama en een AI-model (enkele GB) moet je apart installeren. Tijdens het schrijven van het antwoord worden CPU en GPU belast, dus temperaturen kunnen stijgen. Instellingen worden nooit gewijzigd
-f406552c	AI-koeladviseur (Ollama)
-cf692ab8	Geeft de statistieken van de metingen (minimum, gemiddelde, maximum enz.), de instellingen, de diagnose en de resultaten van de koeltest ter analyse aan Ollama op deze pc. Er worden geen gegevens buiten de pc verstuurd.
-662a0e08	Ollama-URL
-00a8f617	Model
-1576035a	Lijst vernieuwen
-ba9c8066	Vraag aan de AI (optioneel)
-f1b60e47	Vraag (optioneel)
-f8aac5e1	bijv. ik wil stillere ventilatoren tijdens het gamen / ik wil de curve van de radiatorventilatoren herzien (werkt ook leeg)
-59ed94e7	Analyseren
 de37473b	Stoppen
-8ba6749e	Bekijken wat naar de AI gaat
 15466e37	Laatste 30 min
 d5eeddbf	Laatste 2 uur
 33fe68e5	Alle metingen
@@ -152,7 +139,6 @@ cc4ae169	Koeltest
 16e5632b	Meet automatisch: 30 seconden rust → belasting op alle CPU-kernen → belasting stoppen en afkoelen. Laat zien hoe goed je huidige ventilatorinstellingen koelen. De GPU doet niet mee; wil je die ook testen, start dan tijdens de test een game of benchmark.
 eb918d75	Druk op "Test starten" als je klaar bent. Sluit zware apps voor nauwkeurige resultaten.
 339697a1	Rapport opslaan
-8a49bfd9	Laten analyseren door de AI
 1ba434e9	Resultaat
 d5adfca5	Stroomkosten (¥)
 30ece901	Energie (kWh)
@@ -214,15 +200,12 @@ a08b7324	Bij deze temperatuur of lager is de kleur lichtblauw (koel)
 74068713	Bij deze temperatuur of hoger is de kleur volledig rood (heet). Daartussen gaat het via groen → geel
 181b9ba1	Snelheid
 36bcf3d7	{0:F1}×
-f9dafe1e	Analyseert het geluid van de pc en licht op met drumslagen, tempo en toonhoogte. Kies eerst een voorinstelling en pas daarna hieronder alleen aan wat stoort.
+40d06ad7	Analyseert het geluid van de pc en toont het als fonkelend licht: de kick overal, de snare als een lichtvlek, de hi-hat als kleine stipjes, gitaar en toetsen als een voorbijschietende lichtband, en zang als de algehele helderheid. Zodra het tempo is gevonden, lichten de beats duidelijk op. Kies eerst de intensiteit en het palet en pas daarna hieronder alleen aan wat stoort.
 5414b5c1	Het huidige geluid verdeeld in de 10 banden van een gewone equalizer (31 Hz tot 16 kHz), van bas (links) tot hoog (rechts). De heldere balkjes binnenin zijn "aanslagen" zoals drums; de witte lijn is de recente piek
 a8d258f0	Licht op bij elke gevonden kick (basdrum). Tijdens de synchronisatietest flitst hij wit op de klikken
 9aa04ac9	Het tempo van het nummer (slagen per minuut). Zodra het tempo bekend is, worden de slagen voorspeld en licht hij zonder vertraging op
 8d97f850	Niveau = huidige luidheid. Referentie = de luidheid die de automatische niveauregeling als "het helderst" ziet (dBFS: 0 is het maximum, hoe negatiever hoe zachter)
 1634d9e9	Heel zachte geluiden (ruis) worden genegeerd. Als er niets speelt, geldt hieronder het effect "Als het geluid stopt"
-2f3d51ba	Zet effect, intensiteit en palet in één keer op een aanbevolen combinatie. Pas je hieronder zelf iets aan, dan wordt het "Aangepast"
-932cdbc7	Muziekstijl
-2c274961	Hoe de leds met de muziek meebewegen. Kies per apparaat via "Apparaten" hieronder
 c87d9699	Intensiteit
 541920a5	Hoe sterk de slag oplicht en hoe vaak de kleur wisselt. Kiezen zet ook "Zachtheid", "Punch" en "Donkerst" hieronder passend
 a800602a	Palet
@@ -238,7 +221,7 @@ b99839d0	Hoe snel het licht uitdooft. Hoger dooft zacht en langzaam, lager bewee
 5b2abe07	Donkerst
 f59ad0c8	Houdt minstens deze helderheid aan, ook bij zacht geluid. Bij 0% gaat alles uit als er geen geluid is
 1b6feb60	Standaardwaarden herstellen
-23e2af21	Zet waarden zoals versterking, zachtheid en punch (ook die onder "Geavanceerd") terug naar de standaard. Effect, intensiteit, palet en audiovertraging blijven zoals ze zijn. "Ongedaan maken" rechtsboven draait het terug
+5a563296	Zet waarden zoals versterking, zachtheid en punch (ook die onder "Geavanceerd") terug naar de standaard. Intensiteit, palet en audiovertraging blijven zoals ze zijn. "Ongedaan maken" rechtsboven draait het terug
 21444cf4	Audiovertraging
 a9eeb51b	+ als het licht voor het geluid komt, − als het erna komt. Bluetooth-oortjes en -luidsprekers en tv's (HDMI) spelen geluid vertraagd af, dus gebruik +. De "Synchronisatietest" maakt afstemmen makkelijker
 a48b2636	Licht 10 ms eerder
@@ -253,7 +236,7 @@ ff4e5cc2	Flitsen beperken
 68a5628b	Beperkt sterke flitsen tot 3 per seconde
 03e1f9ef	⚠ De verlichting kan hevig flitsen. Als je je onwel voelt door het flitsen, zet "Flitsen beperken" dan meteen weer aan.
 dc8c4f99	Tempo
-9c0a6ff9	Auto: zodra het tempo bekend is, worden de slagen voorspeld en licht hij zonder vertraging op. Alleen kick: geen voorspelling; licht alleen op als de basdrum klinkt. Uit: geen tempo of slagen, alleen de luidheid
+916f4644	Auto: zodra het tempo bekend is, worden de slagen voorspeld en licht hij zonder vertraging op. Zonder voorspelling: licht op als de drums echt klinken. Niet gebruikt: bepaalt geen tempo en licht alleen op bij de geluiden die klinken
 19595ed1	Als het tempo dubbel zo hoog wordt herkend als het echte (te druk flitsen), druk dan om op half tempo op te lichten
 b74e97b3	Als het tempo half zo hoog wordt herkend als het echte (licht op elke tweede slag), druk dan om op dubbel tempo op te lichten
 fbc2bffb	Als het geluid stopt
@@ -270,15 +253,8 @@ d120384c	Al het geluid
 9905daf4	Reageert op al het geluid van de pc zonder een app te kiezen
 68010262	Geavanceerde instellingen
 7f7d168e	Toont de fijne instellingen van de geluidsanalyse. Meestal hoef je ze niet te wijzigen
-548593da	Hoe lang het licht nodig heeft om feller te worden als het geluid harder wordt. 0 is het snelst, maar flikkert makkelijker
 88a0aec8	Dynamisch bereik voor helderheid
 4ce9ee35	Hoeveel dB onder het hardste geluid nog als helderheidsverschil wordt getoond. Kleiner maakt licht en donker duidelijker, groter reageert ook op zachte geluiden
-6986be54	Toonhoogtebalans
-8406bc01	Hoe sterk de banden automatisch worden gelijkgetrokken zodat alle banden mooi oplichten, ook bij nummers met veel bas of hoog. Bij 0% wordt de balans van het nummer onveranderd getoond
-417793f0	Hoogversterking
-69e0667b	Hoeveel meer gewicht hoge tonen krijgen (dB per octaaf). Verhoog om sterker op hi-hats en andere hoge geluiden te reageren
-ed8c6bb1	Contrast
-a4c8a92f	Hoger maakt alleen sterke geluiden duidelijk helder en zwakke donkerder. 1,0 verandert niets
 0c86ccaf	Kleur & helderheid
 f645ed15	Kleur
 889d5957	Kleur voor vaste kleur en ademen. Bij muzieksynchronisatie is het de middelste kleur van het palet "Gekozen kleur"
@@ -295,10 +271,9 @@ e61331df	Uit: kies hieronder per apparaat
 4dbed8b1	Wit oplichten om te vergelijken
 9795e04b	Laat bij kleurafstemming alle apparaten in hetzelfde wit oplichten (gaat terug als je de pagina verlaat)
 082c3f40	De apparatenlijst verschijnt na verbinding met OpenRGB (je kunt hem ook laden met "Verbinding testen" hierboven).
-3922b0ea	fps = hoe vaak per seconde kleuren worden verstuurd · het gebruikte muziekeffect
+11522a0c	fps = hoe vaak per seconde kleuren worden verstuurd
 f3e43b07	Kleurt de aangevinkte apparaten (staat "Alle apparaten kleuren" aan, dan doen ze allemaal mee)
 5f338e63	Laatst naar dit apparaat verstuurde kleur (weergegeven dicht bij de schermkleur)
-ccf4614e	Wijzigt het muziekeffect alleen voor dit apparaat. "Auto" gebruikt "Muziekstijl" hierboven (traag bijwerkende apparaten krijgen automatisch een vloeiend effect)
 91935430	Spiegelen
 f527b8c5	Licht symmetrisch op vanuit het midden van de ledrij (voor lange ledstrips). "Auto" zet het aan voor groepen van 30 leds of meer
 2d073419	Updates per seconde
@@ -307,7 +282,7 @@ b4d70ec0	Eerder oplichten
 df7472e3	Haalt de kleurwissels van de muzieksynchronisatie alleen voor dit apparaat naar voren. Verhoog als het achter lijkt te lopen op andere apparaten (voor apparaten die tijd nodig hebben om een kleur te tonen, zoals videokaarten). Werkt bij slagen die uit het tempo voorspelbaar zijn. "Auto" is 8 ms voor USB, 20 ms voor geheugen en dergelijke, 60 ms voor videokaarten
 bce10cf7	Uit (aanbevolen): op videokaarten wordt de stromende regenboog een vaste regenboog en ademen een vaste kleur. Videokaarten schrijven leds één voor één, dus voortdurende beweging flikkert snel. Aan: ook videokaarten stromen en ademen
 44f9a4dc	Regenboog en ademen ook animeren
-9e24740c	Draait de ledvolgorde om (als de stroomrichting of de volgorde van laag naar hoog omgekeerd lijkt)
+58a72267	Draait de ledvolgorde om (als de stroomrichting omgekeerd lijkt)
 8ebe842f	Omkeren
 b35b1a81	Zet aan als lichtblauw roze lijkt en groen rood (voor apparaten met omgewisselde kleurvolgorde)
 96aaf779	Rood en groen omwisselen
@@ -321,15 +296,14 @@ b0ba1b8f	Blauw
 387da053	Helderheid 
 4cba9eab	Instellingen per zone (aansluiting)
 d64827fc	Wijzig per moederbordaansluiting effect, richting en tint passend bij wat er aangesloten is (ventilatoren, voeding, waterkoelingskop enz.). "Zelfde als apparaat" houdt de instellingen hierboven. Wat aan dezelfde aansluiting is doorgelust, vormt één zone
-41860c08	Wijzigt het muziekeffect alleen voor deze zone (bijv. niveaumeter voor de radiatorventilatoren, kleur op de maat voor de voeding)
 ed5a9363	Richting
-3d275c1f	Tip: zet voor ARGB-aansluitingen op het moederbord waar niets op zit het aantal leds op 0 in OpenRGB via Devices → (moederbord) → "Edit Device". Er wordt dan minder data verstuurd en de beweging wordt vloeiender. Spiegelen en Omkeren werken bij effecten die de ledvolgorde gebruiken (spectrum, niveaumeter enz.).
+0570d149	Tip: zet voor ARGB-aansluitingen op het moederbord waar niets op zit het aantal leds op 0 in OpenRGB via Devices → (moederbord) → "Edit Device". Er wordt dan minder data verstuurd en de beweging wordt vloeiender. Spiegelen en Omkeren werken tijdens de muzieksynchronisatie. Zones met een ingestelde plek in de kast veranderen niet, omdat ze volgens die plek oplichten.
 6a1f71f3	Indeling in de kast
-337d069f	Kies waar ventilatoren, videokaart, geheugen, strips enz. in de kast zitten, dan stromen golven, regenbogen, niveaumeters, rimpelingen en meer als één geheel over de apparaten door de hele kast. Leds zonder plek (zoals toetsenborden) lichten zoals voorheen in hun eigen volgorde op
+68d65a2a	Kies waar ventilatoren, videokaart, geheugen, strips enz. in de kast zitten, dan stromen golven, regenbogen, het licht van de muzieksynchronisatie en meer als één geheel over de apparaten door de hele kast. Leds zonder plek (zoals toetsenborden) lichten zoals voorheen in hun eigen volgorde op
 12ccc5b1	Licht laten stromen volgens de positie in de kast
 c699ba40	Uit: licht op in de volgorde van elk apparaat, ook als er plekken zijn ingesteld
 7f06ca34	Stroomrichting
-a7b5b016	De richting waarin golven en regenbogen stromen, niveaumeters groeien en rimpelingen uitdijen (gezien door het zijpaneel van de kast)
+d05ebb25	De richting waarin golven, regenbogen en het licht van de muzieksynchronisatie stromen (gezien door het zijpaneel van de kast)
 c99b267f	De kast van opzij. Leds met een plek tonen de laatst verstuurde kleur
 fa48084e	Gezien door het zijpaneel (links de achterkant, rechts de voorkant). Getoond als "Licht laten stromen volgens de positie in de kast" aan staat
 b553839d	De apparatenlijst verschijnt na verbinding met OpenRGB.
@@ -343,8 +317,8 @@ c447e46b	Als een temperatuur zijn grens bereikt en de ventilatoren op volle snel
 f6b581bb	OpenRGB schrijft de leds van PNY-kaarten één voor één, dus elke kleurwissel duurt ongeveer 35 ms en loopt achter op de andere leds. Aan: de app schrijft direct via het NVIDIA-stuurprogramma. Mislukt het schrijven steeds, dan gaat hij automatisch terug naar OpenRGB
 e36ea0de	Ook direct schrijven naar niet-geteste kaartmodellen (alleen om uit te proberen)
 a6862cdb	Direct schrijven is alleen op echte hardware getest met de RTX 5070 Ti. Zet aan om andere PNY ARGB Epic-X-modellen met dezelfde ledindeling te proberen. Zet terug uit als de kleuren niet kloppen
-e90d8670	Bij muzieksynchronisatie nemen traag bijwerkende apparaten zoals videokaarten en geheugen de kleur van de andere apparaten over
-a64d70bc	Videokaarten en geheugen kunnen maar 4–8 keer per seconde van kleur wisselen en dus geen fijne beweging zoals spectrum of niveaumeter tonen. Aan: ze lichten op in de gemiddelde kleur van de snelle apparaten (zoals ventilatoren), zodat de kleuren overeenkomen. Apparaten met een eigen gekozen effect houden dat
+0ba56024	Bij muzieksynchronisatie nemen videokaarten die via OpenRGB branden de kleur van de andere apparaten over
+f771b74f	Videokaarten die via OpenRGB branden kunnen maar 4–5 keer per seconde van kleur wisselen en dus geen fijne beweging tonen. Aan: ze lichten op in de kleur van de snelle apparaten (zoals ventilatoren), zodat de kleuren overeenkomen. Geheugen en videokaarten die de app rechtstreeks aanstuurt volgen zelf de beat. Apparaten met een eigen gekozen effect houden dat
 7b9813d5	Leds bij stoppen
 74ebaadf	Wat er met de leds gebeurt als de koppeling uitgaat, de app afsluit of de pc in slaapstand gaat
 4ba5fb63	Wat er met de leds gebeurt als de koppeling uitgaat, de app afsluit of de pc in slaapstand gaat. "Behouden" blijft op de laatste kleur staan
@@ -643,29 +617,8 @@ ddf3f681	Opname is niet klaar
 0737216f	De Windows-audioservice reageert niet
 c4cea099	Het klikgeluid is gestopt: {0}
 60d54065	Kan het klikgeluid niet afspelen: {0}
-b49ebc51	Ollama gaf een fout terug ({0}): {1}
-e4abf7e1	Nog geen metingen.
-12b1b1d4	# Opnameperiode: {0:MM/dd HH:mm} – {1:MM/dd HH:mm} ({2:F0} min; vóór het opstarten gemiddelden per minuut, daarna elke seconde)
-ffa27fbb	# Actief profiel: {0}
-fc54838c	# Noodvolle snelheid: CPU enz. {0:F0} °C / GPU-hotspot {1:F0} °C
-84e02914	## Temperaturen (min / gemiddeld / 95e percentiel / max, °C)
-64a1986f	({0} zijn uitgesloten als niet-aangesloten sensoren of sensoren met ongeldige waarden. Noem ze niet)
 04258b8c	,
-e059f424	## Belasting en meer (gemiddeld / max)
-3bd31dc4	- {0} ({1}, regeling: {2})
 22f7e502	Pomp
-e6a77abc	 Duty gem. {0:F0}% / max {1:F0}%
-7a001c56	, toerental gem. {0:F0} / max {1:F0} rpm
-9100819e	  - Curve "{0}" sensor: {1} / {2} / hysterese {3:F1} °C
-de44c455	  - Minimum {0:F0}%, stijgen {1:F1}%/s, dalen {2:F1}%/s
-c25f9522	  - Kalibratie: max {0:F0} rpm, stopt onder {1:F0}%, start bij {2:F0}%
-34cfa91d	## Resultaten van automatische diagnose
-fec5f212	## Laatste koeltest
-0fb6099a	## Langetermijntrend (uit enkele weken metingen; controle op slijtage en stof van ventilatoren)
-193ad442	## Vraag van de gebruiker
-b0bc7eac	Doel {0:F0} °C
-7d5e41f2	Vast {0:F0}%
-f87c3ac9	Volgt een andere ventilator
 1b56d605	config.json is leeg.
 c8d58466	Standaard
 52ed0fe4	Maximum
@@ -1029,33 +982,10 @@ a2aace5a	Vaporwave
 65d57d9e	IJs
 6b03e35b	Kleuren dicht bij de gekozen kleur
 b1ecda1c	Alleen de gekozen kleur (één kleur)
-f7121884	Chill (rustig)
-864fde76	Groove (standaard)
-40238fad	Feest
-4c4b9639	Club (heftig)
-58c4acf6	Visualizer
-a4d4ce26	Aangepast
 68a0416e	Langzaam wisselende kleuren
 2ee44588	Uit
 9a137ab5	{0} {1} (standaard {2})
-975db0d4	Kleurwissel op de beat
-24bb482c	Licht op bij elke kick en wisselt naar de volgende kleur aan het begin van een maat of een nieuw deel
-d47d8919	VU-meter
-c9601c4a	Licht vanaf de rand op zover het volume reikt, met een piekpunt dat langzaam zakt
-b9056e5c	Spectrum
-1f55a216	Verdeelt laag tot hoog over de leds, elk oplichtend naar zijn sterkte
-7579942a	Rimpeling
-8f1dc3a2	Bij elke kick verspreidt zich een ring van licht
-5c1949b1	Fonkeling
-88272375	Bij de kick gloeit alles zacht, bij de snare een gebundelde lichtflits, bij de hi-hat fonkelen witte puntjes en bij gitaaraanslagen loopt een gekleurde streep
-fa793be1	Elk onderdeel zijn rol
-e92a2994	Elk onderdeel licht op bij zijn eigen geluid, zoals ventilatoren bij de bas, de videokaart bij de middentonen en het geheugen bij de hoge tonen. Laag, midden en hoog zijn te herkennen aan de kleur. Meerdere ventilatoraansluitingen worden verdeeld over laag, midden en hoog (te wijzigen in de zone-instelling "Geluid om op te reageren")
 5d88da90	Sfeer
-3cada106	Volgens onderdeel
-78733543	Laag (kick, bas)
-23099007	Midden (snare, zang)
-b599c0f6	Hoog (hi-hat)
-34c5e8d2	Hele geluid (volume)
 1e73f52b	Het gebruik varieert tussen {0:F0} en {1:F0}%, maar de waarde staat al meer dan {2:F0} minuten op {3:F1} °C
 f898c734	Geen https-adres: {0}
 9181a7c0	De app is in {0:F0} minuten {1} keer gestopt, dus automatisch herstarten is gestaakt.
@@ -1202,7 +1132,6 @@ cf0c037b	helderheid blijft gelijk (de beat wordt getoond met kleurwissels), kleu
 fb923916	 regenboog (stromend) en ademen worden stilstaande regenboog en vaste kleur (te wijzigen met "Regenboog en ademen ook animeren"), en dezelfde kleur wordt elke 60 seconden opnieuw verstuurd.
 8ed6eae0	Loopt de timing niet gelijk met andere apparaten, stem die dan af met "Eerder oplichten"
 8444c4be	Leds die via de bedrading op de printplaat (I2C) zijn aangesloten, zoals bij geheugen, hebben tijd nodig per verzending; daarom zijn ze automatisch beperkt tot 8 keer per seconde (te wijzigen met "Updates per seconde" rechts). Kleurwissels bij muzieksynchronisatie worden meteen verstuurd, zonder op de vaste update te wachten. Dezelfde kleur wordt elke 60 seconden opnieuw verstuurd
-2a5ce6d5	Automatisch (algemene instelling)
 2e7616aa	Paars
 d624abb5	Blauw
 1740eec3	Lichtblauw
@@ -1218,26 +1147,19 @@ faccb7c6	Vaste kleur (de kleur die bij "Kleur" is gekozen)
 a3ff6ad5	Licht op in de kleur die bij "Kleur & helderheid" is gekozen en de kleuren ernaast aan beide kanten
 b4e8382b	Automatisch (vooruitlopend)
 3084a002	Zodra het tempo van het nummer is gevonden, wordt de volgende beat voorspeld en zonder vertraging opgelicht (aanbevolen)
-90659e1d	Alleen kick
-86ca4d12	Zonder voorspelling; licht alleen op als de basdrum klinkt. Voor nummers met wisselend tempo
-12e78249	Gebruikt geen tempo of beats; licht alleen op naar luidheid
+75a745d2	Zonder voorspelling
+c7a7dc5b	Licht op als de drums echt klinken. Voor nummers met wisselend tempo
+6ed5cdd3	Bepaalt geen tempo; licht alleen op bij de geluiden die klinken
 80f08891	De kleuren van het palet lopen langzaam in elkaar over
 df788b17	De kleur die bij "Kleur" is gekozen, wordt langzaam lichter en donkerder
 680555ce	Blijft oplichten in de kleur die bij "Kleur" is gekozen
 3b1d43a4	Zet de leds uit als het geluid wegvalt
 25525b81	{0} ({1})
-bb1834e5	Je hebt de instellingen hieronder zelf aangepast. Kies je een andere voorinstelling, dan geldt weer de combinatie daarvan
-9df36e7d	De veilige keuze. Pulseert prettig mee met de bas
-4beab2e2	Een levendig effect waarbij bij elke drumslag een ring van licht uitwaaiert
-f6ac23cd	Het heftigste effect, met sterke kleurwissels bij elke beat
-b7e7d574	Verdeelt laag tot hoog over de leds, zodat je het geluid kunt zien
-355fd781	{0}\nEffect: {1} · Sterkte: {2} · Kleuren: {3}
-67f5dc44	\n(Zet je "Flitsen beperken" uit, dan knippert het nog heftiger)
-e3c74af7	Rustig en kalm. De kleuren wisselen langzaam per maat
-8265bcd4	Gematigde reactie. De kleuren wisselen elke 2 tellen
-39194da9	Vlotte reactie. De kleuren wisselen elke tel
-283c2191	Maximale reactie. De kleuren wisselen direct op elke tel en het begin van elke maat wordt benadrukt
-899bfdf5	{0}\nBij keuze: reactie {1:F0} ms · demping {2:F0} ms · contrast {3:F0}% · donkerst {4:F0}%
+117a6ede	Rustig en kalm. Ook de kleuren wisselen langzaam
+21df1593	Licht op met een gematigde reactie
+e87f9f7e	Vlotte reactie. Ook de kleuren wisselen vaak
+5fd666d0	Maximale reactie. Ook de kleuren wisselen snel
+7e6f2b89	{0}\nBij keuze: Zachtheid {1:F0} ms · Punch {2:F0}% · donkerst {3:F0}%
 782c7098	Nu op half tempo
 3da3fc0d	Nu op dubbel tempo
 587c7525	Alles standaardwaarden (die van sterkte "{0}")
@@ -1273,8 +1195,8 @@ cde5d20f	Het opnemen van geluid start zodra "OpenRGB gebruiken" aan staat
 a33ee710	Geluidsopname wordt voorbereid…
 aeb57d02	Wordt getoond bij muzieksynchronisatie via OpenRGB
 6a7d3717	Tempo: niet gebruikt
-d9cb0d66	Licht alleen op naar luidheid
-8d9ab8cc	Licht op op de kick
+1a492d11	Licht alleen op bij de geluiden die klinken
+2281cab5	Licht op met de drums zodra ze klinken
 58c9b655	Tempo gevonden (zekerheid {0:F0}%)
 7ddda7d0	Tempo wordt bepaald…
 12235fc4	Kandidaat {0:F0} BPM (zekerheid {1:F0}%)
@@ -1355,20 +1277,6 @@ f028972c	Kan de webserver niet starten. Probeer een ander poortnummer (details i
 233ed082	 Je kunt het met één knop installeren via "Veiligheid & back-up" in de instellingen.
 5d6faa41	Installatiescherm openen
 f292e9e8	Klik opnieuw als de installatie van PawnIO klaar is.
-302b3d1d	Verbinden met Ollama…
-6b275359	Geen modellen. Haal er een op, bijvoorbeeld met "ollama pull qwen2.5:7b" in PowerShell
-8b713e28	Het opgeslagen model "{0}" is niet gevonden, dus is overgeschakeld naar "{1}"
-5098c728	{0} modellen gevonden
-e234c1c6	Kan geen verbinding maken (draait Ollama?): {0}
-6ea85f7b	Kan de modellenlijst niet lezen: {0}
-7577135d	{0}: {1} ({2})
-490ac71b	[Inhoud die aan de AI wordt doorgegeven]\n\n
-9c8917d5	Kies eerst een model met "Lijst vernieuwen"
-30d9aac4	Te weinig metingen. Gebruik de pc een paar minuten en probeer het opnieuw
-3d4f2c52	Klaar ({0:HH:mm})
-dea2940c	Gestopt
-54fa54cb	Model "{0}" staat niet in Ollama. Kies opnieuw met "Lijst vernieuwen" of voer "ollama pull {1}" uit in PowerShell
-d7dc8672	Fout: {0}
 2ccbef69	Er wordt een koeltest van ongeveer {0} minuten uitgevoerd.\n\n
 502399da	• Tijdens de test werkt de CPU op vol vermogen, dus de ventilatoren worden luid.\n
 c0d1c3f1	• Bereikt de CPU-temperatuur {0:F0} °C, dan stopt de belasting automatisch.\n
@@ -1378,7 +1286,6 @@ e8547f63	Nu {0:F0} °C / max {1:F0} °C
 555758d6	Koeltest klaar: {0}
 8c1ed861	Rapport van de koeltest opslaan
 73ba74aa	Tekst (*.txt)|*.txt
-dab5f292	Beoordeel de resultaten van de laatste koeltest en stel verbeteringen voor de ventilatorinstellingen voor.
 6451d704	Hardwaretoegang: LibreHardwareMonitor + PawnIO\n
 6c7b6a5b	Instellingenbestand: {0}
 1ffe58b3	De temperatuur heeft de grens bereikt
@@ -1397,7 +1304,7 @@ b47a04b8	Melding
 d3ec144f	Virtueel ({0})
 f45a5a37	De gedetecteerde hardware. Met de afbeeldingsknop kun je een afbeelding vervangen, bijvoorbeeld door een eigen foto
 31e94c42	Stel per ventilator het verband tussen temperatuur en toerental in. Wijzigingen worden meteen toegepast en opgeslagen
-b5ccd0c3	Automatische diagnose op basis van de metingen en controle op stof en slijtage van de ventilatoren (AI-advies optioneel)
+e60100f1	Automatische diagnose op basis van de metingen en controle op stof en slijtage van de ventilatoren
 73339fb8	Tot 24 uur aan temperaturen en toerentallen (zonder de tijd dat de app gesloten was; vóór een herstart gemiddelden per minuut)
 389ce2cc	Schatting van stroomkosten en storingsregistraties
 4bd55735	Laat de leds van de pc via OpenRGB oplichten op temperatuur, regenboog, muziek en meer
@@ -1455,7 +1362,6 @@ f64f01ee	Ledeffect
 bc541527	Ledkoppeling
 555e63bb	Uit (regeling loopt door)
 16b197c1	Zet alle leds uit. De koppeling blijft actief, dus de apparaten gaan niet terug naar hun eigen effecten
-08f31115	Effect voor muzieksynchronisatie
 a673c69a	Miniwidget tonen
 df9fa4f9	Afsluiten (terug naar BIOS)
 bb5165cb	Ledkoppeling uitzetten
@@ -1749,17 +1655,6 @@ d74a156a	Regel dezelfde ventilatoren of leds niet in CAM (apparaten op een NZXT-
 f095a744	Dit is geen FanControl-instellingenbestand. Kies een .json in de map Configurations in de map van FanControl.
 f94ca8e1	Zet Aura (verlichting) uit in de instellingen van Armoury Crate, of verwijder Armoury Crate.
 b9b79f98	FanControl ({0})
-1dda0fb4	{0} analyseert… (de eerste keer duurt het laden van het model even; de videokaart is dan zwaar belast, dus het scherm kan wat traag zijn)
-2e1a67a7	  - Heeft {0} curves; de hoogste waarde daarvan wordt gebruikt
-427c4cc1	    Over de gemeten temperaturen ({0:F0}–{1:F0} °C) geeft deze curve {2:F0}–{3:F0}%
-78be23e3	{0}, curve "{1}" ({2}): het maximum van {3:F0} °C laat maar {4:F0} °C tot de richtgrens, dus eerder opschalen. Verschuif de punten onder {5:F0}% {6:F0} °C naar links → {7} (waarde bij de hoogste temperatuur {8:F0}% → {9:F0}%)
-a0e14853	## Door de app berekende voorstellen (verbeteringen alleen hieruit)
-a94350a2	({0} worden door het BIOS of de driver geregeld en kunnen niet met deze app worden gewijzigd. Noem ze niet in voorstellen of opmerkingen)
-bf70c08b	Metingen samenvatten…
-d69c93be	{0}, curve "{1}" ({2}): het maximum van {3:F0} °C laat {4:F0} °C tot de richtgrens, dus het kan stiller. Verschuif de punten onder {5:F0}% {6:F0} °C naar rechts → {7} (waarde bij de hoogste temperatuur {8:F0}% → {9:F0}%)
-e0338723	- Geen (de huidige instellingen zijn prima)
-f1f22e7a	## Ventilatoren die deze app regelt: instellingen en resultaten
-f6280d14	 (richtgrens {0:F0} °C, marge tot het maximum {1:F0} °C)
 1b4c8ef3	Gehoorde nummers onthouden
 33f1fdda	Onthoudt de door de AI gevonden beats per nummer en volgt ze vanaf het begin als dat nummer weer speelt (nummers worden herkend aan een code gemaakt van de titel in Spotify en dergelijke; titels en geluid worden niet opgeslagen)
 5ae7b468	Elke paar seconden controleert de AI (Beat This!) het recente geluid en corrigeert het licht als het het verkeerde tempo of de offbeat volgt. Draait alleen op deze pc en gebruikt een beetje CPU
@@ -1914,13 +1809,6 @@ b6ac496a	Handleiding openen
 44b1af0b	Kan de browser niet openen: {0}
 ce000878	Kan de handleiding niet openen.
 52b3b243	OpenRGB is niet gevonden. Installeer OpenRGB (gratis) en start het (als je "OpenRGB starten als het niet draait" aanzet, start deze app het in Program Files geïnstalleerde OpenRGB).
-94a21ec2	Instrumentverdeling
-8703d0a3	Bij het effect "Elk onderdeel zijn rol": welk geluid of instrument een zone laat oplichten waarvan "Geluid om op te reageren" op "Volgens onderdeel" staat. Geluiden die je per zone hebt gekozen, blijven zoals ze zijn
-876fdd1c	Instrumenten worden uit het geluid afgeleid, dus bij sommige nummers worden ze verward. Snelle geluiden (hi-hats, snares) verschijnen als kleine lichtpuntjes; traag bijwerkende apparaten zoals videokaarten en geheugen tonen alleen de kleur van het instrument dat in elk deel van het nummer opvalt
-5519f7df	Met één kleur kun je instrumenten niet op kleur onderscheiden. Kies het effect "Instrumenten" om ze te tonen met helderheid, plaats en beweging (de kick laat alles oplichten, hi-hats zijn kleine puntjes, de zang bepaalt de totale helderheid enz.)
-1b6f3970	Instrumenten herkennen met AI
-4e43701b	Bij het effect "Elk onderdeel zijn rol": op welk geluid deze zone oplicht. "Volgens onderdeel" volgt "Instrumentverdeling" (bij toonhoogte: ventilatoren de lage tonen, de videokaart de middentonen, geheugen en toetsenborden de hoge tonen). Krijgen meerdere zones op hetzelfde apparaat hetzelfde geluid (zoals ventilatoraansluitingen), dan worden ze om de beurt verdeeld. Je kunt ook één instrument kiezen, zoals kick, snare of zang
-b555c16c	Instrument-AI
 dbb80bf4	Toerental nodig om het doel van {0:F0} °C te halen: {1:F0}% of minder (de meting stopte voortijdig, dus lagere toerentallen zijn niet gemeten)
 da6452ac	Opslag
 bb721e17	Moederbord en overig
@@ -1933,35 +1821,11 @@ bb721e17	Moederbord en overig
 d71badc6	Overschakelen naar een curve op basis van "{0}"
 d0514409	In profiel "{0}" is overgeschakeld naar de standaardcurve op basis van "{1}".
 dc31499c	Virtuele sensor "{0}": de bronsensoren ({1}) kunnen niet worden gelezen, dus wordt alleen met de overige sensoren gerekend.
-a0b3b7dd	Instrumenten
-139d2c30	De kick laat alles oplichten, de snare één kant, hi-hats kleine puntjes, de bas het uiteinde, de zang de totale helderheid en gitaar of toetsen een stromend licht. Zelfs met één kleur (Alleen de gekozen kleur) zie je de instrumenten. Kleine zones en apparaten met een lage verversingssnelheid tonen minder details.
-d3efe37c	Per instrument
-e8d8b63a	Alleen drums
-31b76718	Toonhoogte (laag, midden, hoog)
-ce37ccb7	Elk onderdeel licht op bij zijn eigen instrument: ventilatoren bij de kick, geheugen en toetsenborden bij de hi-hat, de videokaart bij de zang enz. Bij meerdere ventilatoraansluitingen worden ze om de beurt verdeeld over kick, snare, hi-hat en bas
-c7cc18b1	Licht alleen op bij kick, snare en hi-hat. Gitaar en zang laten het niet oplichten
-7b659d5a	Verdeelt op toonhoogte: ventilatoren voor de lage tonen, de videokaart voor de middentonen, geheugen voor de hoge tonen (zoals voorheen)
-c33f330a	Kick
-8b911b1b	Snare
-7ae7bcde	Hi-hat en bekkens
-f5489867	Bas (instrument)
-412c6fd5	Zang en lead
-203562ee	Akkoorden (toetsen, gitaar)
-dac2be1c	Pad en synth
 64270fa4	{0}: de meting stopte voordat het laagste toerental werd bereikt dat het doel haalt, dus er is geen curve gemaakt en de huidige curve blijft ({1})
 d5a051f9	Toerental nodig om {0:F0} °C te halen: {1:F0}% of minder (lagere toerentallen zijn niet gemeten)
 0c8c7106	* Het laagste toerental dat het doel haalt is niet gemeten, dus deze curve wordt niet ingesteld, ook niet als je hem toepast (de huidige curve blijft)
 e2a336cd	Het laagste toerental dat het doel haalt is niet gemeten, dus er is geen curve ingesteld (de huidige curve blijft).
 90a68504	Onder {0:F0}% verandert het toerental nauwelijks (het eigen minimumtoerental van de ventilator).
-f82e6ca4	Reageert op: licht op bij de kick (snare zwakker, tellen zonder drums blijven donker; op de bas als tempo uit staat). De kleur wisselt op de kick aan het begin van een maat en bij een nieuw deel
-ba3eca1b	Reageert op: de lengte volgt het volume en veert op bij kicks en snares
-55d26131	Reageert op: het baseinde licht op bij kicks, de rest tot de hoge tonen met de sterkte van elke toonhoogte (elke toonhoogte heeft een eigen kleur)
-1b304b0e	Reageert op: bij elke kick (basdrum) verschijnt een ring van licht (ook bij harde geluiden zoals explosies). Zodra het tempo gevonden is, licht hij al op vóór terugkerende kicks
-06cc66f6	Reageert op: kick, snare, hi-hat en aanslagen zoals gitaar (zodra het tempo vastligt) lichten elk op een andere manier op
-4a0ca652	Reageert op: alleen het geluid dat per onderdeel (zone) is gekozen: laag, midden, hoog of een instrument
-3d52d090	Reageert op: elk instrument (bij videokaarten en geheugen zwelt het aan op de beat in de kleur van het instrument dat opvalt)
-db443d49	Controleert elke seconde het geluid van de laatste 2 seconden. Kleuren veranderen in een paar seconden en knipperen niet. Bij de paletten "Alleen de gekozen kleur" en "Kleuren dicht bij de gekozen kleur" en bij VU-meter en Elk onderdeel zijn rol veranderen de kleuren niet
-419d7bd1	AI (CED-Tiny) herkent het instrument dat in elk deel van een nummer opvalt (zang, gitaar, piano, koper, synth, strijkers) en verandert de kleuren langzaam (blauw voor zang, goud voor koper, oranje voor gitaar enz.). Met één kleur verandert het in plaats daarvan hoe het effect "Instrumenten" beweegt. Draait alleen op deze PC en gebruikt een beetje CPU en geheugen
 eb06c11b	Videokaart: direct schrijven (hooguit {0} per seconde{1})
 965f43a6	De app schrijft direct naar deze videokaart (via I2C van NVIDIA), niet via OpenRGB. Een zone met één kleur wordt in één keer geschreven, dus dat gaat snel, en de helderheid volgt ook de muziek.
 0ac5666c	Als de leds verschillende kleuren hebben, duurt elke schrijfactie ongeveer 35 ms, dus automatisch wordt hooguit 10 keer per seconde verstuurd (op de beat wordt meteen verstuurd, zonder op de vaste verzending te wachten).
@@ -1979,7 +1843,6 @@ bbdc7d0b	Nu {0:F0} °C / ventilator {1:F0}% / stabiliseert naar verwachting op {
 903dee0e	Opnieuw meten geeft curves die ook in dit seizoen stil en veilig blijven (ca. 30–60 min).
 47437bdc	Gaat langzaam door de kleuren van het palet. Blijft even op één kleur en gaat dan vloeiend over naar de volgende (reageert niet op geluid, knippert niet)
 cb281e71	Regenboog op 1× doet 30 s per ronde (10 s op 3×, 3 s op 10×); ademen op 1× duurt 6 s per ademhaling. Sfeer gaat op 1× elke 8 s naar de volgende kleur
-9409032e	Voor werk of 's nachts. Licht zacht en ingetogen op met de instrumenten
 cba95295	Kleuren voor "Sfeer" gekozen bij een apparaat of zone
 3332ccb8	Grafisch stuurprogramma wordt vervangen (GPU-temperaturen worden niet gelezen)
 c4cc7169	Zeph-Iris stopte tegelijk met een update (herinstallatie) van het grafische stuurprogramma, dus het watchdog-proces heeft het automatisch herstart. De ventilatorregeling gaat verder zodra de wissel van het stuurprogramma klaar is.

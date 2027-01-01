@@ -138,7 +138,7 @@
 ■ アプリのフォルダ（C:\Program Files\Zeph-Iris）にできるもの
   config.json … 設定          backups … 設定の自動バックアップ
   logs        … ログ          data    … 1 分ごとの記録と電力量（最大 180 日）
-  records     … 異常の前後の記録（CSV）    reports … AI の回答
+  records     … 異常の前後の記録（CSV）
   images      … デバイス画面で差し替えた画像
 
 ※ 個人で作ったツールです。ご利用は自己責任でお願いします。

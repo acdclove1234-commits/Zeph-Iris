@@ -1,6 +1,6 @@
 // ==================================================
 // LightingUiTests.cs - ライティング画面が頼りにしている決まりごとのテスト
-//   (プリセット・強さの当て方・表示名・デバイス設定の既定値・テンポの倍率・遅いデバイスの判定・イベントの読み方)
+//   (強さの当て方・表示名・デバイス設定の既定値・テンポの倍率・遅いデバイスの判定・イベントの読み方)
 //   画面そのもの（WPF）はここでは動かせないので、画面が使う Core 側の約束を確かめる
 // Dependencies: .NET 8 (MIT License)
 // See CREDITS.txt for full license details.
@@ -12,33 +12,17 @@ namespace LogicTests;
 
 public static class LightingUiTests
 {
-    /// <summary>プリセットを選ぶと、その名前のまま（「カスタム」にならない）で、使える値だけになる</summary>
-    public static void TestApplyPresetKeepsPresetName()
-    {
-        foreach (var preset in MusicPresets.All)
-        {
-            if (preset == MusicPresets.Custom) continue;
-            var cfg = new RgbConfig();
-            MusicTuning.ApplyPreset(cfg, preset);
-            T.Check(cfg.Music.Preset == preset, $"{preset}: Preset stays {preset}");
-            T.Check(MusicStyles.All.Contains(cfg.MusicStyle), $"{preset}: effect is a known style ({cfg.MusicStyle})");
-            T.Check(Intensities.All.Contains(cfg.Music.Intensity), $"{preset}: intensity known");
-            T.Check(Palettes.All.Contains(cfg.Music.Palette), $"{preset}: palette known");
-        }
-    }
-
-    /// <summary>「強さ」を選ぶと、反応の速さ・滑らかさ・メリハリ・いちばん暗いときがその強さの値になる（プリセット名は変えない）</summary>
+    /// <summary>「強さ」を選ぶと、反応の速さ・滑らかさ・メリハリ・いちばん暗いときがその強さの値になる</summary>
     public static void TestApplyIntensitySetsProfileValues()
     {
         foreach (var id in Intensities.All)
         {
-            var m = new MusicConfig { Preset = MusicPresets.Groove };
+            var m = new MusicConfig();
             MusicTuning.ApplyIntensity(m, id);
             var p = MusicTuning.Profile(id);
             T.Check(m.Intensity == id, $"{id}: Intensity set");
             T.Check(m.ReactionMs == p.ReactionMs && m.SmoothnessMs == p.SmoothnessMs && m.Punch == p.Punch && m.MinBrightness == p.MinBrightness,
                 $"{id}: reaction/smoothness/punch/min brightness follow the profile");
-            T.Check(m.Preset == MusicPresets.Groove, $"{id}: ApplyIntensity itself does not touch Preset (the screen marks Custom)");
             // スライダーの範囲（画面の Minimum〜Maximum）に入っている
             T.Check(m.ReactionMs is >= 0 and <= 40 && m.SmoothnessMs is >= 60 and <= 600 && m.Punch is >= 0 and <= 100 && m.MinBrightness is >= 0 and <= 40,
                 $"{id}: values inside the slider ranges");
@@ -48,18 +32,6 @@ public static class LightingUiTests
     /// <summary>画面・タスクトレイに出す名前と説明が、すべての選択肢にある</summary>
     public static void TestLabelsExistForAllChoices()
     {
-        var labels = new HashSet<string>();
-        foreach (var style in MusicStyles.All)
-        {
-            var (label, description) = MusicTuning.Describe(style);
-            T.Check(label.Length > 0 && label != style, $"{style}: has a Japanese label ({label})");
-            T.Check(description.Length > 0, $"{style}: has a description");
-            // どの音に反応するかを 1 行目に（どの音で光っているのか分からない、という声があった）
-            string follows = MusicTuning.Follows(style);
-            T.Check(follows.Length > 0 && !follows.Contains('\n') && description.StartsWith(follows + "\n"), $"{style}: the description starts with the sound it follows ({follows})");
-            T.Check(labels.Add(label), $"{style}: label is unique");
-        }
-        foreach (var id in MusicPresets.All) T.Check(MusicPresets.Label(id) != id, $"preset {id} has a label");
         foreach (var id in Intensities.All) T.Check(Intensities.Label(id) != id, $"intensity {id} has a label");
         foreach (var id in Palettes.All) T.Check(Palettes.Label(id) != id, $"palette {id} has a label");
         foreach (var id in IdleEffects.All) T.Check(IdleEffects.Label(id) != id, $"idle {id} has a label");
@@ -76,8 +48,8 @@ public static class LightingUiTests
         var cfg = new RgbConfig();
         var got = cfg.SettingsFor("Some Device");
         T.Check(got.Name == "Some Device" && cfg.DeviceSettings.Count == 0, "SettingsFor does not add an entry");
-        cfg.DeviceSettings.Add(new RgbDeviceSettings { Name = "A", Effect = MusicStyles.Ripple, Mirror = true });
-        T.Check(cfg.SettingsFor("A").Effect == MusicStyles.Ripple && cfg.SettingsFor("A").Mirror == true, "SettingsFor finds the saved entry");
+        cfg.DeviceSettings.Add(new RgbDeviceSettings { Name = "A", Effect = MusicStyles.Sparkle, Mirror = true });
+        T.Check(cfg.SettingsFor("A").Effect == MusicStyles.Sparkle && cfg.SettingsFor("A").Mirror == true, "SettingsFor finds the saved entry");
     }
 
     /// <summary>×2・÷2 のボタンは 0.5 / 1 / 2 だけを使う。保存のときの正規化でもその 3 つにそろう</summary>

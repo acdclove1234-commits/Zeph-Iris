@@ -42,7 +42,7 @@ HID#VID_046D&PID_C338&MI_01&Col03#7&170650e5&0&0002#{4d1e55b2}";
         T.Check(!c.Contains("170650e5", StringComparison.Ordinal) && c.Contains("VID_046D&PID_C338", StringComparison.Ordinal), "device instance id hidden, model ids kept");
     }
 
-    /// <summary>設定から、合言葉・通知の宛先・外のサーバーを消す（PC の中の Ollama は残す）</summary>
+    /// <summary>設定から、合言葉・通知の宛先・外のサーバーを消す</summary>
     public static void TestSafeConfig()
     {
         var cfg = new AppConfig();
@@ -56,7 +56,6 @@ HID#VID_046D&PID_C338&MI_01&Col03#7&170650e5&0&0002#{4d1e55b2}";
         T.Check(!json.Contains("zephiris-1234", StringComparison.Ordinal), "ntfy topic removed");
         T.Check(!json.Contains("ntfy.example.org", StringComparison.Ordinal), "external ntfy server removed");
         T.Check(!json.Contains("discord.com", StringComparison.Ordinal), "discord webhook removed");
-        T.Check(json.Contains("localhost:11434", StringComparison.Ordinal), "local Ollama URL kept");
         T.Check(cfg.Web.Token == "abcdefghijklmnop", "the real settings are not changed");
     }
 

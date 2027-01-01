@@ -16,15 +16,7 @@ Beat This!（音楽連動の拍の AI。小さいモデル beat_this_small と�
   Source : https://github.com/CPJKU/beat_this ・ ONNX 変換 https://github.com/danigb/beat-this-rs
   Copyright (c) 2024 Institute of Computational Perception, JKU Linz, Austria / Copyright (c) 2025 danigb
 
-CED-Tiny（音楽連動の楽器の AI。曲の部分ごとに目立つ楽器を聞き分ける。ced-tiny.onnx を exe に埋め込み）
-  License: Apache License 2.0（CED-LICENSE.txt）  Copyright the CED authors (Xiaomi)
-  Source : https://huggingface.co/mispeech/ced-tiny（revision ace276d29dd0bb3f3517b0fa8cf300738c409019）・ https://github.com/RicherMans/CED
-  ※ 改変せずに使用しています（SHA-256 3890f227660be71886ff48633d11a731993e0206db8a486781412c28a0873435）。
-     音の種類の名前（527 個）は同じリポジトリの config.json から。名前は AudioSet のオントロジー（Google Inc.・CC BY-SA 4.0
-     https://creativecommons.org/licenses/by-sa/4.0/ ・ https://github.com/audioset/ontology）のまま。
-  The unmodified CED-Tiny model by Xiaomi (mispeech/ced-tiny, Apache License 2.0) is embedded in Zeph-Iris.exe.
-
-ONNX Runtime 1.31.1（拍の AI と楽器の AI を動かす）
+ONNX Runtime 1.31.1（拍の AI を動かす）
   License: MIT License
   Source : https://github.com/microsoft/onnxruntime
   Copyright (c) Microsoft Corporation
@@ -87,9 +79,6 @@ PawnIO 2.2.0（ファン制御に使うドライバー）
   The Zeph-Iris installer contains the official, unmodified PawnIO installer (PawnIO_setup.exe 2.2.0)
   and runs it only on PCs without PawnIO. PawnIO is licensed under the GPL-2.0-or-later; its source code
   is available at https://github.com/namazso/PawnIO.
-
-Ollama（AI 機能を使う場合のみ・別途インストール）
-  License: MIT License  https://github.com/ollama/ollama
 
 OpenRGB（LED 連携を使う場合のみ・別途インストール）
   License: GPL-2.0  https://gitlab.com/CalcProgrammer1/OpenRGB

@@ -205,7 +205,6 @@ public static class PnyDirectTests
         T.Check(RgbDeviceChannel.MaxFpsFor(viaOpenRgb, settings) == RgbDeviceChannel.GpuMaxFps, "through OpenRGB: still capped");
         var ch = new RgbDeviceChannel(direct, 0);
         T.Check(!ch.SendsEveryFrame(RgbSync.AnimatedPeriod), "direct: no dithering (keeps zones in one colour)");
-        T.Check(EffectCatalog.Resolve(MusicStyles.Meter, EffectCatalog.Auto, direct.IsSlow) == EffectVariant.Meter,
-            "direct: the volume meter is drawn as a meter (not the slow pulse)");
+        T.Check(EffectCatalog.Resolve(direct.IsSlow, direct.IsFlickerProne) == EffectVariant.Sparkle, "direct: the full version of the music effect (not the slow one)");
     }
 }

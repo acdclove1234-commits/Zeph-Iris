@@ -29,10 +29,6 @@ public static class SoundSyncTests
         public readonly List<Rgb> C = new();
         public int[] Prev = Array.Empty<int>(), Dir = Array.Empty<int>(), Flip = Array.Empty<int>();
         public readonly List<double> FlipT = new();
-        /// <summary>コマごとの、波紋がそれまでに出した輪の数（波紋のときだけ。RippleEffect.Spawned）</summary>
-        public readonly List<int> Rings = new();
-        /// <summary>コマごとの、波紋が最後に出した輪の生まれた時刻（音の時刻。波紋のときだけ。RippleEffect.LastT0）</summary>
-        public readonly List<double> RingT0 = new();
         /// <summary>送った時刻（秒）</summary>
         public readonly List<double> SendT = new();
         /// <summary>コマごとの、LED に出ている色の、いちばん強い成分（R・G・B の最大）がいちばん小さい LED の値（0〜1）</summary>
@@ -132,8 +128,6 @@ public static class SoundSyncTests
                 var ch = L.Ch;
                 ch.Prepare(t, Tick, engine.Features, engine.Events, beat, null, false, false);
                 bool drawn = ch.Render();
-                L.Rings.Add(ch.Renderer.CurrentEffect is RippleEffect rp ? rp.Spawned : 0);
-                L.RingT0.Add(ch.Renderer.CurrentEffect is RippleEffect rq ? rq.LastT0 - T0 : double.NaN);
                 if (drawn)
                 {
                     var reason = ch.ShouldSend(t, Tick, true);
@@ -321,7 +315,7 @@ public static class SoundSyncTests
     private static IEnumerable<(string, string, bool)> All(string[] devs, string[]? styles = null, bool rfOff = true)
     {
         foreach (var d in devs)
-            foreach (var s in styles ?? MusicStyles.All)
+            foreach (var s in styles ?? new[] { MusicStyles.Sparkle })
             {
                 yield return (s, d, true);
                 if (rfOff) yield return (s, d, false);
@@ -385,7 +379,7 @@ public static class SoundSyncTests
         g.Pink(-50, 15, 40);
         var steps = new List<double>();
         for (double t = 15.4; t < 39.5; t += 0.6 + 0.35 * r.NextDouble()) { g.Kick(t, 0.3, click: false); steps.Add(t); }
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Ripple, "strip24", true), (MusicStyles.BeatHue, "strip24", true) });
+        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true), (MusicStyles.Sparkle, "strip24", true) });
         double Locked(double a, double b) => Enumerable.Range((int)(a * 60), (int)((b - a) * 60)).Count(i => i < run.Lock.Count && run.Lock[i] != BeatLock.Unlocked) / ((b - a) * 60);
         double music = Locked(8, 15), after = Locked(19, 40);
         int release = Enumerable.Range(15 * 60, run.Lock.Count - 15 * 60).FirstOrDefault(i => run.Lock[i] == BeatLock.Unlocked, run.Lock.Count);
@@ -421,7 +415,7 @@ public static class SoundSyncTests
             for (int k = 0; k < n; k++) { g.Snare(t + k * 0.1, 0.55); g.Kick(t + k * 0.1, 0.35, click: false); }
             t += n * 0.1 + 0.8 + 1.2 * r.NextDouble();
         }
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.BeatHue, "strip24", true), (MusicStyles.BeatHue, "strip24", false) });
+        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true), (MusicStyles.Sparkle, "strip24", false) });
         foreach (var L in run.Lanes)
         {
             int seen = 0;
@@ -442,7 +436,8 @@ public static class SoundSyncTests
     /// <summary>
     /// 拍の AI が、曲が止まったあとも窓に残った前の曲の拍（120 BPM）を返し続ける（本物の AI でもせりふに 10 秒ほど続いた）:
     /// 追跡がロックを外したあと、その古い拍で並びを押しつけない（直す前は、外した直後に AI に合わせて 13 秒ロックし直していた）。
-    /// 曲の間は、AI があっても今までどおりロックする
+    /// 曲の間は、AI があっても今までどおりロックする。AI が拍を返し続ける 30 秒までは、静かな間奏と区別が付かないので保ってよいが、
+    /// AI の拍が止まったらすぐに外す
     /// </summary>
     public static void TestAiDoesNotBringBackTheOldGrid()
     {
@@ -455,13 +450,13 @@ public static class SoundSyncTests
         var grid = g.KickTimes.Where(t => t < 20).Select(t => t + T0).ToList();
         double p = 0.5;
         for (double t = grid[^1] + p; t < T0 + 30; t += p) grid.Add(t);
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.BeatHue, "strip24", true) }, ai: (a, b) => grid.Where(t => t >= a && t <= b).ToList());
+        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true) }, ai: (a, b) => grid.Where(t => t >= a && t <= b).ToList());
         double Locked(double a, double b) => Enumerable.Range((int)(a * 60), (int)((b - a) * 60)).Count(i => i < run.Lock.Count && run.Lock[i] != BeatLock.Unlocked) / ((b - a) * 60);
         int late = run.SteerT.Count(t => t >= 21);
-        T.Info($"steers {string.Join(", ", run.SteerT.Select(t => t.ToString("F1")))}; locked 10-20 s {Locked(10, 20):P0}, 26-45 s {Locked(26, 45):P0}");
+        T.Info($"steers {string.Join(", ", run.SteerT.Select(t => t.ToString("F1")))}; locked 10-20 s {Locked(10, 20):P0}, 36-45 s {Locked(36, 45):P0}");
         T.Check(Locked(10, 20) >= 0.9, $"the tempo locks during the music with the beat AI ({Locked(10, 20):P0})");
         T.Check(late == 0, $"the beat AI does not steer to the old grid after the music stops ({late} steers)");
-        T.Check(Locked(26, 45) <= 0.05, $"dialogue after the music is not lit on the old grid ({Locked(26, 45):P0} locked)");
+        T.Check(Locked(36, 45) <= 0.05, $"dialogue after the music is not lit on the old grid ({Locked(36, 45):P0} locked)");
     }
 
     /// <summary>
@@ -494,7 +489,7 @@ public static class SoundSyncTests
         Dialogue(talk, r, 1, 30, 0.15);
         var music = new SignalGen(48000, 30, seed: 32);
         music.DenseMix(128, 0, 30);
-        string[] styles = { MusicStyles.Meter, MusicStyles.Ripple, MusicStyles.Role, MusicStyles.Spectrum, MusicStyles.BeatHue };
+        string[] styles = { MusicStyles.Sparkle };
         foreach (var (name, g) in new[] { ("dialogue", talk), ("music 128", music) })
             foreach (var inten in new[] { Intensities.Moderate, Intensities.Intense })
             {
@@ -522,8 +517,8 @@ public static class SoundSyncTests
         Rumble(g, r, -24, 2, 16, 230);
         // 風（18〜34 秒）: 400 Hz より下の雑音が、ゆっくり強くなったり弱くなったり
         Rumble(g, r, -28, 18, 34, 400, gustHz: 0.15);
-        string[] small = { MusicStyles.Ripple, MusicStyles.Spectrum, MusicStyles.Meter, MusicStyles.BeatHue };
-        var lanes = All(new[] { "zone4", "led1" }, small).Concat(new[] { (MusicStyles.BeatHue, "strip24", true), (MusicStyles.BeatHue, "strip24", false) });
+        string[] small = { MusicStyles.Sparkle };
+        var lanes = All(new[] { "zone4", "led1" }, small).Concat(new[] { (MusicStyles.Sparkle, "strip24", true), (MusicStyles.Sparkle, "strip24", false) });
         var run = Play(g.Buf, g.Fs, lanes);
         foreach (var L in run.Lanes)
         {
@@ -539,7 +534,7 @@ public static class SoundSyncTests
 
     /// <summary>
     /// せりふだけ（話し声と「パ・タ」の破裂音）: テンポの追跡はロックしない（拍のない音で拍をでっち上げない）。
-    /// パーツごとの役割・楽器で光る・ビートで色替えも、せりふを決まった速さの拍のように光らせない
+    /// パーツごとの役割・きらめき・ビートで色替えも、せりふを決まった速さの拍のように光らせない
     /// （見て分かる光り始めが 1 秒に 2.5 回以下で、間隔がそろっていない: 間隔のばらつき（変動係数）が 0.3 以上）
     /// </summary>
     public static void TestDialogueHasNoFakeTempo()
@@ -548,7 +543,7 @@ public static class SoundSyncTests
         var r = new Random(51);
         g.Pink(-55, 0, 32);
         Dialogue(g, r, 1, 32, 0.15);
-        string[] styles = { MusicStyles.Role, MusicStyles.Ensemble, MusicStyles.BeatHue };
+        string[] styles = { MusicStyles.Sparkle };
         var run = Play(g.Buf, g.Fs, All(new[] { "strip24" }, styles));
         double locked = Enumerable.Range(4 * 60, 28 * 60).Count(i => i < run.Lock.Count && run.Lock[i] != BeatLock.Unlocked) / (28.0 * 60);
         T.Info($"dialogue: locked/coasting {locked:P0}");
@@ -584,7 +579,7 @@ public static class SoundSyncTests
             if (r.NextDouble() < 0.3) { g.Kick(t + 0.03, 0.8); g.White(-20, t, t + 0.3); }
             t += n * 0.09 + 0.5 + 1.1 * r.NextDouble();
         }
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.BeatHue, "strip24", true), (MusicStyles.BeatHue, "strip24", false) });
+        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true), (MusicStyles.Sparkle, "strip24", false) });
         double locked = Enumerable.Range(8 * 60, 32 * 60).Count(i => i < run.Lock.Count && run.Lock[i] != BeatLock.Unlocked) / (32.0 * 60);
         T.Info($"music under dialogue and effects: locked/coasting {locked:P0}");
         T.Check(locked >= 0.85, $"the tempo stays locked on music under dialogue and effects ({locked:P0})");
@@ -606,7 +601,7 @@ public static class SoundSyncTests
         var g = new SignalGen(48000, 20, seed: 42);
         g.Loop(120, 0.5, 20, hats: true);
         var kicks = g.KickTimes.Where(t => t > 4).ToList();
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Ripple, "zone4", true), (MusicStyles.Spectrum, "zone4", true), (MusicStyles.BeatHue, "zone4", true) });
+        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "zone4", true), (MusicStyles.Sparkle, "zone4", true), (MusicStyles.Sparkle, "zone4", true) });
         foreach (var L in run.Lanes)
         {
             double rise = kicks.Select(t =>
@@ -619,9 +614,7 @@ public static class SoundSyncTests
     }
 
     /// <summary>
-    /// せりふだけ（拍のない話し声）: 小さいゾーン（4 個・1 個）の波紋は、強い光り始めが 1 秒に 1.1 回まで
-    /// （以前の波紋は低音のパルスで、話し声の高さの音でも 1 秒に 1.6 回、映画のせりふでは点滅の制限いっぱいまで光っていた）。
-    /// スペクトラムは 95% 点が 0.85 まで（以前は 0.95）。曲なら、同じ小さいゾーンは拍で光る（光り始めの 95% 以上がキックの 0.07 秒以内、キックの 90% 以上で光る）
+    /// せりふだけ（拍のない話し声）: 小さいゾーン（4 個・1 個）は、強い光り始めが 1 秒に 1.1 回まで、明るさの 95% 点が 0.85 まで。曲なら、同じ小さいゾーンは拍で光る（光り始めの 95% 以上がキックの 0.07 秒以内、キックの 90% 以上で光る）
     /// </summary>
     public static void TestSmallZoneDialogueIsCalm()
     {
@@ -629,20 +622,20 @@ public static class SoundSyncTests
         var r = new Random(31);
         g.Pink(-58, 0, 34);
         Dialogue(g, r, 2, 32, 0.15);
-        var styles = new[] { MusicStyles.Ripple, MusicStyles.Spectrum };
+        var styles = new[] { MusicStyles.Sparkle };
         var run = Play(g.Buf, g.Fs, new[] { "zone4", "led1" }.SelectMany(d => styles.Select(s => (s, d, true))).ToList());
         foreach (var L in run.Lanes)
         {
             double strong = StrongStarts(L, 4, 32).Count / 28.0, p95 = P95(L, 4, 32);
             T.Info($"{L.Key,-24} dialogue: strong {strong:F2}/s p95 {p95:F2} visible {Rate(Flashes(L), 4, 32):F2}/s");
-            if (L.Style == MusicStyles.Spectrum) T.Check(p95 <= 0.85, $"{L.Key}: speech does not keep the zone bright (p95 {p95:F2})");
-            else T.Check(strong <= 1.1, $"{L.Key}: speech does not flash the small zone (strong {strong:F2}/s, p95 {p95:F2})");
+            T.Check(p95 <= 0.85, $"{L.Key}: speech does not keep the zone bright (p95 {p95:F2})");
+            T.Check(strong <= 1.1, $"{L.Key}: speech does not flash the small zone (strong {strong:F2}/s, p95 {p95:F2})");
         }
 
         var m = new SignalGen(48000, 20, seed: 43);
         m.Loop(128, 0.5, 20, hats: true);
         var kicks = m.KickTimes.Where(t => t > 4 && t < 19.5).ToList();
-        var music = Play(m.Buf, m.Fs, styles.Where(s => s != MusicStyles.Spectrum).Select(s => (s, "zone4", true)).ToList());
+        var music = Play(m.Buf, m.Fs, styles.Select(s => (s, "zone4", true)).ToList());
         foreach (var L in music.Lanes)
         {
             var fl = Flashes(L).Where(t => t > 4 && t < 19.5).ToList();
@@ -654,33 +647,11 @@ public static class SoundSyncTests
     }
 
     /// <summary>
-    /// 曲が急に止まって無音になった（アプリの切り替えなど）: 波紋は、テンポをつかんだままでも、予測したビートの輪を無音の中で出さない
-    /// （以前は 1.5 秒ほど輪を出し続けた）。曲が戻ったら、最初のキックで 0.1 秒以内に輪を出す。「激しい点滅を抑える」のオン・オフとも
-    /// </summary>
-    public static void TestRippleStopsInSilence()
-    {
-        const double cut = 16, back = 24;
-        var g = new SignalGen(48000, 32, seed: 44);
-        g.Loop(128, 0.5, 32, hats: true);
-        for (int i = (int)(cut * g.Fs); i < (int)(back * g.Fs); i++) g.Buf[i] = 0;
-        var run = Play(g.Buf, g.Fs, new[] { "strip24", "zone4" }.SelectMany(d => new[] { (MusicStyles.Ripple, d, true), (MusicStyles.Ripple, d, false) }).ToList());
-        T.Check(run.Lock[(int)((cut - 0.1) * 60)] == BeatLock.Locked, "the tempo is locked when the music stops");
-        double tk = g.KickTimes.First(t => t >= back);
-        foreach (var L in run.Lanes)
-        {
-            int atGate = L.Rings[(int)((cut + 0.3) * 60)], atEnd = L.Rings[(int)(back * 60) - 1], after = L.Rings[(int)((tk + 0.1) * 60)];
-            T.Info($"{L.Key,-24} rings: {L.Rings[(int)(cut * 60)]} at the cut, {atGate} 0.3 s later, {atEnd} at the end of the silence, {after} 0.1 s after the first kick back");
-            T.Check(atEnd == atGate, $"{L.Key}: no predicted rings in digital silence ({atEnd - atGate} rings)");
-            T.Check(after > atEnd, $"{L.Key}: the first kick after the music comes back spawns a ring within 0.1 s");
-        }
-    }
-
-    /// <summary>
-    /// 5 秒の無音のあと曲が戻った: 楽器で光る（Ensemble）も、戻って最初のキックで 0.1 秒以内に 0.08 以上明るくなる
+    /// 5 秒の無音のあと曲が戻った: きらめき（Sparkle）も、戻って最初のキックで 0.1 秒以内に 0.08 以上明るくなる
     /// （以前は「激しい点滅を抑える」がオンだと、戻った瞬間の見えない光で点滅の枠を使い、最初の拍が弱くなって 0.8 秒遅れた）。
     /// 強い光り始めは 1 秒に 3 回まで
     /// </summary>
-    public static void TestEnsembleRecoversAfterSilence()
+    public static void TestSparkleRecoversAfterSilence()
     {
         const double cut = 14, back = 19;
         var g = new SignalGen(48000, 26, seed: 45);
@@ -689,7 +660,7 @@ public static class SoundSyncTests
         g.PadChord(0.5, 26, new[] { 220.0, 277.2, 329.6 }, amp: 0.06);
         for (int i = (int)(cut * g.Fs); i < (int)(back * g.Fs); i++) g.Buf[i] = 0;
         double tk = g.KickTimes.First(t => t >= back);
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Ensemble, "strip24", true), (MusicStyles.Ensemble, "zone4", true), (MusicStyles.Ensemble, "led1", true) });
+        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true), (MusicStyles.Sparkle, "zone4", true), (MusicStyles.Sparkle, "led1", true) });
         foreach (var L in run.Lanes)
         {
             double first = Flashes(L, 0.08).Where(t => t >= back - 0.02).DefaultIfEmpty(double.NaN).First();
@@ -701,11 +672,9 @@ public static class SoundSyncTests
     }
 
     /// <summary>
-    /// 曲が拍の途中で急に止まった（次の予測の拍は 0.19 秒後。音の入口はまだ開いている）: 波紋は無音の中で輪を出さない
-    /// （直す前は 1 つ出していた。小さいゾーンで 0.8 くらいまで明るくなった）。
-    /// 曲の中の 1 拍分の休み（休みの中の拍は無音、次の拍でキック）では、休みの中の拍で輪を出さず、戻ったキックの拍では、その拍の時刻の輪を出す
-    /// （0.1 秒以内に、拍の時刻から 0.02 秒以内の輪）。
-    /// とても小さな音の曲（キックの間はほとんど無音）でも、波紋は今までどおり拍ごとに輪を出す
+    /// 曲が拍の途中で急に止まった（次の予測の拍は 0.19 秒後。音の入口はまだ開いている）: 無音の中で、予測した拍では光らない。
+    /// 曲の中の 1 拍分の休みでも、休みの中の拍では光らず、戻ったキックではいつもどおり光る。
+    /// とても小さな音の曲（キックの間はほとんど無音）でも、拍ごとに光る
     /// </summary>
     public static void TestNoBeatLightRightAfterAStop()
     {
@@ -715,23 +684,14 @@ public static class SoundSyncTests
         var g = new SignalGen(48000, 30, seed: 49);
         g.Loop(128, 0.5, 30, hats: true);
         for (int i = (int)(cut * g.Fs); i < (int)(back * g.Fs); i++) g.Buf[i] = 0;
-        var lanes = new[] { "strip24", "zone4", "led1" }.SelectMany(d => new[] { (MusicStyles.Ripple, d, true), (MusicStyles.Ripple, d, false) }).ToList();
+        var lanes = new[] { "strip24", "zone4", "led1" }.SelectMany(d => new[] { (MusicStyles.Sparkle, d, true), (MusicStyles.Sparkle, d, false) }).ToList();
         var run = Play(g.Buf, g.Fs, lanes);
         T.Check(run.Lock[(int)((cut - 0.1) * 60)] == BeatLock.Locked, "the tempo is locked when the music stops");
         foreach (var L in run.Lanes)
         {
             double peak = Frames(L, cut + 0.15, back - 0.5).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Max();
-            if (L.Style == MusicStyles.Ripple)
-            {
-                int rings = L.Rings[(int)(back * 60) - 1] - L.Rings[(int)(cut * 60)];
-                T.Info($"{L.Key,-24} after the stop: {rings} rings, brightest {peak:F2}");
-                T.Check(rings == 0, $"{L.Key}: no predicted ring into the silence ({rings} rings)");
-            }
-            else
-            {
-                T.Info($"{L.Key,-24} after the stop: brightest {peak:F2}");
-                T.Check(peak <= 0.35, $"{L.Key}: predicted beats in the silence stay dim ({peak:F2})");
-            }
+            T.Info($"{L.Key,-24} after the stop: brightest {peak:F2}");
+            T.Check(peak <= 0.35, $"{L.Key}: predicted beats in the silence stay dim ({peak:F2})");
         }
 
         // 曲の中の 1 拍分の休み: 20 拍目のキックのあと 0.25 秒から、22 拍目のキックの直前まで無音
@@ -739,37 +699,26 @@ public static class SoundSyncTests
         s.Loop(128, 0.5, 16, hats: true);
         double b20 = Beat(20), b22 = Beat(22);
         for (int i = (int)((b20 + 0.25) * s.Fs); i < (int)Math.Round(b22 * s.Fs); i++) s.Buf[i] = 0;
-        var gap = Play(s.Buf, s.Fs, new[] { (MusicStyles.Ripple, "strip24", true), (MusicStyles.Ripple, "zone4", true) });
+        var gap = Play(s.Buf, s.Fs, new[] { (MusicStyles.Sparkle, "strip24", true), (MusicStyles.Sparkle, "zone4", true) });
         foreach (var L in gap.Lanes)
         {
-            if (L.Style == MusicStyles.Ripple)
-            {
-                int inGap = L.Rings[(int)((b22 - 0.02) * 60)] - L.Rings[(int)((b20 + 0.1) * 60)];
-                int back1 = L.Rings[(int)((b22 + 0.1) * 60)] - L.Rings[(int)((b22 - 0.02) * 60)];
-                double t0 = L.RingT0[(int)((b22 + 0.1) * 60)];
-                T.Info($"{L.Key,-24} one-beat break: {inGap} rings in the break, {back1} on the kick back (ring time {t0 - b22:+0.000;-0.000} s from the beat)");
-                T.Check(inGap == 0, $"{L.Key}: no ring on the silent beat in the break ({inGap})");
-                T.Check(back1 >= 1 && Math.Abs(t0 - b22) <= 0.02, $"{L.Key}: the kick after the break spawns a ring on the beat ({back1} rings, {t0 - b22:+0.000;-0.000} s)");
-            }
-            else
-            {
-                double rise = Frames(L, b22, b22 + 0.15).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Max() -
-                    Frames(L, b22 - 0.1, b22).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Min();
-                T.Info($"{L.Key,-24} one-beat break: rise on the kick back {rise:F2}");
-                T.Check(rise >= 0.4, $"{L.Key}: the kick after the break lights the small zone ({rise:F2})");
-            }
+            double rest = Frames(L, b20 + 0.4, b22 - 0.03).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Max();
+            double rise = Rise(L, b22), usual = Rise(L, Beat(18));
+            T.Info($"{L.Key,-24} one-beat break: brightest in the break {rest:F2}, rise on the kick back {rise:F2} (usual beat {usual:F2})");
+            T.Check(rest <= 0.5 * Peak(L, b22), $"{L.Key}: the silent beat in the break does not flash ({rest:F2})");
+            T.Check(rise >= 0.25, $"{L.Key}: the kick after the break lights the zone again ({rise:F2}, usual {usual:F2})");
         }
 
-        // とても小さな音の曲（キックの間はほとんど無音）でも、波紋は拍ごとに輪を出す（拍の頭が無音でも、すぐ来るキックを待つ）
+        // とても小さな音の曲（キックの間はほとんど無音）でも、拍ごとに光る（拍の頭が無音でも、すぐ来るキックを待つ）
         var q = new SignalGen(48000, 16, seed: 52);
         q.Loop(128, 0.5, 16, hats: true, kickAmp: 0.03);
-        var quiet = Play(q.Buf, q.Fs, new[] { (MusicStyles.Ripple, "strip24", true), (MusicStyles.Ripple, "zone4", true) });
+        var quiet = Play(q.Buf, q.Fs, new[] { (MusicStyles.Sparkle, "strip24", true), (MusicStyles.Sparkle, "zone4", true) });
         foreach (var L in quiet.Lanes)
         {
             var locked = Enumerable.Range(0, 200).Select(k => Beat(k)).Where(t => t > 6 && t < 15 && quiet.Lock[(int)(t * 60)] == BeatLock.Locked).ToList();
-            int rings = L.Rings[(int)(15 * 60)] - L.Rings[(int)(6 * 60)];
-            T.Info($"{L.Key,-24} quiet song: {rings} rings for {locked.Count} locked beats");
-            T.Check(locked.Count >= 10 && rings >= locked.Count - 1, $"{L.Key}: a very quiet song still gets a ring on every beat ({rings} rings, {locked.Count} beats)");
+            int lit = locked.Count(t => Rise(L, t) >= 0.05);
+            T.Info($"{L.Key,-24} quiet song: {lit} of {locked.Count} locked beats lit");
+            T.Check(locked.Count >= 10 && lit >= locked.Count - 1, $"{L.Key}: a very quiet song still lights on every beat ({lit} of {locked.Count})");
         }
     }
 
@@ -787,8 +736,8 @@ public static class SoundSyncTests
         EngineHum(g, r, 1, 20, 0.12);
         double[] squeals = { 6.0, 12.5 };
         foreach (double ts in squeals) Squeal(g, r, ts, 2.0, 0.10);
-        var lanes = new[] { "strip24", "zone4", "led1", "direct", "dram" }.Select(d => (MusicStyles.BeatHue, d, true))
-            .Concat(new[] { (MusicStyles.BeatHue, "strip24", false) }).ToList();
+        var lanes = new[] { "strip24", "zone4", "led1", "direct", "dram" }.Select(d => (MusicStyles.Sparkle, d, true))
+            .Concat(new[] { (MusicStyles.Sparkle, "strip24", false) }).ToList();
         foreach (var inten in new[] { Intensities.Moderate, Intensities.Intense })
         {
             var run = Play(g.Buf, g.Fs, lanes, inten);
@@ -913,7 +862,7 @@ public static class SoundSyncTests
             var g = new SignalGen(48000, 45, seed: 31);
             g.DenseMix(128, 0, 25);
             g.DenseMix(bpm, 25, 45);
-            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.BeatHue, "strip24", true) });
+            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true) });
             int n = run.Lock.Count;
             int release = Enumerable.Range(25 * 60, n - 25 * 60).FirstOrDefault(i => run.Lock[i] == BeatLock.Unlocked, n);
             int relock = Enumerable.Range(release, n - release).FirstOrDefault(i => run.Lock[i] != BeatLock.Unlocked && Math.Abs(run.Bpm[i] / bpm - 1) < 0.03, n);
@@ -946,7 +895,7 @@ public static class SoundSyncTests
         var g = new SignalGen(48000, 40, seed: 32);
         g.DenseMix(84, 0, 40);
         var half = g.KickTimes.Where((_, k) => k % 2 == 0).Select(t => t + T0).ToList();
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.BeatHue, "strip24", true) }, ai: (a, b) => half.Where(t => t >= a && t <= b).ToList());
+        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true) }, ai: (a, b) => half.Where(t => t >= a && t <= b).ToList());
         int from = 10 * 60, n = run.Lock.Count - from;
         var off = Enumerable.Range(from, n).Where(i => run.Lock[i] != BeatLock.Unlocked && Math.Abs(run.Bpm[i] / 84 - 1) >= 0.03).ToList();
         double locked = Enumerable.Range(from, n).Count(i => run.Lock[i] != BeatLock.Unlocked) / (double)n;
@@ -1017,35 +966,38 @@ public static class SoundSyncTests
         var r = new Random(33);
         g.Pink(-50, 0, 46);
         var steps = new List<double>();
-        for (double t = 6; t < 14.4; t += 0.5 + (r.NextDouble() - 0.5) * 0.08) { g.Kick(t, 0.3, click: false); steps.Add(t); }
+        for (double t = 6; t < 13.4; t += 0.5 + (r.NextDouble() - 0.5) * 0.08) { g.Kick(t, 0.3, click: false); steps.Add(t); }
         for (int k = 0; k < 47; k++) { double t = 22 + 0.5 * k + (r.NextDouble() - 0.5) * 0.06; g.Kick(t, 0.3, click: false); steps.Add(t); }
         var times = steps.Select(t => t + T0).ToList();
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Ripple, "strip24", true) }, ai: (a, b) => times.Where(t => t >= a && t <= b).ToList());
+        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true) }, ai: (a, b) => times.Where(t => t >= a && t <= b).ToList());
         double Locked(double a, double b) => Enumerable.Range((int)(a * 60), (int)((b - a) * 60)).Count(i => i < run.Lock.Count && run.Lock[i] != BeatLock.Unlocked) / ((b - a) * 60);
-        T.Info($"steers {string.Join(", ", run.SteerT.Select(t => t.ToString("F1")))}; locked 15.5-22 s {Locked(15.5, 22):P0}, 34-45 s {Locked(34, 45):P0}");
-        T.Check(!run.SteerT.Any(t => t >= 14.4 && t < 22), "no steer to the footstep grid after the footsteps stop");
-        T.Check(Locked(15.5, 22) == 0, $"not locked while only the room tone is heard ({Locked(15.5, 22):P0})");
+        T.Info($"steers {string.Join(", ", run.SteerT.Select(t => t.ToString("F1")))}; locked 14.5-22 s {Locked(14.5, 22):P0}, 34-45 s {Locked(34, 45):P0}");
+        T.Check(!run.SteerT.Any(t => t >= 13.4 && t < 22), "no steer to the footstep grid after the footsteps stop");
+        T.Check(Locked(14.5, 22) == 0, $"not locked while only the room tone is heard ({Locked(14.5, 22):P0})");
         T.Check(Locked(34, 45) >= 0.9, $"the footsteps that go on are followed again ({Locked(34, 45):P0} locked)");
     }
 
     /// <summary>時刻 te の出来事での明るさの上がり（te〜te + 0.15 秒のいちばん明るい値 − te の前 0.1 秒のいちばん暗い値）</summary>
+    /// <summary>時刻 te から 0.15 秒の間の、いちばん明るいとき（止まっているときの光から始まる音は、上がり幅ではなくこれで見る）</summary>
+    private static double Peak(Lane l, double te) => Frames(l, te, te + 0.15).Select(i => (double)l.A[i][0]).DefaultIfEmpty(0).Max();
+
     private static double Rise(Lane l, double te) =>
         Frames(l, te, te + 0.15).Select(i => (double)l.A[i][0]).DefaultIfEmpty(0).Max() -
         Frames(l, te - 0.1, te).Select(i => (double)l.A[i][0]).DefaultIfEmpty(0).Min();
 
     /// <summary>
-    /// 6 秒ほとんど無音（−66 dBFS）のあとの、大きなドン（爆発）: 楽器で光る（Ensemble）も、0.15 秒の間にはっきり明るくなる
+    /// 6 秒ほとんど無音（−66 dBFS）のあとの、大きなドン（爆発）: きらめき（Sparkle）も、0.15 秒の間にはっきり明るくなる
     /// （速いデバイス 0.2 以上・直接書き込むグラボ 0.1 以上。強い光り始めは 1 秒に 3 回まで）。
     /// 直す前は、キックの全体の光が止まっているときの光（ムードの灯り）と同じくらいで、上がりは 0.00〜0.02 だった（暗くなることもあった）
     /// </summary>
-    public static void TestEnsembleFirstHitAfterSilenceIsSeen()
+    public static void TestSparkleFirstHitAfterSilenceIsSeen()
     {
         var g = new SignalGen(48000, 14, seed: 47);
         var r = new Random(47);
         g.Pink(-66, 0, 14);
         g.Loop(120, 0.5, 4, hats: true, snare: true);
         Explosion(g, r, 10, 0.9);
-        var run = Play(g.Buf, g.Fs, All(new[] { "strip24", "zone4", "led1", "direct" }, new[] { MusicStyles.Ensemble }));
+        var run = Play(g.Buf, g.Fs, All(new[] { "strip24", "zone4", "led1", "direct" }, new[] { MusicStyles.Sparkle }));
         foreach (var L in run.Lanes)
         {
             double rise = Rise(L, 10);
@@ -1059,8 +1011,8 @@ public static class SoundSyncTests
 
     /// <summary>
     /// 消えていく音のあとに 5 秒の無音、そのあと大きなドン（爆発）: 盛り上がり（SectionMeter）は測り直して 1 から始まるので、
-    /// きらめき・波紋も 0.15 秒の間にはっきり明るくなる（きらめき 0.3 以上・小さいゾーンの波紋 0.5 以上）。
-    /// 直す前は、前の音の消えぎわの値（ほぼ 0）を持ち越して「静かな部分」として弱く始まり、上がりはきらめき 0.09・波紋 0.35 だった。
+    /// 0.15 秒の間にはっきり明るくなる（0.35 以上。止まっているときの光からの上がり幅）。
+    /// 直す前は、前の音の消えぎわの値（ほぼ 0）を持ち越して「静かな部分」として弱く始まった。
     /// 1.5 秒の無音なら、今までどおり止まった値のまま（曲の中の短い切れ目で変わらない）
     /// </summary>
     public static void TestSectionStartsFullAfterSilence()
@@ -1096,13 +1048,12 @@ public static class SoundSyncTests
             g.Buf[i] += (float)(0.5 * Math.Exp(-t / 0.5) * Math.Sin(2 * Math.PI * 110 * t));
         }
         Explosion(g, r, 11, 0.9);
-        var run = Play(g.Buf, g.Fs, All(new[] { "strip24", "zone4", "led1" }, new[] { MusicStyles.Sparkle })
-            .Concat(All(new[] { "zone4", "led1" }, new[] { MusicStyles.Ripple })));
+        var run = Play(g.Buf, g.Fs, All(new[] { "strip24", "zone4", "led1" }, new[] { MusicStyles.Sparkle }));
         foreach (var L in run.Lanes)
         {
             double rise = Rise(L, 11);
             T.Info($"{L.Key,-24} rise in 0.15 s {rise:F2}");
-            double need = L.Style == MusicStyles.Ripple ? 0.5 : 0.3;
+            double need = 0.35;
             T.Check(rise >= need, $"{L.Key}: a big hit after silence is seen fully (rise {rise:F2}, needs {need:F2})");
         }
     }
@@ -1119,7 +1070,7 @@ public static class SoundSyncTests
         RgbDeviceChannel Make()
         {
             var dev = DeviceOf("strip24");
-            var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = MusicStyles.BeatHue, Brightness = 100 };
+            var cfg = new RgbConfig { Mode = RgbModes.Music, MusicStyle = MusicStyles.Sparkle, Brightness = 100 };
             var ch = new RgbDeviceChannel(dev, T0) { SharedColor = new SharedColor() };
             ch.Configure(cfg, MusicTuning.Resolve(cfg), new RgbDeviceSettings { Name = dev.Name }, false);
             return ch;
@@ -1215,8 +1166,8 @@ public static class SoundSyncTests
 
     /// <summary>
     /// 静かな環境音（−55 dBFS）の中の 1 発ずつの銃声（0・−12・−24 dB をくり返す。1.5 秒おき。最初は 5 秒の無音のあと）: 小さな銃声は小さく光る。
-    /// −24 dB の銃声での明るさの上がりは、0 dB の銃声とくらべて、音量メーター 4 個のゾーン 0.7 倍以下・スペクトラム 4 個のゾーン 0.8 倍以下・
-    /// ビートで色替え 24 個のテープ 0.7 倍以下・直接書き込むグラボのパーツごとの役割 0.8 倍以下。無音のあとの最初の銃声は、音量メーター・スペクトラムの 4 個のゾーンで 0.85 以上（控えめでは、あとの 0 dB の銃声の 0.85 倍以上）まで光る。
+    /// −24 dB の銃声での明るさの上がりは、0 dB の銃声の 0.7 倍以下。無音のあとの最初の銃声も、4 個のゾーンで、あとの 0 dB の銃声の 0.65 倍以上
+    /// （止まっているときの光からの上がり幅なので、少し小さい）。
     /// 「激しい点滅を抑える」がオンなら、強い点滅は 1 秒に 3 回まで。強さの設定 4 つとも見る。
     /// 直す前は、自動の音量調整が 0.3 秒で大きな音に追いつくので、どの大きさの銃声もほぼ同じ明るさだった（音量メーター 0.94〜0.98）
     /// </summary>
@@ -1235,10 +1186,9 @@ public static class SoundSyncTests
         }
         var lanes = new[]
         {
-            (MusicStyles.Meter, "zone4", true), (MusicStyles.Meter, "zone4", false),
-            (MusicStyles.Spectrum, "zone4", true), (MusicStyles.Spectrum, "zone4", false),
-            (MusicStyles.BeatHue, "strip24", true), (MusicStyles.BeatHue, "strip24", false),
-            (MusicStyles.Role, "direct", true), (MusicStyles.Role, "direct", false),
+            (MusicStyles.Sparkle, "zone4", true), (MusicStyles.Sparkle, "zone4", false),
+            (MusicStyles.Sparkle, "strip24", true), (MusicStyles.Sparkle, "strip24", false),
+            (MusicStyles.Sparkle, "direct", true), (MusicStyles.Sparkle, "direct", false),
         };
         foreach (var inten in Intensities.All)
         {
@@ -1247,11 +1197,11 @@ public static class SoundSyncTests
             {
                 double At(double db) => shots.Skip(1).Where(s => s.Db == db).Select(s => Rise(L, s.T)).Average();
                 double loud = At(0), mid = At(-12), quiet = At(-24), first = Rise(L, shots[0].T);
-                double limit = L.Style == MusicStyles.Meter || L.Style == MusicStyles.BeatHue ? 0.7 : 0.8;
-                T.Info($"{inten,-8} {L.Key,-24} rise 0/-12/-24 dB {loud:F2}/{mid:F2}/{quiet:F2}, first shot {first:F2}");
+                const double limit = 0.7;
+                T.Info($"{inten,-8} {L.Key,-24} rise 0/-12/-24 dB {loud:F2}/{mid:F2}/{quiet:F2}, first shot {first:F2} peak {Peak(L, shots[0].T):F2}");
                 T.Check(quiet <= limit * loud, $"{inten} {L.Key}: a -24 dB shot looks weaker than a 0 dB shot ({quiet:F2} <= {limit} x {loud:F2})");
                 if (L.Dev == "zone4")
-                    T.Check(first >= 0.85 * loud && (inten == Intensities.Subtle || first >= 0.85), $"{inten} {L.Key}: the first shot after silence still lights up fully ({first:F2}, later 0 dB shots {loud:F2})");
+                    T.Check(first >= 0.65 * loud, $"{inten} {L.Key}: the first shot after silence still lights up fully ({first:F2}, later 0 dB shots {loud:F2})");
                 if (L.Rf)
                 {
                     int m = StrongMax(L, 4, 21);
@@ -1280,7 +1230,7 @@ public static class SoundSyncTests
             Explosion(g, r, t + d, 0.9);
             booms.Add(t + d);
         }
-        string[] styles = { MusicStyles.BeatHue, MusicStyles.Ensemble };
+        string[] styles = { MusicStyles.Sparkle };
         foreach (var inten in Intensities.All)
         {
             var run = Play(g.Buf, g.Fs, All(new[] { "strip24" }, styles), inten);
@@ -1291,7 +1241,7 @@ public static class SoundSyncTests
                 double rOn = booms.Select(t => Rise(on, t)).Average(), rOff = booms.Select(t => Rise(off, t)).Average();
                 int m = StrongMax(on, 2, 21);
                 T.Info($"{inten,-8} {style,-9} explosion rise RF on {rOn:F2} / off {rOff:F2}, strong {m}/s");
-                if (style == MusicStyles.BeatHue)
+                if (style == MusicStyles.Sparkle)
                     T.Check(rOn >= 0.18 && Math.Abs(rOn - rOff) <= 0.03, $"{inten} {style}: the explosion after a small shot lights up with RF on ({rOn:F2}, off {rOff:F2})");
                 else
                     T.Check(rOn >= 0.8 * rOff, $"{inten} {style}: the explosion after a small shot is not weakened by RF ({rOn:F2} >= 0.8 x {rOff:F2})");
@@ -1378,11 +1328,11 @@ public static class SoundSyncTests
         const int Fs = 48000;
         var buf = new float[14 * Fs];
         Buzz(buf, Fs, 1, 13, 0.25, 48, 0.15, 0.004, 8);
-        string[] styles = { MusicStyles.Meter, MusicStyles.Sparkle, MusicStyles.Role };
+        string[] styles = { MusicStyles.Sparkle };
         foreach (var inten in Intensities.All)
         {
             bool strong = inten is Intensities.High or Intensities.Intense;
-            var run = Play(buf, Fs, All(Fast, strong ? new[] { MusicStyles.Meter } : styles), inten);
+            var run = Play(buf, Fs, All(Fast, strong ? new[] { MusicStyles.Sparkle } : styles), inten);
             foreach (var L in run.Lanes)
             {
                 double fl = Rate(Flashes(L), 3, 13);
@@ -1498,115 +1448,6 @@ public static class SoundSyncTests
         return vx <= 1e-12 || vy <= 1e-12 ? 0 : (sxy - sx * sy / c) / Math.Sqrt(vx * vy);
     }
 
-    /// <summary>
-    /// 曲では、スペクトラムの小さいゾーン（4 個・1 個）も 6.15.10 と同じくらい明るく光る: 明るさの 95% 点が 0.95 以上、平均が 0.38 以上、
-    /// 音の大きさと明るさの相関が 0.3 以上（大きい音ほど明るい）。直す前は、明るさを 3 つの帯の平均で決めていたので、95% 点が 0.70 で止まり、
-    /// 相関も 0.29 だった（6.15.10 の 95% 点は 0.99）
-    /// </summary>
-    public static void TestSmallZoneSpectrumKeepsMusicPeaks()
-    {
-        var g = SongWithQuietPart(51);
-        var run = Play(g.Buf, g.Fs, new[] { "zone4", "led1" }.SelectMany(d => new[] { (MusicStyles.Spectrum, d, true), (MusicStyles.Spectrum, d, false) }).ToList());
-        // 音の大きさ（前後 0.25 秒の 2 乗平均、dB）と、0.5 秒でならした明るさの相関
-        int n = run.Lanes[0].A.Count;
-        var db = new double[n];
-        for (int i = 0; i < n; i++)
-        {
-            int a = Math.Max(0, (int)((i * Tick - 0.25) * g.Fs)), b = Math.Min(g.Buf.Length, (int)((i * Tick + 0.25) * g.Fs));
-            double s2 = 0;
-            for (int j = a; j < b; j++) s2 += g.Buf[j] * (double)g.Buf[j];
-            db[i] = 10 * Math.Log10(Math.Max(1e-12, s2 / Math.Max(1, b - a)));
-        }
-        foreach (var L in run.Lanes)
-        {
-            var sm = new double[n];
-            double acc = 0;
-            for (int i = 0; i < n; i++) { acc += L.A[i][0]; if (i >= 30) acc -= L.A[i - 30][0]; sm[i] = acc / Math.Min(i + 1, 30); }
-            double corr = Corr(sm, db, 6 * 60, 23 * 60);
-            double p95 = P95(L, 6, 12), mean = Mean(L, 6, 12), quiet = Mean(L, 13, 17), loud = Mean(L, 18.5, 23.5);
-            T.Info($"{L.Key,-24} music p95 {p95:F2} mean {mean:F2}, quiet part {quiet:F2} vs loud {loud:F2}, loudness corr {corr:F2}");
-            T.Check(p95 >= 0.95 && mean >= 0.38, $"{L.Key}: music lights the small zone as brightly as 6.15.10 (p95 {p95:F2}, mean {mean:F2})");
-            T.Check(corr >= 0.3, $"{L.Key}: louder parts of the song are brighter (corr {corr:F2})");
-        }
-    }
-
-    /// <summary>
-    /// 予告編: 大きな打つ音のあと、打つ音のない続く音（ライザー: 中音・高音だけの雑音と上がっていく音、4 秒で −40 → −14 dB）。
-    /// スペクトラムの小さいゾーンは、だんだん明るくなる（95% 点が 0.25 以上、最後の 1 秒の平均が最初の 1 秒の 2 倍以上）。
-    /// 直す前は、明るさを 3 つの帯の平均で決めていたので、上がりきっても暗いままだった（95% 点 0.11）
-    /// </summary>
-    public static void TestSmallZoneSpectrumRiserBrightens()
-    {
-        var g = new SignalGen(48000, 11, seed: 52);
-        var r = new Random(52);
-        g.Pink(-62, 0, 11);
-        foreach (double t in new[] { 0.5, 1.7, 2.4, 3.3 }) { g.Kick(t, 0.7); g.White(-20, t, t + 0.3); }
-        double hp = 0, prev = 0, ph = 0;
-        int a = 5 * g.Fs, b = 9 * g.Fs;
-        for (int i = a; i < b; i++)
-        {
-            double u = (i - a) / (double)(b - a);
-            double amp = Math.Pow(10, (-40 + 26 * u) / 20) * 1.41;
-            double w = r.NextDouble() * 2 - 1;
-            hp = 0.9 * (hp + w - prev);   // 1 次の高い音を通すフィルター（およそ 800 Hz 以上）
-            prev = w;
-            ph += 2 * Math.PI * (1500 + 2500 * u) / g.Fs;
-            g.Buf[i] += (float)(amp * (0.6 * hp + 0.5 * Math.Sin(ph)));
-        }
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Spectrum, "zone4", true), (MusicStyles.Spectrum, "led1", true), (MusicStyles.Spectrum, "zone4", false) });
-        foreach (var L in run.Lanes)
-        {
-            double p95 = P95(L, 5, 9), first = Mean(L, 5, 6), last = Mean(L, 8, 9);
-            T.Info($"{L.Key,-24} riser p95 {p95:F2}, first second {first:F2}, last second {last:F2}");
-            T.Check(p95 >= 0.25 && last >= 2 * first, $"{L.Key}: a rising sound brightens the small zone (p95 {p95:F2}, {first:F2} -> {last:F2})");
-        }
-    }
-
-    /// <summary>
-    /// 部屋の音（−50 dBFS）の上の、1 秒に 1 回の短い電子音（880 Hz・0.15 秒。試合開始のカウントダウン）: スペクトラムの小さいゾーンと
-    /// 遅いデバイス（直接書き込むグラボ・メモリ・明るさが一定のグラボ）は、電子音のときだけ光る。電子音のない間の光り始め（明るさが一定の
-    /// グラボは色の変化）は 1 秒に 0.3 回まで、小さいゾーンのちらつきは 1.0 まで、電子音では小さいゾーンが 0.3 以上明るくなる。
-    /// 直す前は、電子音の間の部屋の音の小さなゆらぎでも同じくらい光っていた（電子音のない光り始めが 1 秒に 1.3〜2.2 回、ちらつき 1.9）
-    /// </summary>
-    public static void TestSmallZoneBeepsOverRoomToneAreCalm()
-    {
-        var g = new SignalGen(48000, 16, seed: 53);
-        g.Pink(-50, 0, 16);
-        var beeps = Enumerable.Range(0, 10).Select(k => 3.0 + k).ToList();
-        foreach (double t in beeps) g.Tone(880, 0.3, t, t + 0.15);
-        var devs = new[] { "zone4", "led1", "direct", "dram", "gpu" };
-        var run = Play(g.Buf, g.Fs, devs.SelectMany(d => new[] { (MusicStyles.Spectrum, d, true), (MusicStyles.Spectrum, d, false) }).ToList());
-        bool NearBeep(double t) => beeps.Any(b => t >= b - 0.05 && t <= b + 0.35);
-        // 色は、電子音のあと元の色へ戻るのに少しかかる
-        bool NearBeepColour(double t) => beeps.Any(b => t >= b - 0.05 && t <= b + 0.6);
-        foreach (var L in run.Lanes)
-        {
-            double from = 3.5, to = 13;
-            double orphan = Rate(Flashes(L).Where(t => !NearBeep(t)).ToList(), from, to);
-            // 色の変化: 0.25 秒前と比べて、明るさをそろえた色が 0.3 以上変わった始まり（0.25 秒以上あける）
-            var col = new List<double>();
-            for (int i = 15; i < L.C.Count; i++)
-            {
-                Rgb c0 = L.C[i - 15], c1 = L.C[i];
-                double m0 = Math.Max(c0.R, Math.Max(c0.G, c0.B)), m1 = Math.Max(c1.R, Math.Max(c1.G, c1.B));
-                if (m0 < 13 || m1 < 13) continue;
-                double d = Math.Abs(c1.R / m1 - c0.R / m0) + Math.Abs(c1.G / m1 - c0.G / m0) + Math.Abs(c1.B / m1 - c0.B / m0);
-                if (d >= 0.3 && (col.Count == 0 || i / 60.0 - col[^1] > 0.25)) col.Add(i / 60.0);
-            }
-            double colOrphan = Rate(col.Where(t => !NearBeepColour(t)).ToList(), from, to);
-            int leds = DeviceOf(L.Dev).LedCount;
-            double jit = Jit(L, leds, from, to);
-            double resp = beeps.Where(b => b > 3.5).Select(b =>
-                Frames(L, b, b + 0.2).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Max() -
-                Frames(L, b - 0.15, b).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Min()).Average();
-            T.Info($"{L.Key,-24} beeps over room tone: flashes without a beep {orphan:F2}/s, colour moves without a beep {colOrphan:F2}/s, jitter {jit:F2}, beep rise {resp:F2}");
-            // 明るさが一定のグラボは、色だけが変わる（ほかのデバイスは、電子音の色からゆっくり戻るのも色の変化に数えてしまうので、明るさで見る）
-            T.Check(orphan <= 0.3 && (L.Dev != "gpu" || colOrphan <= 0.3), $"{L.Key}: room tone between beeps does not light the device ({orphan:F2}/s, colour {colOrphan:F2}/s)");
-            if (L.Dev is "zone4" or "led1")
-                T.Check(jit <= 1.0 && resp >= 0.3, $"{L.Key}: no flicker between beeps, and each beep still lights the zone (jitter {jit:F2}, rise {resp:F2})");
-        }
-    }
-
     // ===== テンポの追跡: シンコペーションの曲・曲のあとの話し声・ジングル・大声
 
     private static readonly double[] BandBass = { 55, 55, 65.4, 49 };
@@ -1710,9 +1551,9 @@ public static class SoundSyncTests
     /// </summary>
     public static void TestSyncopatedSongKeepsTheLock()
     {
-        var dnb = Play(DrumAndBass174().Buf, 48000, new[] { (MusicStyles.BeatHue, "strip24", true) });
+        var dnb = Play(DrumAndBass174().Buf, 48000, new[] { (MusicStyles.Sparkle, "strip24", true) });
         double d = LockedShare(dnb, 8, 43);
-        var live = Play(LiveBand120(24).Buf, 48000, new[] { (MusicStyles.BeatHue, "strip24", true) });
+        var live = Play(LiveBand120(24).Buf, 48000, new[] { (MusicStyles.Sparkle, "strip24", true) });
         double l = LockedShare(live, 8, 45);
         T.Info($"locked/coasting: drum & bass 174 {d:P0}, live 120 (24 s drift) {l:P0}");
         T.Check(d >= 0.98, $"drum & bass 174 keeps the lock through the song ({d:P0})");
@@ -1743,7 +1584,7 @@ public static class SoundSyncTests
             double gmus = t < 12 ? 1 : t < 14 ? Math.Pow(10, -40 * (t - 12) / 2 / 20) : 0;
             buf[i] = (float)Math.Clamp(gm.Buf[i] * gmus + gb.Buf[i] * Math.Pow(10, -18 / 20.0) + gs.Buf[i], -1, 1);
         }
-        var run = Play(buf, fs, new[] { (MusicStyles.BeatHue, "strip24", true), (MusicStyles.Ripple, "strip24", true) });
+        var run = Play(buf, fs, new[] { (MusicStyles.Sparkle, "strip24", true), (MusicStyles.Sparkle, "strip24", true) });
         int n = run.Lock.Count;
         int release = Enumerable.Range(13 * 60, n - 13 * 60).FirstOrDefault(i => run.Lock[i] == BeatLock.Unlocked, n);
         int relock = Enumerable.Range(25 * 60, n - 25 * 60).FirstOrDefault(i => run.Lock[i] != BeatLock.Unlocked, n);
@@ -1755,7 +1596,7 @@ public static class SoundSyncTests
         T.Check(introLock >= 0.95, $"the intro music is locked ({introLock:P0})");
         T.Check(release / 60.0 <= 15.6, $"the lock is let go soon after the music fades out ({release / 60.0:F2} s)");
         T.Check(relock / 60.0 <= 28.2, $"the music returning under the talk is locked within 4 s ({relock / 60.0:F2} s)");
-        foreach (var L in run.Lanes.Where(l => l.Style == MusicStyles.BeatHue))
+        foreach (var L in run.Lanes.Where(l => l.Style == MusicStyles.Sparkle))
         {
             int stale = Flashes(L).Count(t => t >= 14.3 && t < 18 && old.Any(b => Math.Abs(t - b) <= 0.04));
             T.Info($"{L.Key,-24} flashes on the old beat over the talk: {stale}");
@@ -1790,7 +1631,7 @@ public static class SoundSyncTests
             for (double t = end; t < end + 1.5; t += 0.05) g.White(-17 - 26 * (t - end) / 1.5, t, t + 0.05);
             g.BrassTone(end, end + 1.2, new[] { 784.0 }, 1.2, 0.17);
             Talk(g, rng, end + 0.8, 22, 0.12);
-            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Ripple, "strip24", true) });
+            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true) });
             double after = LockedShare(run, end + 1.1, 21.5), later = LockedShare(run, end + 2.2, 21.5);
             T.Info($"seed {seed}: locked/coasting during the jingle {LockedShare(run, t0, end + 0.3):P0}, after the jingle {after:P1}, from 2.2 s after the last kick {later:P1}");
             T.Check(after <= 0.1 && later <= 0.005, $"seed {seed}: no beat is kept over the talk after the jingle ({after:P1}, {later:P1})");
@@ -1883,7 +1724,7 @@ public static class SoundSyncTests
             var g = new SignalGen(48000, 24, seed: seed);
             g.Pink(-55, 0, 24);
             Argument(g.Buf, g.Fs, new Random(seed), 1, 23, 0.75);
-            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.BeatHue, "strip24", true) });
+            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "strip24", true) });
             double sec = LockedShare(run, 2, 23) * 21;
             total += sec;
             T.Info($"seed {seed}: locked/coasting {sec:F2} s");
@@ -1896,7 +1737,7 @@ public static class SoundSyncTests
         gm.Pink(-55, 0, 32);
         gm.DenseMix(120, 0, 9);
         Talk(gm, new Random(77), 9.3, 31, 0.3);
-        var ai = Play(gm.Buf, gm.Fs, new[] { (MusicStyles.BeatHue, "strip24", true) },
+        var ai = Play(gm.Buf, gm.Fs, new[] { (MusicStyles.Sparkle, "strip24", true) },
             ai: (a, b) => Enumerable.Range(0, 80).Select(k => T0 + 0.2 + k * 60 / 123.0).Where(t => t >= a && t <= b).ToList());
         double music = LockedShare(ai, 6, 9), talk = LockedShare(ai, 10, 30);
         T.Info($"music then talk with an AI grid on the voices: locked during the music {music:P0}, during the talk {talk:P0}, steers at {string.Join(", ", ai.SteerT.Select(t => t.ToString("F1")))}");
@@ -1940,127 +1781,13 @@ public static class SoundSyncTests
         Frames(l, t - 0.15, t).Select(i => (double)l.A[i][0]).DefaultIfEmpty(0).Min();
 
     /// <summary>
-    /// 大きな音（0 dB の「ドン」）のすぐあとの静かな曲（低い音と高い音を 0.6 秒ごとに交互。−24・−30・−36 dBFS くらい）でも、
-    /// スペクトラムの明るさを一定にするグラボ・メモリは、音ごとに色が変わる（16 音のうち 14 音以上、最初の 6 音のうち 5 音以上。
-    /// 0.5 秒以内に明るさをそろえた色が 0.3 以上変わる）。
-    /// 直す前は、直近の大きな音より 18〜26 dB 小さい音を部屋の音とみなして、グラボの色を止めていた（−36 dBFS で 5 音だけ）
-    /// </summary>
-    public static void TestSpectrumFollowsQuietNotesAfterAHit()
-    {
-        foreach (double amp in new[] { 0.06, 0.03, 0.015 })
-        {
-            var g = new SignalGen(48000, 16, seed: 77);
-            g.Pink(-60, 0, 16);
-            g.Kick(4.0, 0.95);
-            g.Pink(-8, 4.0, 4.25);
-            var notes = new List<double>();
-            for (int k = 0; 4.5 + k * 0.6 < 14; k++)
-            {
-                double t = 4.5 + k * 0.6;
-                notes.Add(t);
-                if (k % 2 == 0) { g.Tone(82.4, amp, t, t + 0.55); g.Tone(164.8, amp * 0.4, t, t + 0.55); }
-                else { g.Tone(3520, amp, t, t + 0.55); g.Tone(1760, amp * 0.5, t, t + 0.55); }
-            }
-            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Spectrum, "gpu", true), (MusicStyles.Spectrum, "gpu", false), (MusicStyles.Spectrum, "dram", true) });
-            foreach (var L in run.Lanes)
-            {
-                int follow = 0, early = 0;
-                for (int k = 0; k < notes.Count; k++)
-                {
-                    double t = notes[k];
-                    int i0 = (int)Math.Round((t - 0.02) * 60), i1 = Math.Min(L.C.Count - 1, (int)Math.Round((t + 0.5) * 60));
-                    Rgb c0 = L.C[i0];
-                    double best = 0;
-                    for (int i = i0; i <= i1; i++)
-                    {
-                        Rgb c1 = L.C[i];
-                        double m0 = Math.Max(c0.R, Math.Max(c0.G, c0.B)), m1 = Math.Max(c1.R, Math.Max(c1.G, c1.B));
-                        if (m0 < 3 || m1 < 3) continue;
-                        best = Math.Max(best, Math.Abs(c1.R / m1 - c0.R / m0) + Math.Abs(c1.G / m1 - c0.G / m0) + Math.Abs(c1.B / m1 - c0.B / m0));
-                    }
-                    if (best < 0.3) continue;
-                    follow++;
-                    if (k < 6) early++;
-                }
-                T.Info($"{L.Key,-24} notes at amp {amp}: colour follows {follow} of {notes.Count} (first 6: {early})");
-                T.Check(follow >= 14 && early >= 5, $"{L.Key}: quiet notes after a big hit still change the colour (amp {amp}: {follow} of {notes.Count}, first 6: {early})");
-            }
-        }
-    }
-
-    /// <summary>
-    /// 曲で、小さいゾーン（4 個・1 個）の波紋は強さの設定に合う（6.15.10 と同じく、「ふつう」以上は拍で明るさいっぱい、
-    /// 「控えめ」はそれより暗い）、拍の間は暗くなる: 128 BPM のキックとベースの曲で、「ふつう」「強め」「激しい」の 95% 点が 0.95 以上・
-    /// 95% 点 − 5% 点が 0.8 以上、「控えめ」の 95% 点が「激しい」より小さい。
-    /// ワルツ（150 BPM。1 拍目にキックとベース、2・3 拍目は和音だけ）では、1 拍目がほかの拍より明るい。
-    /// 直す前は、どの拍もどの強さの設定も同じ明るさ（95% 点 0.83〜0.87）で、拍の間も 0.3 ほど残っていた
-    /// </summary>
-    public static void TestSmallZoneRippleFollowsBeatAndIntensity()
-    {
-        var g = new SignalGen(48000, 20, seed: 56);
-        g.Loop(128, 0.5, 20, hats: true, snare: true);
-        g.BassLine(0.5, 20, 2.13, new[] { 55.0, 65.4, 73.4, 82.4 }, amp: 0.2);
-        g.PadChord(0.5, 20, new[] { 220.0, 277.2, 329.6 }, amp: 0.04);
-        var p95 = new Dictionary<string, double>();
-        foreach (var intensity in new[] { Intensities.Subtle, Intensities.Moderate, Intensities.High, Intensities.Intense })
-        {
-            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Ripple, "zone4", true), (MusicStyles.Ripple, "led1", true), (MusicStyles.Ripple, "zone4", false) }, intensity);
-            foreach (var L in run.Lanes)
-            {
-                var x = Frames(L, 6, 19.5).Select(i => (double)L.A[i][0]).OrderBy(v => v).ToList();
-                double hi = x[(int)(0.95 * (x.Count - 1))], lo = x[(int)(0.05 * (x.Count - 1))];
-                p95[$"{intensity} {L.Key}"] = hi;
-                T.Info($"{intensity,-9} {L.Key,-22} music: p05 {lo:F2} p95 {hi:F2}");
-                if (intensity != Intensities.Subtle)
-                    T.Check(hi >= 0.95 && hi - lo >= 0.8, $"{intensity} {L.Key}: beats light the small zone fully and it gets dark between them (p95 {hi:F2}, p95 - p05 {hi - lo:F2})");
-            }
-        }
-        foreach (var key in p95.Keys.Where(k => k.StartsWith(Intensities.Subtle + " ")).ToList())
-        {
-            string lane = key[(Intensities.Subtle.Length + 1)..];
-            T.Check(p95[key] < p95[$"{Intensities.Intense} {lane}"], $"{lane}: Subtle is dimmer than Intense ({p95[key]:F2} < {p95[$"{Intensities.Intense} {lane}"]:F2})");
-        }
-
-        // ワルツ: 1 拍目（キック・ベース）と 2・3 拍目（和音とハイハットだけ）
-        var w = new SignalGen(48000, 22, seed: 57);
-        double p = 60 / 150.0;
-        var down = new List<double>();
-        var off = new List<double>();
-        int k = 0;
-        for (double t = 0.5; t < 21.5; t += p, k++)
-        {
-            if (k % 3 == 0)
-            {
-                down.Add(t);
-                w.Kick(t, 0.8);
-                w.Tone(55, 0.25, t + 0.01, t + 0.35);
-                w.Tone(110, 0.08, t + 0.01, t + 0.35);
-            }
-            else
-            {
-                off.Add(t);
-                w.Strum(t, new[] { 220.0, 277.2, 329.6 }, amp: 0.05);
-                w.Hat(t, 0.06);
-            }
-        }
-        var wr = Play(w.Buf, w.Fs, new[] { (MusicStyles.Ripple, "zone4", true), (MusicStyles.Ripple, "led1", false) });
-        foreach (var L in wr.Lanes)
-        {
-            double Peak(double t) => Frames(L, t - 0.02, t + 0.2).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Max();
-            double dn = down.Where(t => t > 8 && t < 21).Average(Peak), of = off.Where(t => t > 8 && t < 21).Average(Peak);
-            T.Info($"{L.Key,-24} waltz: first beat {dn:F2}, other beats {of:F2}");
-            T.Check(dn >= of + 0.1, $"{L.Key}: the waltz's first beat (kick and bass) is brighter than the other beats ({dn:F2} vs {of:F2})");
-        }
-    }
-
-    /// <summary>
     /// 話し声が続くとキックの光を弱くする（TalkFatigue。EffectsTests.TestBeatHueTalkFatigue）ようにしても、
     /// ドラムのないピアノ（0.5〜1.4 秒ごとの音を 22 秒）では「ビートで色替え」は今までどおり光る（見て分かる光り始めが、8 秒より後の音の 50% 以上。
     /// ストリップ・小さいゾーン・グラボ直接。「激しい点滅を抑える」のオン・オフとも）
     /// </summary>
     public static void TestBeatHueDrumlessPianoStillLights()
     {
-        var lanes = new[] { "strip24", "zone4", "direct" }.SelectMany(dv => new[] { (MusicStyles.BeatHue, dv, true), (MusicStyles.BeatHue, dv, false) }).ToList();
+        var lanes = new[] { "strip24", "zone4", "direct" }.SelectMany(dv => new[] { (MusicStyles.Sparkle, dv, true), (MusicStyles.Sparkle, dv, false) }).ToList();
         var pg = new SignalGen(48000, 24, seed: 58);
         var rng = new Random(58);
         pg.Pink(-60, 0, 24);
@@ -2088,7 +1815,7 @@ public static class SoundSyncTests
     /// </summary>
     public static void TestLiveBandWithFastDriftKeepsTheLock()
     {
-        var live = Play(LiveBand120(16).Buf, 48000, new[] { (MusicStyles.Ripple, "zone4", true) });
+        var live = Play(LiveBand120(16).Buf, 48000, new[] { (MusicStyles.Sparkle, "zone4", true) });
         double l = LockedShare(live, 8, 45);
         T.Info($"live band 120 with a 16 s drift: locked/coasting {l:P0}");
         T.Check(l >= 0.95, $"a live band with a faster tempo drift keeps the lock ({l:P0})");
@@ -2109,12 +1836,10 @@ public static class SoundSyncTests
 
     /// <summary>
     /// デジタルの無音の中の、1 秒ごとの 10 回のピッ（880 Hz・0.15 秒）: 1 回のピッで光るのは 1 回だけで、どのピッも見える。
-    /// ピッのない時刻（ピッの間・最後のピッのあと）では強く光らない（ビートで色替え・きらめき。
-    /// 「ふつう」「強め」、「激しい点滅を抑える」のオン・オフ）。
+    /// ピッのない時刻（ピッの間・最後のピッのあと）では強く光らない（「ふつう」「強め」、「激しい点滅を抑える」のオン・オフ）。
     /// 直す前は、ピッの終わりの切れ目を前の光より 6 dB 大きい音と読んで、0.15 秒後にもう一度強く光っていた
     /// （鳴り始めに読んだ音量が、上がりきる前の値だった）。6.15.10 から、120 BPM と見た拍の頭（ピッの間）でも光っていた。
-    /// 見ないもの（6.15.10 と同じ）: 4 秒の無音のあとの最初のピッ（鳴り始めのキックが弱く出て、終わりの切れ目で光る）と、
-    /// 「激しい点滅を抑える」がオフのきらめきの 2 回目の光（立ち上がりごとに光る光り方）
+    /// 見ないもの（6.15.10 と同じ）: 4 秒の無音のあとの最初のピッ（鳴り始めのキックが弱く出て、終わりの切れ目で光る）
     /// </summary>
     public static void TestBeepCountdownFlashesOncePerBeep()
     {
@@ -2125,8 +1850,7 @@ public static class SoundSyncTests
         var lanes = new List<(string, string, bool)>();
         foreach (bool rf in new[] { true, false })
         {
-            foreach (var d in new[] { "strip24", "zone4", "led1" }) lanes.Add((MusicStyles.BeatHue, d, rf));
-            foreach (var d in new[] { "strip24", "zone4" }) lanes.Add((MusicStyles.Sparkle, d, rf));
+            foreach (var d in new[] { "strip24", "zone4", "led1" }) lanes.Add((MusicStyles.Sparkle, d, rf));
         }
         foreach (var intensity in new[] { Intensities.Moderate, Intensities.High })
         {
@@ -2136,11 +1860,10 @@ public static class SoundSyncTests
                 var strong = StrongStarts(L, 4.5, 15.5);
                 var again = strong.Where(t => beeps.Any(b => t > b + 0.1 && t <= b + 0.25)).ToList();
                 var away = strong.Where(t => !beeps.Any(b => t >= b - 0.02 && t <= b + 0.25)).ToList();
-                bool onsetEach = L.Style == MusicStyles.Sparkle && !L.Rf;
                 int seen = beeps.Count(b => Frames(L, b, b + 0.15).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Max()
                     - Frames(L, b - 0.1, b).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Min() >= 0.05);
                 T.Info($"{intensity,-9} {L.Key,-24} strong {strong.Count}, again {again.Count}, away {away.Count}, beeps seen {seen}/{beeps.Count}");
-                if (!onsetEach) T.Check(again.Count == 0, $"{intensity} {L.Key}: one beep gives one flash, not a second one at its end ({string.Join(" ", again.Select(t => t.ToString("F2")))})");
+                T.Check(again.Count == 0, $"{intensity} {L.Key}: one beep gives one flash, not a second one at its end ({string.Join(" ", again.Select(t => t.ToString("F2")))})");
                 T.Check(away.Count == 0, $"{intensity} {L.Key}: no strong flash where no beep sounds ({string.Join(" ", away.Select(t => t.ToString("F2")))})");
                 T.Check(seen == beeps.Count, $"{intensity} {L.Key}: every beep is seen ({seen}/{beeps.Count})");
             }
@@ -2165,8 +1888,8 @@ public static class SoundSyncTests
     }
 
     /// <summary>
-    /// メモリ（1 秒に約 10 回）: 曲が止まって部屋の音（−48 dBFS）が続いたあとの爆発で、楽器で光る・アンサンブルがはっきり光る
-    /// （0.15 秒の間の上がりが、楽器で光る 0.3 以上・アンサンブル 0.1 以上。足音より大きい）。
+    /// メモリ（1 秒に約 10 回）: 曲が止まって部屋の音（−48 dBFS）が続いたあとの爆発で、きらめき・アンサンブルがはっきり光る
+    /// （0.15 秒の間の上がりが 0.25 以上。足音より大きい）。
     /// 直す前は、手ごたえ（PresenceMeter）が 1〜2 コマ遅れて上がるので、爆発の光のいちばん明るいところを、暗くしたまま送っていた
     /// </summary>
     public static void TestDramSeesTheBlastAfterAQuietRoom()
@@ -2178,11 +1901,11 @@ public static class SoundSyncTests
         var steps = new List<double>();
         for (double t = 13; t < 18; t += 0.5) { steps.Add(t); g.Kick(t, 0.08, click: false); }
         Explosion(g, r, 20, 0.9);
-        var run = Play(g.Buf, g.Fs, All(new[] { "dram" }, new[] { MusicStyles.Role, MusicStyles.Ensemble }));
+        var run = Play(g.Buf, g.Fs, All(new[] { "dram" }, new[] { MusicStyles.Sparkle }));
         foreach (var L in run.Lanes)
         {
             double blast = Rise(L, 20), step = steps.Select(t => Rise(L, t)).Average();
-            double need = L.Style == MusicStyles.Role ? 0.3 : 0.1;
+            const double need = 0.25;
             T.Info($"{L.Key,-24} blast rise {blast:F2}, footsteps {step:F2}");
             T.Check(blast >= need, $"{L.Key}: the blast after a quiet room is clearly seen (rise {blast:F2}, need {need:F2})");
             T.Check(blast > step, $"{L.Key}: the blast is stronger than the footsteps ({blast:F2} > {step:F2})");
@@ -2191,7 +1914,7 @@ public static class SoundSyncTests
 
     /// <summary>
     /// 明るさを一定にするグラボ（OpenRGB）: 大きな低い音のあと、デジタルの無音で止まっているときの光り方へ切り替わる間も、
-    /// どの LED も明るさが下がって見えない（送った色のいちばん強い成分が 0.9 以上。楽器で光る・スペクトラム。曲の長さを変えて、色の組み合わせを変える）。
+    /// どの LED も明るさが下がって見えない（送った色のいちばん強い成分が 0.9 以上。きらめき・スペクトラム。曲の長さを変えて、色の組み合わせを変える）。
     /// 直す前は、曲の色と止まっているときの色を光の量のまま混ぜたので、色が遠いと途中が灰色になり、暗くなった
     /// </summary>
     public static void TestGpuStaysBrightWhenTheSoundStops()
@@ -2204,7 +1927,7 @@ public static class SoundSyncTests
             Explosion(g, r, len + 0.5, 0.9);
             double stop = len + 3.5;
             for (int i = (int)(stop * g.Fs); i < g.Buf.Length; i++) g.Buf[i] = 0;
-            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Ensemble, "gpu", true), (MusicStyles.Spectrum, "gpu", true) });
+            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Sparkle, "gpu", true), (MusicStyles.Sparkle, "gpu", true) });
             foreach (var L in run.Lanes)
             {
                 var fr = Frames(L, stop, stop + 5.5).ToList();
@@ -2215,112 +1938,4 @@ public static class SoundSyncTests
         }
     }
 
-    /// <summary>
-    /// グラボに直接書き込む（1 秒に約 10 回）スペクトラム: テンポをつかむ前の短いジングル（120 BPM のキック 7 回）でも、
-    /// キックの光は 0.06 秒以内に届く（上がりの 8 割に届く時刻。キックの 80% 以上）。送る回数は増えない。
-    /// 直す前は、キックのコマですぐ送ったので、帯の明るさが上がる前のコマが届き、上がったコマは 0.1 秒後の定期便まで遅れた
-    /// </summary>
-    public static void TestSpectrumDirectGpuSendsTheRisenFrameOnKicks()
-    {
-        var g = new SignalGen(48000, 16, seed: 64);
-        var r = new Random(64);
-        Dialogue(g, r, 0.5, 8, 0.12);
-        var kicks = Enumerable.Range(0, 7).Select(k => 8.5 + 0.5 * k).ToList();
-        foreach (double t in kicks)
-        {
-            g.Kick(t, 0.8);
-            g.Tone(55, 0.2, t + 0.01, t + 0.3);
-            g.Strum(t, new[] { 220.0, 277.2, 329.6 }, amp: 0.05);
-        }
-        Dialogue(g, r, 12.2, 16, 0.12);
-        var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Spectrum, "direct", true), (MusicStyles.Spectrum, "direct", false) });
-        double locked = Enumerable.Range((int)(8.5 * 60), 3 * 60).Count(i => run.Lock[i] != BeatLock.Unlocked) / 180.0;
-        T.Info($"jingle locked {locked:P0}");
-        foreach (var L in run.Lanes)
-        {
-            int inTime = 0;
-            var late = new List<string>();
-            foreach (double tk in kicks.Skip(1))
-            {
-                double lo = Frames(L, tk - 0.1, tk).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Min();
-                double hi = Frames(L, tk, tk + 0.25).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Max();
-                int at = Frames(L, tk, tk + 0.25).FirstOrDefault(i => L.A[i][0] >= lo + 0.8 * (hi - lo), -1);
-                double dt = at < 0 ? double.PositiveInfinity : at / 60.0 - tk;
-                if (dt <= 0.06) inTime++;
-                else late.Add($"{tk:F1}+{dt * 1000:F0}ms");
-            }
-            int n = kicks.Count - 1;
-            double rate = L.SendT.Count(t => t >= 8.5 && t < 12) / 3.5, cap = 1 / L.Ch.Interval + 2;
-            T.Info($"{L.Key,-24} kicks in time {inTime}/{n} {string.Join(" ", late)}, writes {rate:F1}/s");
-            T.Check(inTime >= 0.8 * n, $"{L.Key}: the risen kick frame is sent within 0.06 s ({inTime}/{n})");
-            T.Check(rate <= cap, $"{L.Key}: it does not send more often ({rate:F1}/s, at most {cap:F1}/s)");
-        }
-    }
-
-    /// <summary>
-    /// 小さいゾーンの波紋: テンポをつかんだ 100・128 BPM の曲（キックは 1・3 拍目、2・4 拍目はスネアだけ。拍ごとにベース）で、
-    /// キックの拍は明るく光り（いちばん明るい値の平均が「控えめ」0.85 以上・「ふつう」0.95 以上）、スネアだけの拍は光らない（0.3 以下）。
-    /// 6.15.10 までは、予測した拍ごとに光るので、スネアだけの拍もキックの拍と同じくらい光っていた
-    /// </summary>
-    public static void TestSmallZoneRippleSubtleBeatsAreBright()
-    {
-        foreach (double bpm in new[] { 100.0, 128.0 })
-        foreach (var intensity in new[] { Intensities.Subtle, Intensities.Moderate })
-        {
-            var g = new SignalGen(48000, 20, seed: 66);
-            g.Loop(bpm, 0.5, 20, hats: true, snare: true);
-            g.BassLine(0.5, 20, bpm / 60, new[] { 55.0, 65.4, 73.4, 82.4 }, amp: 0.2);
-            g.PadChord(0.5, 20, new[] { 220.0, 277.2, 329.6 }, amp: 0.04);
-            var kicks = new List<double>();
-            var snares = new List<double>();
-            int k = 0;
-            for (double t = 0.5; t < 20; t += 60 / bpm, k++) (k % 2 == 0 ? kicks : snares).Add(t);
-            var run = Play(g.Buf, g.Fs, new[] { (MusicStyles.Ripple, "zone4", true), (MusicStyles.Ripple, "led1", true) }, intensity);
-            foreach (var L in run.Lanes)
-            {
-                double Peak(double t) => Frames(L, t - 0.02, t + 0.2).Select(i => (double)L.A[i][0]).DefaultIfEmpty(0).Max();
-                double kick = kicks.Where(t => t > 8 && t < 19).Average(Peak), snare = snares.Where(t => t > 8 && t < 19).Average(Peak);
-                double need = intensity == Intensities.Subtle ? 0.85 : 0.95;
-                T.Info($"{bpm:F0} BPM {intensity,-9} {L.Key,-22} kick beats {kick:F2}, snare-only beats {snare:F2}");
-                T.Check(kick >= need, $"{bpm:F0} BPM {intensity} {L.Key}: the kick beats light the small zone brightly ({kick:F2}, need {need:F2})");
-                T.Check(snare <= 0.3, $"{bpm:F0} BPM {intensity} {L.Key}: beats with only a snare stay dark ({snare:F2})");
-            }
-        }
-    }
-
-    /// <summary>
-    /// 映画・ゲームの音の波紋: せりふ（2〜20 秒）・足音（21〜31 秒。0.4〜0.6 秒おき）では輪がほとんど出ず（1 分に 5 個まで）、
-    /// 銃声（33〜45 秒。0 dB と −6 dB を 2 秒おき）では、どの 1 発にも輪が出る（銃声の 0.05 秒前〜0.15 秒後）。
-    /// 6.15.10 は、テンポをつかんでいないとき、キックの出来事（話し声の音節・足音も含む）ごとに輪を出していたので、
-    /// せりふ・足音で 1 分に 60〜110 個の輪が出ていた
-    /// </summary>
-    public static void TestRippleRingsOnBigSoundsNotOnTalk()
-    {
-        var g = new SignalGen(48000, 47, seed: 71);
-        var r = new Random(71);
-        g.Pink(-58, 0, 47);
-        Dialogue(g, r, 2, 20, 0.12);
-        g.Pink(-50, 21, 31);
-        for (double t = 21.2; t < 30.8; t += 0.4 + 0.2 * r.NextDouble()) Footstep(g, r, t, 0.12 + 0.06 * r.NextDouble());
-        var shots = new List<double>();
-        for (int k = 0; k < 6; k++)
-        {
-            double t = 33 + 2 * k;
-            Gunshot(g, r, t, 0.9 * Math.Pow(10, (k % 2 == 0 ? 0 : -6) / 20.0));
-            shots.Add(t);
-        }
-        var run = Play(g.Buf, g.Fs, All(new[] { "strip24", "zone4" }, new[] { MusicStyles.Ripple }));
-        foreach (var L in run.Lanes)
-        {
-            var rings = new List<double>();
-            for (int i = 1; i < L.Rings.Count; i++) if (L.Rings[i] > L.Rings[i - 1]) rings.Add(L.RingT0[i]);
-            double PerMin(double a, double b) => rings.Count(t => t >= a && t < b) / ((b - a) / 60);
-            double talk = PerMin(2.5, 20), steps = PerMin(21, 31);
-            int hit = shots.Count(s => rings.Any(t => t >= s - 0.05 && t <= s + 0.15));
-            T.Info($"{L.Key,-24} rings: dialogue {talk:F1}/min, footsteps {steps:F1}/min, shots {hit}/{shots.Count} ({(L.Ch.Renderer.CurrentEffect is RippleEffect fx ? $"fast {fx.FastRings} slow {fx.SlowRings} early {fx.PatternRings} big {fx.BigRings}" : "")})");
-            T.Check(talk <= 5, $"{L.Key}: dialogue does not make rings ({talk:F1}/min)");
-            T.Check(steps <= 5, $"{L.Key}: footsteps do not make rings ({steps:F1}/min)");
-            T.Check(hit == shots.Count, $"{L.Key}: every gunshot makes a ring ({hit}/{shots.Count})");
-        }
-    }
 }

@@ -23,7 +23,7 @@ Changes from anyone else come in as pull requests and are reviewed before they a
 
 ## Privacy
 
-See the [privacy policy](PRIVACY.md). In short: no account, no telemetry. The app only contacts GitHub (update check) on its own, and that can be turned off. Other network features (phone notifications, phone remote, AI advice, OpenRGB) do nothing until you set them up. The installer shows this before installing.
+See the [privacy policy](PRIVACY.md). In short: no account, no telemetry. The app only contacts GitHub (update check) on its own, and that can be turned off. Other network features (phone notifications, phone remote, OpenRGB) do nothing until you set them up. The installer shows this before installing.
 
 ## Reporting a problem with a signed file
 

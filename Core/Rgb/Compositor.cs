@@ -20,8 +20,12 @@ public sealed class FlashLimiter
     public const double MinGapSec = 0.333;
     /// <summary>この間隔（秒）より近い合図は、同じ 1 回の光とみなす</summary>
     public const double MergeSec = 0.06;
+    /// <summary>EvenGapSec を使うときの、受け付ける光の最小間隔（秒）。3 つ前の光から 1 秒たっていることも確かめるので、1 秒に 3 回は超えない</summary>
+    public const double EvenGapSec = 0.25;
     /// <summary>受け付けなかった光の強さの倍率</summary>
     public const float RejectedGain = 0.35f;
+    /// <summary>Fits: 次の拍の時刻がずれる分の余裕（秒）。120 BPM では余裕が 1 ミリ秒しかなく、拍を数ミリ秒直しただけで次の拍が弱められる</summary>
+    public const double FitSlack = 0.015;
 
     /// <summary>受け付けた光より、これだけ大きい音（dB）は 1 回だけ弱めずに通す</summary>
     public const float RaiseDb = 6f;
@@ -29,6 +33,8 @@ public sealed class FlashLimiter
     public const double SettleSec = 0.12;
 
     private double _lastAccepted = double.NegativeInfinity;
+    // その前の 2 つ（間隔を EvenGapSec まで縮めても、どの 1 秒にも 3 回までにする）
+    private double _prev1 = double.NegativeInfinity, _prev2 = double.NegativeInfinity;
     // 受け付けた光の音量（dB。分からなければ NaN）と、その光のあとに 1 回通したか
     private float _lastDb = float.NaN;
     private bool _raised;
@@ -48,12 +54,24 @@ public sealed class FlashLimiter
 
     public void Reset()
     {
-        _lastAccepted = double.NegativeInfinity;
+        _lastAccepted = _prev1 = _prev2 = double.NegativeInfinity;
         _lastDb = float.NaN;
         _raised = false;
         _lastSound = false;
         Accepted = Rejected = Raised = 0;
         MinAcceptedGap = double.PositiveInfinity;
+    }
+
+    /// <summary>
+    /// 時刻 t に光らせても、そのあとの拍（next から period 秒ごと）を弱めずに、どの 1 秒にも 3 回までに収まるか。
+    /// 受け付けた光からも次の拍からも、apart 秒以上離れていること。拍の時刻はあとで少し動くので、FitSlack 秒の余裕を見る
+    /// </summary>
+    public bool Fits(double t, double next, double period, double apart)
+    {
+        if (!(period > 0) || t - _lastAccepted < apart || next - t < apart) return false;
+        // 前の 2 回・この光・次の拍たち: 4 つ続けて 1 秒に入らなければよい
+        const double Sec = 3 * MinGapSec;
+        return t - _prev2 >= Sec && next - _prev1 >= Sec + FitSlack && next + period - _lastAccepted >= Sec + FitSlack && next + 2 * period - t >= Sec + FitSlack;
     }
 
     /// <summary>時刻 t に始まる光の強さの倍率を決める（1 = そのまま、0.35 = 弱める）。t は光の本当の時刻</summary>
@@ -66,7 +84,8 @@ public sealed class FlashLimiter
     /// 時刻 t に始まる、音量 db の光の強さの倍率を決める。c を渡すと、音から来た光とみなす
     /// （次の光とくらべるとき、この光の音が上がりきった音量を読み直す）
     /// </summary>
-    public float Decide(double t, float db, EffectContext? c)
+    /// <param name="minGap">受け付ける最小間隔（秒）。拍が等しい間隔で並んでいて、1 つずつは少し前後にずれるときだけ EvenGapSec にする</param>
+    public float Decide(double t, float db, EffectContext? c, double minGap = MinGapSec)
     {
         if (!Enabled) return 1f;
         double gap = Math.Abs(t - _lastAccepted);
@@ -77,11 +96,11 @@ public sealed class FlashLimiter
             if (c is not null) _lastSound = true;
             return 1f;
         }
-        if (gap >= MinGapSec)
+        if (gap >= minGap && (t < _lastAccepted || t - _prev2 >= 3 * MinGapSec - 1e-6))
         {
             if (!double.IsInfinity(_lastAccepted)) MinAcceptedGap = Math.Min(MinAcceptedGap, gap);
             if (t >= _lastAccepted) { _lastDb = db; _raised = false; _lastSound = c is not null; }
-            _lastAccepted = Math.Max(_lastAccepted, t);
+            if (t > _lastAccepted) { _prev2 = _prev1; _prev1 = _lastAccepted; _lastAccepted = t; }
             Accepted++;
             return 1f;
         }

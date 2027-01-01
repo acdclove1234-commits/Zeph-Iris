@@ -144,7 +144,7 @@ public sealed class OnsetDetector
         internal static bool FastSnare = false;
         /// <summary>
         /// スネアにしなかった中音の立ち上がり（響き線の音がない・ハイハットの帯も同時に上がった）を、Tonal の出来事にするか
-        /// （ギターのストローク・はじく音。きらめきが色の帯で見せる）。false にすると今までどおり出さない（テストで前後を比べるため）
+        /// （ギターのストローク・はじく音）。false にすると今までどおり出さない（テストで前後を比べるため）
         /// </summary>
         internal static bool Tonal = true;
     }
@@ -200,7 +200,7 @@ public sealed class OnsetDetector
         /// 目立ちを DenseProm0 dB で 0・DenseProm1 dB で 1 にする（ふだんは 6〜10 dB）。
         /// ギターを 8 分で刻む合成のロックでは、本物のキックの「カチッ」の上がりが 0.4〜2.5 dB・目立ちが 6〜9 dB しかなく、
         /// キックの 5〜8 割をベースの音にしていた（本物のキックの 1〜5 kHz は −16〜−8 dB）。ベースだけの曲は 1〜5 kHz がずっと小さい（−23 dB 以下）ので変わらない。
-        /// −20 dB では、録音した曲でメモリ（音量メーター）の拍の合い方が少し下がった。0 以上にすると使わない（テストで前後を比べるため）
+        /// −20 dB では、録音した曲でメモリの拍の合い方が少し下がった。0 以上にすると使わない（テストで前後を比べるため）
         /// </summary>
         internal static double DenseRelDb = -18, DenseProm0 = 5, DenseProm1 = 7;
     }
@@ -727,7 +727,7 @@ public sealed class OnsetDetector
         bool isKick = kickFired;
         bool bassCand = false, bassLike = false;
         double bassCandT = double.NaN;
-        // キックの手がかり（波紋が、本物のキックかを見分けるのに使う）: 最近のキックの大きさからの dB と、立ち上がりの dB
+        // キックの手がかり（本物のキックかを見分けるのに使う）: 最近のキックの大きさからの dB と、立ち上がりの dB
         double kickBodyDb = double.NaN, kickRiseDb = double.NaN;
         if (kickFired && kick is not null)
         {
@@ -915,7 +915,7 @@ public sealed class OnsetDetector
                 }
                 else if (EventTune.Tonal && !kickNear && _snareBig && (hatOnly || !wireOk) && Math.Abs(_snareT - _lastTonalT) > DuplicateSec)
                 {
-                    // 打楽器ではない中音の立ち上がり（ギターのストローク・はじく音など）。きらめきだけが使う
+                    // 打楽器ではない中音の立ち上がり（ギターのストローク・はじく音など）。ドラムのない曲の 1 音ごとの光に使う
                     events!.Add(AudioEventKind.Tonal, _snareT, _snareS);
                     _lastTonalT = _snareT;
                 }

@@ -115,20 +115,7 @@ bec16825	Maks. chłodzenie
 cc724aca	Wygładzanie
 58bf73af	Niżej = ignorowanie nagłych zmian temperatury i spokojniejsza praca (współczynnik EMA)
 ed1667bc	Inicjalizacja sprzętu…
-762ee495	Opcja
-3b807e37	Używaj doradcy chłodzenia AI (eksperymentalne)
-6fa47fc1	Po włączeniu tuż poniżej pojawia się panel porad AI. Statystyki zapisów i ustawienia są przekazywane do analizy Ollamie działającej na tym komputerze (żadne dane go nie opuszczają). Ollamę i model AI (kilka GB) trzeba zainstalować osobno. Podczas pisania odpowiedzi CPU i GPU są obciążone, więc temperatury mogą wzrosnąć. Ustawienia nigdy nie są zmieniane
-f406552c	Doradca chłodzenia AI (Ollama)
-cf692ab8	Przekazuje statystyki zapisów (minimum, średnia, maksimum itd.), ustawienia, diagnostykę i wyniki testu chłodzenia do analizy Ollamie działającej na tym komputerze. Żadne dane nie są wysyłane poza komputer.
-662a0e08	URL Ollamy
-00a8f617	Model
-1576035a	Odśwież listę
-ba9c8066	O co zapytać AI (opcjonalnie)
-f1b60e47	Pytanie (opcjonalnie)
-f8aac5e1	np. chcę cichszych wentylatorów w grach / chcę przejrzeć krzywą wentylatorów chłodnicy (działa też bez pytania)
-59ed94e7	Analizuj
 de37473b	Zatrzymaj
-8ba6749e	Zobacz, co trafi do AI
 15466e37	Ostatnie 30 min
 d5eeddbf	Ostatnie 2 godziny
 33fe68e5	Wszystkie zapisy
@@ -152,7 +139,6 @@ cc4ae169	Test chłodzenia
 16e5632b	Mierzy automatycznie: 30 sekund spoczynku → obciążenie wszystkich rdzeni CPU → koniec obciążenia i schładzanie. Pokazuje, jak dobrze chłodzą obecne ustawienia. GPU nie jest uwzględniony; aby go sprawdzić, uruchom podczas testu grę lub benchmark.
 eb918d75	Gdy będziesz gotowy, naciśnij „Rozpocznij test”. Zamknij ciężkie aplikacje, aby wyniki były dokładne.
 339697a1	Zapisz raport
-8a49bfd9	Daj AI do analizy
 1ba434e9	Wynik
 d5adfca5	Koszt energii (¥)
 30ece901	Energia (kWh)
@@ -214,15 +200,12 @@ a08b7324	W tej temperaturze i niżej kolor jest jasnoniebieski (chłodno)
 74068713	W tej temperaturze i wyżej kolor jest w pełni czerwony (gorąco). Pomiędzy: zielony → żółty
 181b9ba1	Prędkość
 36bcf3d7	{0:F1}×
-f9dafe1e	Analizuje dźwięk z komputera i świeci w rytm uderzeń perkusji, tempa i wysokości dźwięku. Najpierw wybierz ustawienie wstępne, a poniżej popraw tylko to, co przeszkadza.
+40d06ad7	Analizuje dźwięk z komputera i pokazuje go jako migoczące światło: stopa to całość, werbel plama światła, hi-hat małe punkty, gitara i klawisze przebiegająca smuga światła, a wokal ogólna jasność. Po uchwyceniu tempa wyraźnie świeci na uderzeniach. Najpierw wybierz intensywność i paletę, a poniżej popraw tylko to, co przeszkadza.
 5414b5c1	Bieżący dźwięk podzielony na 10 pasm typowego korektora (od 31 Hz do 16 kHz), od basów (lewo) do sopranów (prawo). Jasne słupki w środku to „ataki” np. perkusji, biała linia to niedawny szczyt
 a8d258f0	Zapala się przy każdym wykrytym kicku (stopie). Podczas testu synchronizacji błyska na biało z kliknięciami
 9aa04ac9	Tempo utworu (uderzenia na minutę). Po uchwyceniu tempa przewiduje uderzenia i świeci bez opóźnienia
 8d97f850	Poziom = bieżąca głośność. Odniesienie = głośność, którą automatyczna regulacja uznaje za „najjaśniejszą” (dBFS: 0 to maksimum, im bardziej ujemne, tym ciszej)
 1634d9e9	Bardzo ciche dźwięki (szum) są ignorowane. Gdy nic nie gra, obowiązuje poniższy efekt „Gdy dźwięk ucichnie”
-2f3d51ba	Ustawia efekt, intensywność i paletę na zalecane połączenie. Jeśli sam zmienisz ustawienia poniżej, stanie się „Własne”
-932cdbc7	Styl muzyczny
-2c274961	Jak LED-y podążają za muzyką. Aby wybrać dla każdego urządzenia, użyj „Urządzenia” poniżej
 c87d9699	Intensywność
 541920a5	Jak mocno świeci uderzenie i jak często zmienia się kolor. Wybór ustawia też odpowiednio „Płynność”, „Akcent” i „Minimum” poniżej
 a800602a	Paleta
@@ -238,7 +221,7 @@ b99839d0	Jak szybko gaśnie światło. Wyżej = miękko i powoli, niżej = żwaw
 5b2abe07	Minimum
 f59ad0c8	Utrzymuje co najmniej tę jasność nawet przy cichym dźwięku. Przy 0% bez dźwięku wszystko gaśnie
 1b6feb60	Przywróć domyślne
-23e2af21	Przywraca domyślne wartości wzmocnienia, płynności, akcentu i innych (także w „Zaawansowane”). Efekt, intensywność, paleta i opóźnienie dźwięku zostają bez zmian. „Cofnij” w prawym górnym rogu to odwraca
+5a563296	Przywraca domyślne wartości wzmocnienia, płynności, akcentu i innych (także w „Zaawansowane”). Intensywność, paleta i opóźnienie dźwięku zostają bez zmian. „Cofnij” w prawym górnym rogu to odwraca
 21444cf4	Opóźnienie dźwięku
 a9eeb51b	+, gdy światło wyprzedza dźwięk, −, gdy się spóźnia. Słuchawki i głośniki Bluetooth oraz telewizory (HDMI) odtwarzają dźwięk z opóźnieniem, więc użyj +. „Test synchronizacji” ułatwia dopasowanie
 a48b2636	Przyspiesza światło o 10 ms
@@ -253,7 +236,7 @@ ff4e5cc2	Ogranicz miganie
 68a5628b	Ogranicza mocne błyski do 3 na sekundę
 03e1f9ef	⚠ Światła mogą intensywnie migać. Jeśli miganie źle na ciebie wpływa, natychmiast włącz ponownie „Ogranicz miganie”.
 dc8c4f99	Tempo
-9c0a6ff9	Auto: po uchwyceniu tempa przewiduje uderzenia i świeci bez opóźnienia. Tylko stopa: bez przewidywania, świeci tylko przy uderzeniu stopy. Wył.: bez tempa i uderzeń, tylko głośność
+916f4644	Auto: po uchwyceniu tempa przewiduje uderzenia i świeci bez opóźnienia. Bez wyprzedzenia: świeci dopiero, gdy perkusja rzeczywiście zabrzmi. Nieużywane: nie śledzi tempa, świeci tylko według słyszanych dźwięków
 19595ed1	Jeśli wykryte tempo jest dwa razy wyższe niż rzeczywiste (zbyt nerwowe miganie), naciśnij, aby świecić w połowie tempa
 b74e97b3	Jeśli wykryte tempo jest o połowę niższe niż rzeczywiste (świeci co drugie uderzenie), naciśnij, aby świecić w podwójnym tempie
 fbc2bffb	Gdy dźwięk ucichnie
@@ -270,15 +253,8 @@ d120384c	Cały dźwięk
 9905daf4	Reaguje na cały dźwięk z komputera bez wybierania aplikacji
 68010262	Ustawienia zaawansowane
 7f7d168e	Pokazuje szczegółowe ustawienia analizy dźwięku. Zwykle nie trzeba ich zmieniać
-548593da	Ile czasu potrzebuje światło, by pojaśnieć, gdy dźwięk rośnie. 0 jest najszybsze, ale łatwiej migocze
 88a0aec8	Zakres głośności dla jasności
 4ce9ee35	Ile dB poniżej najgłośniejszego dźwięku jest pokazywane jako różnica jasności. Mniej = wyraźny kontrast, więcej = reakcja także na ciche dźwięki
-6986be54	Balans wysokości
-8406bc01	Jak mocno pasma są automatycznie wyrównywane, by wszystkie ładnie świeciły nawet w utworach z przewagą basów lub sopranów. Przy 0% balans utworu jest pokazywany bez zmian
-417793f0	Podbicie sopranów
-69e0667b	O ile większą wagę dostają wysokie dźwięki (dB na oktawę). Zwiększ, aby mocniej reagować na hi-hat i inne wysokie dźwięki
-ed8c6bb1	Kontrast
-a4c8a92f	Wyżej = tylko mocne dźwięki są wyraźnie jasne, słabe ciemniejsze. 1,0 nic nie zmienia
 0c86ccaf	Kolor i jasność
 f645ed15	Kolor
 889d5957	Kolor dla stałego koloru i oddychania. W synchronizacji z muzyką to środkowy kolor palety „Wybrany kolor”
@@ -295,10 +271,9 @@ e61331df	Po wyłączeniu wybierz urządzenia poniżej
 4dbed8b1	Świeć na biało do porównania
 9795e04b	Przy dopasowywaniu kolorów wszystkie urządzenia świecą tą samą bielą (wraca po opuszczeniu strony)
 082c3f40	Lista urządzeń pojawi się po połączeniu z OpenRGB (można ją też wczytać przyciskiem „Testuj połączenie” powyżej).
-3922b0ea	fps = ile razy na sekundę wysyłane są kolory · używany efekt synchronizacji z muzyką
+11522a0c	fps = ile razy na sekundę wysyłane są kolory
 f3e43b07	Koloruje zaznaczone urządzenia (gdy włączone jest „Koloruj wszystkie urządzenia”, objęte są wszystkie)
 5f338e63	Ostatni kolor wysłany do tego urządzenia (pokazany zbliżony do koloru na ekranie)
-ccf4614e	Zmienia efekt synchronizacji z muzyką tylko dla tego urządzenia. „Auto” używa „Stylu muzycznego” powyżej (wolno odświeżane urządzenia automatycznie dostają płynny efekt)
 91935430	Lustro
 f527b8c5	Świeci symetrycznie od środka rzędu LED-ów (do długich taśm LED). „Auto” włącza dla grup od 30 LED-ów
 2d073419	Odświeżeń na sekundę
@@ -307,7 +282,7 @@ b4d70ec0	Świeć wcześniej
 df7472e3	Przyspiesza zmiany kolorów synchronizacji z muzyką tylko dla tego urządzenia. Zwiększ, jeśli wygląda na spóźnione względem innych (dla urządzeń, którym wyświetlenie koloru zajmuje czas, np. kart graficznych). Działa na uderzeniach przewidywalnych z tempa. „Auto”: USB 8 ms, pamięć itp. 20 ms, karty graficzne 60 ms
 bce10cf7	Wył. (zalecane): na kartach graficznych płynąca tęcza staje się statyczna, a oddychanie stałym kolorem. Karty graficzne zapisują LED-y po kolei, więc ciągły ruch łatwo migocze. Po włączeniu karty graficzne też płyną i oddychają
 44f9a4dc	Animuj także tęczę i oddychanie
-9e24740c	Odwraca kolejność LED-ów (gdy kierunek przepływu lub kolejność od basów do sopranów wygląda odwrotnie)
+58a72267	Odwraca kolejność LED-ów (gdy kierunek przepływu wygląda odwrotnie)
 8ebe842f	Odwróć
 b35b1a81	Włącz, gdy jasnoniebieski wygląda na różowy, a zielony na czerwony (dla urządzeń z zamienioną kolejnością kolorów)
 96aaf779	Zamień czerwony z zielonym
@@ -321,15 +296,14 @@ b0ba1b8f	Niebieski
 387da053	Jasność 
 4cba9eab	Ustawienia stref (złączy)
 d64827fc	Dla każdego złącza płyty głównej możesz zmienić efekt, kierunek i odcień zależnie od podłączonego sprzętu (wentylatory, zasilacz, głowica chłodzenia wodnego itp.). „Jak urządzenie” zachowuje ustawienia powyżej. Elementy połączone szeregowo do jednego złącza tworzą jedną strefę
-41860c08	Zmienia efekt synchronizacji z muzyką tylko dla tej strefy (np. wskaźnik głośności dla wentylatorów chłodnicy, kolor w rytm dla zasilacza)
 ed5a9363	Kierunek
-3d275c1f	Wskazówka: dla złączy ARGB płyty głównej, do których nic nie jest podłączone, ustaw w OpenRGB liczbę LED-ów na 0 (Devices → (płyta główna) → „Edit Device”). Wysyłanych jest mniej danych, a ruch staje się płynniejszy. Lustro i Odwróć działają przy efektach korzystających z kolejności LED-ów (spektrum, wskaźnik głośności itp.).
+0570d149	Wskazówka: dla złączy ARGB płyty głównej, do których nic nie jest podłączone, ustaw w OpenRGB liczbę LED-ów na 0 (Devices → (płyta główna) → „Edit Device”). Wysyłanych jest mniej danych, a ruch staje się płynniejszy. Lustro i Odwróć działają podczas synchronizacji z muzyką. Strefy z ustawionym miejscem w obudowie się nie zmieniają, bo świecą według tego miejsca.
 6a1f71f3	Rozmieszczenie w obudowie
-337d069f	Wskaż, gdzie w obudowie są wentylatory, karta graficzna, pamięć, taśmy itp., a fale, tęcze, wskaźniki głośności, kręgi i inne efekty popłyną przez urządzenia jako całość po całej obudowie. LED-y bez miejsca (np. klawiatury) świecą jak dotąd w swojej kolejności
+68d65a2a	Wskaż, gdzie w obudowie są wentylatory, karta graficzna, pamięć, taśmy itp., a fale, tęcze, światło synchronizacji z muzyką i inne efekty popłyną przez urządzenia jako całość po całej obudowie. LED-y bez miejsca (np. klawiatury) świecą jak dotąd w swojej kolejności
 12ccc5b1	Prowadź światło według położenia w obudowie
 c699ba40	Po wyłączeniu świeci według kolejności każdego urządzenia, nawet jeśli miejsca są ustawione
 7f06ca34	Kierunek przepływu
-a7b5b016	Kierunek, w którym płyną fale i tęcze, rosną wskaźniki głośności i rozchodzą się kręgi (widok przez boczną szybę obudowy)
+d05ebb25	Kierunek, w którym płyną fale, tęcze i światło synchronizacji z muzyką (widok przez boczną szybę obudowy)
 c99b267f	Obudowa z boku. LED-y z ustawionym miejscem pokazują ostatnio wysłany kolor
 fa48084e	Widok przez boczną szybę (z lewej tył, z prawej przód). Wyświetlany, gdy włączone jest „Prowadź światło według położenia w obudowie”
 b553839d	Lista urządzeń pojawi się po połączeniu z OpenRGB.
@@ -343,8 +317,8 @@ c447e46b	Gdy temperatura osiągnie limit i wentylatory przejdą na pełną pręd
 f6b581bb	OpenRGB zapisuje LED-y kart PNY po kolei, więc każda zmiana koloru zajmuje ok. 35 ms i spóźnia się względem innych LED-ów. Po włączeniu aplikacja zapisuje bezpośrednio przez sterownik NVIDIA. Jeśli zapis wciąż się nie udaje, automatycznie wraca do OpenRGB
 e36ea0de	Zapisuj bezpośrednio także do nieprzetestowanych modeli (tylko do prób)
 a6862cdb	Bezpośredni zapis przetestowano na prawdziwym sprzęcie tylko z RTX 5070 Ti. Włącz, aby wypróbować inne modele PNY ARGB Epic-X o tym samym układzie LED-ów. Jeśli kolory są złe, wyłącz
-e90d8670	W synchronizacji z muzyką wolno odświeżane urządzenia, takie jak karty graficzne i pamięć, przejmują kolor innych urządzeń
-a64d70bc	Karty graficzne i pamięć mogą zmieniać kolor tylko 4–8 razy na sekundę, więc nie pokażą drobnego ruchu jak spektrum czy wskaźnik głośności. Po włączeniu świecą średnim kolorem szybkich urządzeń (np. wentylatorów), dzięki czemu kolory są spójne. Urządzenia z osobno wybranym efektem go zachowują
+0ba56024	W synchronizacji z muzyką karty graficzne podświetlane przez OpenRGB przejmują kolor innych urządzeń
+f771b74f	Karty graficzne podświetlane przez OpenRGB mogą zmieniać kolor tylko 4–5 razy na sekundę, więc nie pokażą drobnego ruchu. Po włączeniu świecą kolorem szybkich urządzeń (np. wentylatorów), dzięki czemu kolory są spójne. Pamięć i karty graficzne podświetlane bezpośrednio przez aplikację same podążają za rytmem. Urządzenia z osobno wybranym efektem go zachowują
 7b9813d5	LED-y przy zatrzymaniu
 74ebaadf	Co zrobić z LED-ami przy wyłączeniu integracji, zamknięciu aplikacji lub uśpieniu komputera
 4ba5fb63	Co zrobić z LED-ami przy wyłączeniu integracji, zamknięciu aplikacji lub uśpieniu komputera. „Zostaw” zatrzymuje się na ostatnim kolorze
@@ -643,29 +617,8 @@ ddf3f681	Przechwytywanie nie jest gotowe
 0737216f	Usługa audio Windows nie odpowiada
 c4cea099	Dźwięk kliknięcia ustał: {0}
 60d54065	Nie można odtworzyć kliknięcia: {0}
-b49ebc51	Ollama zwróciła błąd ({0}): {1}
-e4abf7e1	Brak zapisów.
-12b1b1d4	# Okres zapisu: {0:MM/dd HH:mm} – {1:MM/dd HH:mm} ({2:F0} min; przed uruchomieniem średnie minutowe, potem co sekundę)
-ffa27fbb	# Aktywny profil: {0}
-fc54838c	# Awaryjna pełna prędkość: CPU itp. {0:F0}°C / GPU Hot Spot {1:F0}°C
-84e02914	## Temperatury (min / średnia / 95. percentyl / maks, °C)
-64a1986f	({0} wykluczono jako niepodłączone czujniki lub czujniki z nieprawidłowymi wartościami. Nie wspominaj o nich)
 04258b8c	,
-e059f424	## Obciążenie i inne (średnia / maks)
-3bd31dc4	- {0} ({1}, sterowanie: {2})
 22f7e502	Pompa
-e6a77abc	 Wypełnienie śr. {0:F0}% / maks {1:F0}%
-7a001c56	, obroty śr. {0:F0} / maks {1:F0} rpm
-9100819e	  - Krzywa „{0}” czujnik: {1} / {2} / histereza {3:F1}°C
-de44c455	  - Minimum {0:F0}%, wzrost {1:F1}%/s, spadek {2:F1}%/s
-c25f9522	  - Kalibracja: maks {0:F0} rpm, zatrzymuje się poniżej {1:F0}%, startuje od {2:F0}%
-34cfa91d	## Wyniki automatycznej diagnozy
-fec5f212	## Ostatni test chłodzenia
-0fb6099a	## Trend długoterminowy (z kilku tygodni zapisów; kontrola zużycia i kurzu wentylatorów)
-193ad442	## Pytanie użytkownika
-b0bc7eac	Cel {0:F0}°C
-7d5e41f2	Stałe {0:F0}%
-f87c3ac9	Podąża za innym wentylatorem
 1b56d605	config.json jest pusty.
 c8d58466	Standardowy
 52ed0fe4	Maksimum
@@ -1029,33 +982,10 @@ a2aace5a	Vaporwave
 65d57d9e	Lód
 6b03e35b	Kolory zbliżone do wybranego
 b1ecda1c	Tylko wybrany kolor (jednolity)
-f7121884	Chill (spokojnie)
-864fde76	Groove (standard)
-40238fad	Impreza
-4c4b9639	Klub (intensywnie)
-58c4acf6	Wizualizer
-a4d4ce26	Własne
 68a0416e	Powolna zmiana kolorów
 2ee44588	Wyłączone
 9a137ab5	{0} {1} (domyślnie {2})
-975db0d4	Zmiana koloru w rytm
-24bb482c	Rozbłyskuje przy każdej stopie i przechodzi do następnego koloru na początku taktu lub nowej części
-d47d8919	Wskaźnik głośności
-c9601c4a	Świeci od krawędzi na tyle, na ile pozwala głośność, a punkt szczytowy powoli opada
-b9056e5c	Widmo
-1f55a216	Rozkłada tony od niskich do wysokich wzdłuż LED, każdy świeci według swojej siły
-7579942a	Fale
-8f1dc3a2	Przy każdym uderzeniu stopy rozchodzi się pierścień światła
-5c1949b1	Iskrzenie
-88272375	Przy stopie wszystko łagodnie świeci, przy werblu skupiony błysk, przy hi-hacie iskrzą białe punkty, a przy uderzeniach gitary przebiega kolorowy pasek
-fa793be1	Każda część w swojej roli
-e92a2994	Każda część świeci w rytm własnego dźwięku, np. wentylatory do basów, karta graficzna do średnich, pamięć do wysokich. Basy, średnie i wysokie rozpoznasz po kolorze. Kilka złączy wentylatorów dzieli się na basy, średnie i wysokie (zmienisz to w ustawieniu strefy „Dźwięk, na który reagować”)
 5d88da90	Nastrój
-3cada106	Według części
-78733543	Niskie (stopa, bas)
-23099007	Średnie (werbel, wokal)
-b599c0f6	Wysokie (hi-hat)
-34c5e8d2	Cały dźwięk (głośność)
 1e73f52b	Obciążenie zmienia się od {0:F0} do {1:F0}%, a wartość od ponad {2:F0} min stoi na {3:F1}°C
 f898c734	To nie jest adres https: {0}
 9181a7c0	Aplikacja zakończyła się {1} razy w ciągu {0:F0} min, więc automatyczne ponowne uruchamianie zostało wstrzymane.
@@ -1202,7 +1132,6 @@ cf0c037b	stała jasność (rytm pokazują zmiany koloru), kolory wysyłane tylko
 fb923916	 tęcza (płynąca) i oddychanie stają się nieruchomą tęczą i stałym kolorem (zmienisz to opcją „Animuj także tęczę i oddychanie”), a ten sam kolor jest ponownie wysyłany co 60 sekund.
 8ed6eae0	Jeśli moment świecenia rozjeżdża się z innymi urządzeniami, dopasuj go opcją „Świeć wcześniej”
 8444c4be	Diody podłączone wewnętrznym okablowaniem płytki (I2C), np. w pamięci, potrzebują czasu na każde wysłanie, dlatego w trybie automatycznym są ograniczone do 8 odświeżeń na sekundę (zmienisz to w „Odświeżeń na sekundę” po prawej). Zmiany koloru w synchronizacji z muzyką są wysyłane od razu, bez czekania na regularne odświeżenie. Ten sam kolor jest ponownie wysyłany co 60 sekund
-2a5ce6d5	Automatycznie (ustawienie ogólne)
 2e7616aa	Fioletowy
 d624abb5	Niebieski
 1740eec3	Błękitny
@@ -1218,26 +1147,19 @@ faccb7c6	Stały kolor (kolor wybrany w „Kolor”)
 a3ff6ad5	Świeci kolorem wybranym w „Kolor i jasność” oraz sąsiednimi kolorami po obu stronach
 b4e8382b	Automatycznie (z wyprzedzeniem)
 3084a002	Po uchwyceniu tempa utworu przewiduje następne uderzenie i świeci bez opóźnienia (zalecane)
-90659e1d	Tylko stopa
-86ca4d12	Bez przewidywania; świeci tylko przy uderzeniu stopy perkusji. Do utworów ze zmiennym tempem
-12e78249	Nie używa ani tempa, ani uderzeń; świeci tylko według głośności
+75a745d2	Bez wyprzedzenia
+c7a7dc5b	Świeci dopiero, gdy perkusja rzeczywiście zabrzmi. Do utworów ze zmiennym tempem
+6ed5cdd3	Nie śledzi tempa; świeci tylko według słyszanych dźwięków
 80f08891	Kolory palety powoli przechodzą jeden w drugi
 df788b17	Kolor wybrany w „Kolor” powoli się rozjaśnia i przyciemnia
 680555ce	Stale świeci kolorem wybranym w „Kolor”
 3b1d43a4	Gasi diody, gdy dźwięk ucichnie
 25525b81	{0} ({1})
-bb1834e5	Ustawienia poniżej zostały dostosowane ręcznie. Wybranie innego ustawienia wstępnego przywraca jego kombinację
-9df36e7d	Bezpieczny wybór. Przyjemnie pulsuje z basem
-4beab2e2	Żywy efekt, w którym z każdym uderzeniem perkusji rozchodzi się pierścień światła
-f6ac23cd	Najbardziej intensywny efekt z mocną zmianą koloru na każde uderzenie
-b7e7d574	Rozkłada tony od niskich do wysokich wzdłuż LED, by dźwięk był widoczny
-355fd781	{0}\nEfekt: {1} · Intensywność: {2} · Kolory: {3}
-67f5dc44	\n(Po wyłączeniu „Ogranicz miganie” miga jeszcze intensywniej)
-e3c74af7	Spokojnie i łagodnie. Kolory zmieniają się powoli co takt
-8265bcd4	Umiarkowana reakcja. Kolory zmieniają się co 2 miary
-39194da9	Żwawa reakcja. Kolory zmieniają się co miarę
-283c2191	Maksymalna reakcja. Kolory zmieniają się natychmiast co miarę, a początek taktu jest akcentowany
-899bfdf5	{0}\nPo wybraniu: reakcja {1:F0} ms · wygładzanie {2:F0} ms · kontrast {3:F0}% · minimum {4:F0}%
+117a6ede	Spokojnie i łagodnie. Kolory też zmieniają się powoli
+21df1593	Świeci z umiarkowaną reakcją
+e87f9f7e	Żwawa reakcja. Kolory też zmieniają się często
+5fd666d0	Maksymalna reakcja. Kolory też zmieniają się szybko
+7e6f2b89	{0}\nPo wybraniu: Płynność {1:F0} ms · Akcent {2:F0}% · minimum {3:F0}%
 782c7098	Teraz połowa tempa
 3da3fc0d	Teraz podwójne tempo
 587c7525	Wszystko domyślne (wartości intensywności „{0}”)
@@ -1273,8 +1195,8 @@ cde5d20f	Przechwytywanie dźwięku rozpocznie się po włączeniu „Używaj Ope
 a33ee710	Przygotowywanie przechwytywania dźwięku…
 aeb57d02	Wyświetlane przy synchronizacji z muzyką przez OpenRGB
 6a7d3717	Tempo: nieużywane
-d9cb0d66	Świeci tylko według głośności
-8d9ab8cc	Świeci w rytm stopy
+1a492d11	Świeci tylko według słyszanych dźwięków
+2281cab5	Świeci w rytm słyszanej perkusji
 58c9b655	Tempo uchwycone (pewność {0:F0}%)
 7ddda7d0	Wykrywanie tempa…
 12235fc4	Kandydat {0:F0} BPM (pewność {1:F0}%)
@@ -1355,20 +1277,6 @@ f028972c	Nie udało się uruchomić serwera WWW. Spróbuj innego numeru portu (s
 233ed082	 Można go zainstalować jednym przyciskiem w „Bezpieczeństwo i kopie zapasowe” w ustawieniach.
 5d6faa41	Otwórz ekran instalacji
 f292e9e8	Naciśnij ponownie po zakończeniu instalacji PawnIO.
-302b3d1d	Łączenie z Ollama…
-6b275359	Brak modeli. Pobierz model, np. poleceniem „ollama pull qwen2.5:7b” w PowerShell
-8b713e28	Nie znaleziono zapisanego modelu „{0}”, więc przełączono na „{1}”
-5098c728	Znaleziono modele: {0}
-e234c1c6	Nie można połączyć (czy Ollama działa?): {0}
-6ea85f7b	Nie udało się odczytać listy modeli: {0}
-7577135d	{0}: {1} ({2})
-490ac71b	[Treść przekazywana do AI]\n\n
-9c8917d5	Najpierw wybierz model przyciskiem „Odśwież listę”
-30d9aac4	Za mało zapisów. Używaj komputera przez kilka minut i uruchom ponownie
-3d4f2c52	Gotowe ({0:HH:mm})
-dea2940c	Zatrzymano
-54fa54cb	Modelu „{0}” nie ma w Ollama. Wybierz ponownie przyciskiem „Odśwież listę” albo uruchom w PowerShell „ollama pull {1}”
-d7dc8672	Błąd: {0}
 2ccbef69	Test chłodzenia potrwa około {0} min.\n\n
 502399da	• Podczas testu CPU pracuje z pełną mocą, więc wentylatory będą głośniejsze.\n
 c0d1c3f1	• Gdy temperatura CPU osiągnie {0:F0}°C, obciążenie zatrzyma się automatycznie.\n
@@ -1378,7 +1286,6 @@ e8547f63	Teraz {0:F0}°C / maks {1:F0}°C
 555758d6	Test chłodzenia zakończony: {0}
 8c1ed861	Zapisz raport testu chłodzenia
 73ba74aa	Tekst (*.txt)|*.txt
-dab5f292	Oceń wyniki ostatniego testu chłodzenia i zaproponuj ulepszenia ustawień wentylatorów.
 6451d704	Dostęp do sprzętu: LibreHardwareMonitor + PawnIO\n
 6c7b6a5b	Plik ustawień: {0}
 1ffe58b3	Temperatura osiągnęła limit
@@ -1397,7 +1304,7 @@ b47a04b8	Powiadomienie
 d3ec144f	Wirtualny ({0})
 f45a5a37	Wykryty sprzęt. Przyciskiem obrazu można podmienić obraz, np. na własne zdjęcie
 31e94c42	Ustaw dla każdego wentylatora zależność obrotów od temperatury. Zmiany są od razu stosowane i zapisywane
-b5ccd0c3	Automatyczna diagnoza z zapisów i kontrola kurzu oraz zużycia wentylatorów (porady AI opcjonalnie)
+e60100f1	Automatyczna diagnoza z zapisów i kontrola kurzu oraz zużycia wentylatorów
 73339fb8	Do 24 godzin temperatur i obrotów (bez okresów, gdy aplikacja była zamknięta; przed ponownym uruchomieniem średnie minutowe)
 389ce2cc	Szacunkowy koszt energii i zapisy awarii
 4bd55735	Przez OpenRGB podświetla diody komputera zależnie od temperatury, tęczą, w rytm muzyki itd.
@@ -1455,7 +1362,6 @@ f64f01ee	Efekt LED
 bc541527	Połączenie LED
 555e63bb	Wyłączone (sterowanie trwa)
 16b197c1	Gasi wszystkie diody. Połączenie trwa, więc urządzenia nie wracają do własnych efektów
-08f31115	Efekt synchronizacji z muzyką
 a673c69a	Pokaż miniwidżet
 df9fa4f9	Zakończ (oddaj BIOS)
 bb5165cb	Wyłącz połączenie LED
@@ -1749,17 +1655,6 @@ d74a156a	Nie steruj tymi samymi wentylatorami ani diodami w CAM (urządzenia na 
 f095a744	To nie jest plik ustawień FanControl. Wybierz plik .json z folderu Configurations w folderze FanControl.
 f94ca8e1	Wyłącz Aura (podświetlenie) w ustawieniach Armoury Crate albo odinstaluj Armoury Crate.
 b9b79f98	FanControl ({0})
-1dda0fb4	{0} analizuje… (za pierwszym razem wczytanie modelu trwa dłużej; karta graficzna jest wtedy mocno obciążona, więc ekran może trochę zwalniać)
-2e1a67a7	  - Ma {0} krzywe; używana jest najwyższa wartość z nich
-427c4cc1	    W zarejestrowanych temperaturach ({0:F0}–{1:F0}°C) ta krzywa daje {2:F0}–{3:F0}%
-78be23e3	{0}, krzywa „{1}” ({2}): maksimum {3:F0}°C zostawia tylko {4:F0}°C do orientacyjnego limitu, więc trzeba wcześniej przyspieszyć. Przesuń punkty poniżej {5:F0}% o {6:F0}°C w lewo → {7} (wartość przy najwyższej temperaturze {8:F0}% → {9:F0}%)
-a0e14853	## Sugestie obliczone przez aplikację (ulepszenia tylko stąd)
-a94350a2	({0} są sterowane przez BIOS lub sterownik i ta aplikacja nie może ich zmienić. Nie wspominaj o nich w sugestiach ani uwagach)
-bf70c08b	Podsumowywanie zapisów…
-d69c93be	{0}, krzywa „{1}” ({2}): maksimum {3:F0}°C zostawia {4:F0}°C do orientacyjnego limitu, więc może być ciszej. Przesuń punkty poniżej {5:F0}% o {6:F0}°C w prawo → {7} (wartość przy najwyższej temperaturze {8:F0}% → {9:F0}%)
-e0338723	- Brak (obecne ustawienia są w porządku)
-f1f22e7a	## Wentylatory sterowane przez tę aplikację: ustawienia i wyniki
-f6280d14	 (orientacyjny limit {0:F0}°C, zapas do maksimum {1:F0}°C)
 1b4c8ef3	Zapamiętuj już słuchane utwory
 33f1fdda	Zapamiętuje uderzenia znalezione przez AI dla każdego utworu i trafia w nie od początku, gdy utwór zagra ponownie (utwory rozróżnia kod utworzony z tytułu w Spotify i podobnych; tytuły i dźwięk nie są zapisywane)
 5ae7b468	Co kilka sekund AI (Beat This!) sprawdza najnowszy dźwięk i poprawia światła, jeśli podążają za złym tempem lub słabą częścią taktu. Działa tylko na tym PC i używa trochę CPU
@@ -1914,13 +1809,6 @@ b6ac496a	Otwórz instrukcję
 44b1af0b	Nie udało się otworzyć przeglądarki: {0}
 ce000878	Nie udało się otworzyć instrukcji.
 52b3b243	Nie znaleziono OpenRGB. Zainstaluj OpenRGB (darmowy) i uruchom go (jeśli włączysz „Uruchamiaj OpenRGB, jeśli nie działa”, ta aplikacja uruchomi OpenRGB zainstalowany w Program Files).
-94a21ec2	Podział instrumentów
-8703d0a3	Przy efekcie „Każda część w swojej roli”: jaki dźwięk lub instrument rozświetla strefę, której „Dźwięk, na który reagować” to „Według części”. Dźwięki wybrane dla poszczególnych stref pozostają bez zmian
-876fdd1c	Instrumenty są rozpoznawane z dźwięku, więc w niektórych utworach mogą się mylić. Szybkie dźwięki (hi-hat, werbel) są pokazywane jako małe iskry światła, a wolno odświeżane urządzenia, takie jak karty graficzne i pamięć, świecą tylko kolorem instrumentu wyróżniającego się w danej części utworu
-5519f7df	Jednym kolorem nie da się odróżnić instrumentów po barwie. Wybierz efekt „Instrumenty”, aby pokazywać je jasnością, miejscem i ruchem (stopa rozświetla wszystko, hi-hat to małe iskry, wokal ustala ogólną jasność itd.)
-1b6f3970	Rozpoznawaj instrumenty za pomocą AI
-4e43701b	Przy efekcie „Każda część w swojej roli”: na jaki dźwięk świeci ta strefa. „Według części” stosuje „Podział instrumentów” (przy wysokości dźwięku: wentylatory basy, karta graficzna średnie, pamięć i klawiatury wysokie). Jeśli kilka stref na tym samym urządzeniu dostaje ten sam dźwięk (np. złącza wentylatorów), są dzielone po kolei. Możesz też wybrać jeden instrument, np. stopę, werbel lub wokal
-b555c16c	AI instrumentów
 dbb80bf4	Obroty potrzebne do utrzymania celu {0:F0}°C: {1:F0}% lub mniej (pomiar zakończył się przedwcześnie, więc niższych obrotów nie zmierzono)
 da6452ac	Dyski
 bb721e17	Płyta główna i inne
@@ -1933,35 +1821,11 @@ bb721e17	Płyta główna i inne
 d71badc6	Przełącz na krzywą opartą na „{0}”
 d0514409	W profilu „{0}” przełączono na standardową krzywą opartą na „{1}”.
 dc31499c	Czujnik wirtualny „{0}”: nie można odczytać czujników źródłowych ({1}), więc jest liczony tylko z pozostałych czujników.
-a0b3b7dd	Instrumenty
-139d2c30	Stopa rozświetla wszystko, werbel jedną stronę, hi-hat małe iskry, bas daleki koniec, wokal ogólną jasność, a gitara i klawisze płynące światło. Instrumenty da się rozróżnić nawet jednym kolorem (Tylko wybrany kolor). Małe strefy i urządzenia o niskiej częstotliwości odświeżania pokazują mniej szczegółów.
-d3efe37c	Według instrumentu
-e8d8b63a	Tylko perkusja
-31b76718	Wysokość dźwięku (niskie, średnie, wysokie)
-ce37ccb7	Każda część świeci w rytm własnego instrumentu: wentylatory do stopy, pamięć i klawiatury do hi-hatu, karta graficzna do wokalu itd. Przy kilku złączach wentylatorów są one po kolei dzielone na stopę, werbel, hi-hat i bas
-c7cc18b1	Świeci tylko na stopę, werbel i hi-hat. Gitara i wokal go nie rozświetlają
-7b659d5a	Dzieli według wysokości dźwięku: wentylatory do basów, karta graficzna do średnich, pamięć do wysokich (jak dotąd)
-c33f330a	Stopa
-8b911b1b	Werbel
-7ae7bcde	Hi-hat i talerze
-f5489867	Bas (instrument)
-412c6fd5	Wokal i partia prowadząca
-203562ee	Akordy (klawisze, gitara)
-dac2be1c	Pady i syntezator
 64270fa4	{0}: pomiar zakończył się przed osiągnięciem najniższych obrotów utrzymujących cel, więc nie utworzono krzywej i pozostaje obecna ({1})
 d5a051f9	Obroty potrzebne do utrzymania {0:F0}°C: {1:F0}% lub mniej (niższych obrotów nie zmierzono)
 0c8c7106	* Nie zmierzono najniższych obrotów utrzymujących cel, więc ta krzywa nie zostanie wstawiona nawet po zastosowaniu (pozostaje obecna krzywa)
 e2a336cd	Nie zmierzono najniższych obrotów utrzymujących cel, więc krzywej nie wstawiono (pozostaje obecna krzywa).
 90a68504	Poniżej {0:F0}% obroty prawie się nie zmieniają (własne minimalne obroty wentylatora).
-f82e6ca4	Reaguje na: świeci na stopę (werbel słabiej, uderzenia bez perkusji pozostają ciemne; na basy przy wyłączonym tempie). Kolor zmienia się na stopę na początku taktu i przy nowej części utworu
-ba3eca1b	Reaguje na: długość zależy od głośności, a przy stopie i werblu podskakuje
-55d26131	Reaguje na: koniec basowy świeci na stopę, reszta aż do wysokich według siły każdej wysokości dźwięku (każda wysokość ma własny kolor)
-1b304b0e	Reaguje na: przy każdym uderzeniu stopy (bębna basowego) pojawia się pierścień światła (także przy głośnych dźwiękach, np. wybuchach). Po uchwyceniu tempa wyprzedza powtarzające się uderzenia stopy
-06cc66f6	Reaguje na: stopa, werbel, hi-hat i początki dźwięków, np. gitary (gdy tempo jest uchwycone), świecą każdy w inny sposób
-4a0ca652	Reaguje na: tylko dźwięk wybrany dla każdej części (strefy): basy, średnie, wysokie lub instrument
-3d52d090	Reaguje na: każdy instrument (na kartach graficznych i pamięciach narasta w rytm uderzeń w kolorze wyróżniającego się instrumentu)
-db443d49	Co sekundę sprawdza dźwięk z ostatnich 2 sekund. Kolory zmieniają się przez kilka sekund i nie migają. Kolory nie zmieniają się przy paletach „Tylko wybrany kolor” i „Kolory zbliżone do wybranego” ani przy efektach Wskaźnik głośności i Każda część w swojej roli
-419d7bd1	AI (CED-Tiny) rozpoznaje instrument wyróżniający się w każdej części utworu (wokal, gitara, fortepian, dęte blaszane, syntezator, smyczki) i powoli zmienia kolory (niebieski dla wokalu, złoty dla dętych blaszanych, pomarańczowy dla gitary itd.). Przy jednym kolorze zmienia zamiast tego sposób ruchu efektu „Instrumenty”. Działa tylko na tym PC i zużywa trochę CPU i pamięci
 eb06c11b	Karta graficzna: zapis bezpośredni (najwyżej {0} na sekundę{1})
 965f43a6	Aplikacja zapisuje do tej karty graficznej bezpośrednio (przez I2C NVIDIA), a nie przez OpenRGB. Strefa w jednym kolorze jest zapisywana za jednym razem, więc działa szybko, a jasność też podąża za muzyką.
 0ac5666c	Gdy LED-y mają różne kolory, każdy zapis trwa ok. 35 ms, więc w trybie automatycznym aplikacja wysyła najwyżej 10 razy na sekundę (w momencie uderzenia wysyła od razu, nie czekając na regularną wysyłkę).
@@ -1979,7 +1843,6 @@ bbdc7d0b	Teraz {0:F0}°C / wentylator {1:F0}% / ustabilizuje się ok. {2:F0}°C
 903dee0e	Ponowny pomiar da krzywe, które także w tej porze roku będą ciche i bezpieczne (ok. 30–60 min).
 47437bdc	Powoli przechodzi przez kolory palety. Zatrzymuje się na chwilę na jednym kolorze, a potem płynnie przechodzi do następnego (nie reaguje na dźwięk, bez migania)
 cb281e71	Tęcza przy 1× robi jedno okrążenie w 30 s (10 s przy 3×, 3 s przy 10×); oddychanie przy 1× trwa 6 s. Nastrój przy 1× zmienia kolor na następny co 8 s
-9409032e	Do pracy lub w nocy. Świeci łagodnie i delikatnie w rytm instrumentów
 cba95295	Kolory efektu „Nastrój” wybranego dla urządzenia lub strefy
 3332ccb8	Trwa wymiana sterownika grafiki (temperatury GPU nie są odczytywane)
 c4cc7169	Zeph-Iris zamknął się w trakcie aktualizacji (ponownej instalacji) sterownika grafiki, więc proces nadzorczy automatycznie uruchomił go ponownie. Sterowanie wentylatorami zostanie wznowione po zakończeniu wymiany sterownika.

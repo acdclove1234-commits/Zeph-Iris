@@ -76,7 +76,7 @@ public static class ChainFlashBenchTests
         if (!Directory.Exists(dir)) { T.Skip("CHAIN_WAV is not a folder"); return; }
         var songs = ListSongs(dir);
         if (songs.Count == 0) { T.Skip("CHAIN_WAV has no song_NN.wav"); return; }
-        string[] styles = (Environment.GetEnvironmentVariable("CHAIN_STYLES") ?? MusicStyles.BeatHue)
+        string[] styles = (Environment.GetEnvironmentVariable("CHAIN_STYLES") ?? MusicStyles.Sparkle)
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         string[] devs = (Environment.GetEnvironmentVariable("CHAIN_DEV") ?? "strip,pny").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         string delaySpec = Environment.GetEnvironmentVariable("CHAIN_DELAY") ?? "1.0";
@@ -282,7 +282,7 @@ public static class ChainFlashBenchTests
                 {
                     var dev = dn == "pny" ? new RgbDevice(5, "PNY GeForce RTX ARGB Epic-X", 41, RgbDevice.TypeGpu, new[] { 4, 20, 17 }) { DirectGpu = true }
                                           : new RgbDevice(0, "Strip", 24, 4, null, "HID: x");
-                    var music = MusicTuning.Resolve(cfg) with { Effect = st };
+                    var music = MusicTuning.Resolve(cfg);
                     var input = new RenderInput { Cfg = cfg, Music = music, Device = new RgbDeviceSettings { Name = dev.Name } };
                     string label = $"{st}/{dn}";
                     var L = new Lane { Label = label, R = new DeviceRenderer(dev), In = input, Out = new Rgb[dev.LedCount], Prev = new int[dev.LedCount] };
@@ -578,7 +578,6 @@ public static class ChainFlashBenchTests
         input.TPrevEval = double.IsNaN(lastT) ? t : lastT;
         input.Dt = double.IsNaN(lastT) ? 1 / Fps : t - lastT;
         input.Beat = e.Beat;
-        input.Scene = e.Scene;
         input.Features = e.Features;
         e.Features.Sample(t, input.Frame);
         input.Events.Clear();

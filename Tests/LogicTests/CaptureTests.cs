@@ -135,7 +135,7 @@ public static class CaptureTests
         T.Check(!BeatState.None.HasTempo && !BeatState.None.Crossed(0, 100), "no tempo → never crosses");
     }
 
-    public static void TestMusicConfigNormalizeAndPresets()
+    public static void TestMusicConfigNormalizeAndIntensity()
     {
         var cfg = new AppConfig();
         cfg.Rgb.Music.GainDb = 99;
@@ -146,15 +146,12 @@ public static class CaptureTests
         cfg.Rgb.DeviceSettings.Add(new RgbDeviceSettings { Name = "GPU", Reverse = true });
         cfg.Normalize();
         T.Check(cfg.Rgb.Music.GainDb == 12 && cfg.Rgb.Music.Palette == Palettes.Rainbow && cfg.Rgb.Music.TempoFactor == 2.0, "music settings clamped");
-        T.Check(cfg.Rgb.MusicStyle == MusicStyles.BeatHue, "unknown effect falls back");
+        T.Check(cfg.Rgb.MusicStyle == MusicStyles.Sparkle, "unknown effect falls back");
         T.Check(cfg.Rgb.DeviceSettings.Count == 1 && cfg.Rgb.DeviceSettings[0].Reverse, "duplicate device settings merged (last wins)");
 
-        MusicTuning.ApplyPreset(cfg.Rgb, MusicPresets.Party);
-        T.Check(cfg.Rgb.MusicStyle == MusicStyles.Ripple && cfg.Rgb.Music.Intensity == Intensities.High && cfg.Rgb.Music.Preset == MusicPresets.Party, "preset applies effect + intensity");
+        MusicTuning.ApplyIntensity(cfg.Rgb.Music, Intensities.High);
         var r = MusicTuning.Resolve(cfg.Rgb);
-        T.Check(r.ColorStepBeats == 1 && r.FlashAmp > 0.8 && !r.DownbeatAccent, "resolved intensity values");
-        cfg.Rgb.Music.Intensity = Intensities.Intense;
-        T.Check(MusicTuning.Resolve(cfg.Rgb).DownbeatAccent, "downbeat accent only when intense");
+        T.Check(r.ColorStepBeats == 1 && r.FlashAmp > 0.8, "resolved intensity values");
         var es = MusicTuning.EngineSettings(cfg.Rgb);
         T.Check(es.Punch is >= 0 and <= 1 && es.AutoBalance is >= 0 and <= 1, "engine settings use 0..1 fractions");
     }

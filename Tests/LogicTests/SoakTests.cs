@@ -129,8 +129,8 @@ public static class SoakTests
             new RgbDevice(1, "Board", 34, 0, new[] { 10, 8, 8, 8 }, "HID: x") { ZoneNames = new[] { "Board", "Header 1", "Header 2", "Header 3" } },
             new RgbDevice(2, "NVIDIA GeForce RTX 5070 Ti", 6, RgbDevice.TypeGpu, new[] { 1, 1, 1, 1, 1, 1 }, "I2C: x"),
         };
-        var styles = MusicStyles.All.Select(s => (Mode: RgbModes.Music, Style: s))
-            .Concat(new[] { RgbModes.Temperature, RgbModes.Rainbow, RgbModes.RainbowStatic, RgbModes.Breathing, RgbModes.Static }.Concat(RgbModes.Ambient).Select(m => (Mode: m, Style: MusicStyles.BeatHue)))
+        var styles = new[] { MusicStyles.Sparkle }.Select(s => (Mode: RgbModes.Music, Style: s))
+            .Concat(new[] { RgbModes.Temperature, RgbModes.Rainbow, RgbModes.RainbowStatic, RgbModes.Breathing, RgbModes.Static }.Concat(RgbModes.Ambient).Select(m => (Mode: m, Style: MusicStyles.Sparkle)))
             .ToList();
         int bad = 0, exceptions = 0;
         string firstBad = "";
@@ -145,7 +145,7 @@ public static class SoakTests
             var r = new DeviceRenderer(dev);
             var input = new RenderInput
             {
-                Cfg = cfg, Music = ResolvedMusic.Default with { Effect = style },
+                Cfg = cfg, Music = ResolvedMusic.Default,
                 Device = new RgbDeviceSettings { Name = dev.Name, Zones = dev.Index == 1 ? new() { new RgbZoneSettings { Name = "Header 2", Fans = 2 } } : new() },
                 Temperature = 50,
             };

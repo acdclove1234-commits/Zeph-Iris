@@ -33,7 +33,7 @@ public enum AudioEventKind
     Drop,
     /// <summary>同期テストのクリック音（AudioEngine.ClickDetect が true のときだけ）</summary>
     Click,
-    /// <summary>打楽器ではない中音の立ち上がり（ギターのストローク・はじく音など。響き線の音がないのでスネアにしなかった音）。きらめきだけが使う</summary>
+    /// <summary>打楽器ではない中音の立ち上がり（ギターのストローク・はじく音など。響き線の音がないのでスネアにしなかった音）。ドラムのない曲の 1 音ごとの光に使う</summary>
     Tonal,
 }
 

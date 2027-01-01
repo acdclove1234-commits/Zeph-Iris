@@ -204,6 +204,19 @@ public sealed class BeatTracker
         /// <summary>予測した拍の並びのずれの見分け: 離れた音がこの回数続いて、同じ向き・ばらつき OffsetSpreadSec 秒以内なら、ずれとして直す（0 = しない）</summary>
         internal static int OffsetRun = 3;
         internal static double OffsetSpreadSec = 0.03;
+        /// <summary>拍の AI（または覚えた曲）が今の並びを確かめている間の、確かさの下限（0 = なし）。キックが拍の上にない曲・間奏では、並びは合っているのに
+        /// 確かさだけが下がり、予測の光が弱まって、遅れて届く出来事の光に入れ替わっていた</summary>
+        internal static double AiConfFloor = 0.9;
+        /// <summary>AI・覚えた曲で合わせた（Steer）あと、次の確認までロックを保つ秒数（0 = しない。合わせてはすぐ外すことを繰り返していた）</summary>
+        internal static double SteerHoldSec = 8;
+        /// <summary>_music がこれ以上なら、AI が確かめているテンポから、くし形のフィルターの言うテンポへ乗り換えない</summary>
+        internal static double MusicMin = 0.45;
+        /// <summary>_music がこれ以上で、AI が 2 回続けて同じ並びを見たら、キックが拍の上になくても確かめられた並びとする</summary>
+        internal static double MusicProven = 0.6;
+        /// <summary>AI が確かめている間、周期を AI の周期からこの割合までしか離さない（0 = 決めない。間奏の雑音に引かれて 143 → 146 BPM に流れていた）</summary>
+        internal static double AnchorSpread = 0.005;
+        /// <summary>1 拍おきに光らせているとき、もう一方の拍だと続けて何回言われたら入れ替えるか</summary>
+        internal static int PubHalfFlips = 5;
     }
 
     // ===== テンポ
@@ -518,15 +531,125 @@ public sealed class BeatTracker
     /// </summary>
     /// <param name="externalTempo">false なら、ロックを延ばすだけで、倍速の候補を今の周期として扱う期限（_externalTempoUntil）は延ばさない
     /// （覚えた曲の 1 拍おきの並びで確かめたとき。追跡は倍速のまま数えて、光らせ方だけ 1 拍おきにしている）</param>
-    public void AiConfirmed(double untilT, bool externalTempo = true)
+    /// <param name="periodSec">確かめた並びの周期（秒。倍・半分でもよい）。0 なら、前に知らされた周期のまま</param>
+    /// <param name="sure">AI の拍が、長い窓の全体でほぼ完全にそろっている（話し声ではまずない）: くし形のフィルターが迷っていても、確かめられた回数に数える</param>
+    public void AiConfirmed(double untilT, bool externalTempo = true, double periodSec = 0, bool sure = false)
     {
         if (Lock == BeatLock.Unlocked) return;
+        if (periodSec > 0)
+        {
+            double a = periodSec * _f;
+            foreach (double q in new[] { a, a / 2, 2 * a }) if (Math.Abs(q / _period - 1) < BeatAssist.PeriodTol) { _anchorPeriod = q; break; }
+            SetPeriodKeepLast(NearAnchor(_period));
+        }
         _aiHoldUntil = Math.Max(_aiHoldUntil, untilT);
+        _aiSure |= sure;
+        if ((HearsMusicWell || sure) && _tNow - _aiSeenT >= 3)
+        {
+            _aiSeenT = _tNow;
+            if (++_aiSeen >= 2) _proven = true;
+        }
+        if (_proven) _conf = Math.Max(_conf, Tune.AiConfFloor);
         if (!externalTempo) return;
         _externalTempoUntil = untilT;
         _externalPeriod = _period;
     }
+    // AI の拍の並びの周期（コマ）。AI が確かめている間は、間奏の雑音に引かれて周期がここから離れないようにする
+    private double _anchorPeriod;
+    private double NearAnchor(double period) =>
+        Tune.AnchorSpread > 0 && _anchorPeriod > 0 && AiStrong() && Math.Abs(_period / _anchorPeriod - 1) < 0.06
+            ? Math.Clamp(period, _anchorPeriod * (1 - Tune.AnchorSpread), _anchorPeriod * (1 + Tune.AnchorSpread)) : period;
+
     private bool AiHolding() => _lock != BeatLock.Unlocked && _tNow < _aiHoldUntil;
+
+    /// <summary>
+    /// この並びは、AI の言葉だけでなく、実際の音でも確かめられたか（ロック中に、音から求めた確かさが LockConf 以上の拍が ProvenBeats 拍続いたか、
+    /// くし形のフィルターが一定のテンポを聞き続けている間か、AI の拍がほぼ完全にそろっている間に、AI が 2 回同じ並びを見た）。
+    /// 話し声や足音でも AI はそろった拍を返すことがあるので、間奏の間も強く保つ（AiStrong）のは、確かめられた並びだけ
+    /// </summary>
+    private bool _proven;
+    private bool _aiLetGo;    // 保つのをやめた直後（AiEnded）: 次の拍も確かさが低ければ外す
+    private bool _aiSure;     // この並びで、AI の拍がほぼ完全にそろっていた（AiConfirmed・Steer の sure）
+    private int _aiSeen;      // 今のロックで、AI が同じ並びを見た回数（MusicProven に届いているときか、AI の拍がほぼ完全にそろっているときだけ数える）
+    private double _aiSeenT;
+    private double _music;    // テンポの確かさの、MusicSec 秒の平均
+    private const double MusicSec = 4;
+    /// <summary>くし形のフィルターが、この数秒、一定のテンポを聞いているか（話し声ではすぐ false になる。曲でも静かな間奏では false になる）</summary>
+    internal bool HearsMusic => _music >= Tune.MusicMin;
+    /// <summary>HearsMusic よりはっきり、一定のテンポを聞いているか（曲が続いているとみてよい）</summary>
+    internal bool HearsMusicWell => _music >= Tune.MusicProven;
+    private int _provenRun;
+    private double _provenPeriod, _provenBeatT = double.NegativeInfinity;   // 確かめられた並びの周期（コマ）と、最後の拍の時刻（音の時刻）
+    private const int ProvenBeats = 8;
+    /// <summary>ロックが外れたあと、確かめられた並びを覚えておく長さ（秒）</summary>
+    private const double ProvenKeepSec = 60;
+    /// <summary>AI が確かめていて、実際の音でも一度は確かめられた並び</summary>
+    private bool AiStrong() => _proven && AiHolding();
+    /// <summary>ロック中の並びが、もう確かめられているか（_proven）</summary>
+    internal bool Proven => _proven;
+
+    /// <summary>外から入れた並び（Steer）が、前に確かめられた並びの続きか</summary>
+    private bool ContinuesProven(double period, double beatT)
+    {
+        if (!(_provenPeriod > 0) || _tNow - _provenBeatT > ProvenKeepSec || OctaveDistance(period, _provenPeriod) > 0.01) return false;
+        double u = (beatT - _provenBeatT) * _f / Math.Min(period, _provenPeriod);
+        return Math.Abs(u - Math.Round(u)) < 0.2;
+    }
+
+    /// <summary>
+    /// AI が確かめている並びなのに、音の裏付けがない（拍の上に音がない・低音が止まった・確かさが低い拍が続いた）。休符・間奏か、曲が終わったのかは
+    /// まだ分からないので、すぐには外さず、AI に今の音をすぐ調べてもらい、裏付けが戻るまで続けて見張る（BeatAssist.CheckDoubt）
+    /// </summary>
+    internal bool InDoubt { get; private set; }
+    private int _rawBad;   // 音だけから求めた確かさが UnlockConf より低い拍が続いた数
+
+    /// <summary>AI が、もうこの並びの拍を聞いていない: 確かさが下がってもロックを保つのをやめる（いつもどおりの決まりで外れる）</summary>
+    internal void AiEnded()
+    {
+        _aiHoldUntil = double.NegativeInfinity;
+        InDoubt = false;
+        // 保っている間に裏付けのない拍をもう数えているので、次の拍も確かさが低ければすぐ外す
+        _aiLetGo = _rawBad >= LockBeats;
+        // もう一度確かめられるまで、AI の言葉だけでは強く保たない
+        _proven = _aiSure = false;
+        _provenRun = _aiSeen = 0;
+        _provenPeriod = 0;
+    }
+
+    /// <summary>AI の拍の間隔が、今の周期からはっきり離れた（曲の途中でテンポが変わった）: 周期を前の並びに留めるのをやめる</summary>
+    internal void TempoMoved() => _anchorPeriod = 0;
+
+    /// <summary>AI が確かめた並びのことをすべて忘れる（曲が変わった・音が止まった・最初から）</summary>
+    private void ForgetAi()
+    {
+        AiEnded();
+        _aiLetGo = false;
+        _provenBeatT = double.NegativeInfinity;
+        _anchorPeriod = 0;
+        _pubHalfOther = 0;
+    }
+
+    private void UpdateDoubt()
+    {
+        double raw = RawConf;
+        _provenRun = _lock != BeatLock.Unlocked && raw >= LockConf ? _provenRun + 1 : 0;
+        if (_lock == BeatLock.Unlocked) { _proven = _aiSure = false; _aiSeen = 0; }
+        else if (_provenRun >= ProvenBeats) _proven = true;
+        if (_proven && (raw >= LockConf || AiHolding()))
+        {
+            _provenPeriod = _period;
+            _provenBeatT = GridLastBeatT;
+        }
+        _rawBad = raw < UnlockConf ? _rawBad + 1 : 0;
+        InDoubt = AiStrong() && ((Tune.MissUnlockBeats > 0 && _missRun >= Tune.MissUnlockBeats) || _rawBad >= LockBeats || _n - _lastLowOnset > _noOnsetFrames);
+    }
+
+    /// <summary>音だけから求めた確かさ（AI が確かめている間の下限を掛ける前）</summary>
+    private double RawConf => _phaseConf * (0.5 + 0.5 * _tempoConf);
+
+    /// <summary>くし形のフィルターが、周期 periodSec（秒）と同じテンポ（倍・半分を含む）を、はっきり聞いているか</summary>
+    internal bool HearsTempo(double periodSec, double minConf) =>
+        _tempoConf >= minConf && _rawTau > 0 && periodSec > 0 && OctaveDistance(_rawTau, periodSec * _f) < CloseLogRatio;
 
     // 外から選んだ周期（コマ）と、次の確認までの期限。周期の選択だけではロックを延長しない。
     private double _externalPeriod, _externalTempoUntil;
@@ -544,9 +667,17 @@ public sealed class BeatTracker
     public void PublishHalf(double beatT)
     {
         if (_lock == BeatLock.Unlocked || !double.IsFinite(beatT) || _period <= 0) return;
+        // もう 1 拍おきに光らせていて、もう一方の拍だと言われたら、続けて PubHalfFlips 回言われるまで動かさない（光る拍が何度も入れ替わらないように）
+        if (PubHalfActive() && Math.Abs(HalfWrap((beatT - _pubHalfAnchor) * _f / (2 * _period))) > 0.25)
+        {
+            if (++_pubHalfOther < Tune.PubHalfFlips) return;
+        }
+        _pubHalfOther = 0;
         _pubHalfAnchor = beatT;
         _pubHalfPeriod = _period;
     }
+    private int _pubHalfOther;
+    private static double HalfWrap(double x) => x - Math.Round(x);
 
     /// <summary>
     /// 外から分かった拍の並び（拍の AI・覚えた曲）に合わせる。周期は秒、beatT はその並びの拍の 1 つの時刻（音の時刻）。
@@ -554,7 +685,7 @@ public sealed class BeatTracker
     /// </summary>
     /// <param name="probation">true なら、自分でロックしたときと同じように、直後の ProbationBeats 拍は確かさが下がったらすぐ外す
     /// （ロックを外したあとの音だけで決めた並び。話し声でも AI はそろった拍を返すことがある）</param>
-    public void Steer(double periodSec, double beatT, bool probation = false, double tempoUntil = double.NegativeInfinity)
+    public void Steer(double periodSec, double beatT, bool probation = false, double tempoUntil = double.NegativeInfinity, bool sure = false)
     {
         if (!(periodSec > 0) || !double.IsFinite(periodSec) || !double.IsFinite(beatT)) return;
         // 範囲の外のテンポは、倍・半分にして範囲に入れる（範囲の端で切ると、どのテンポとも合わない値になっていた）
@@ -570,13 +701,22 @@ public sealed class BeatTracker
         if (_hasGrid && _period > 0) _nextIdx += (long)Math.Round((next - _nextBeat) / period);
         DiagLog?.Invoke($"steer t {_tNow:F2} period {60 / periodSec:F1} (was {(_period > 0 ? 60 * _f / _period : 0):F1})");
         _rejectedPeriod = _period > 0 && Math.Abs(Math.Log(period / _period)) >= CloseLogRatio ? _period : 0;
-        _period = period;
+        _period = _anchorPeriod = period;
         _externalPeriod = period;
         _externalTempoUntil = tempoUntil;
         _pubHalfAnchor = double.NaN;
         _sideMidLevel = 0;
         _sideRun = 0;
-        _aiHoldUntil = double.NegativeInfinity;
+        // 一定のテンポが聞こえているか、AI の拍がほぼ完全にそろっている間（話し声ではない）に合わせたときは、次の確認まで保つ
+        // （シンコペーションの曲では、キックが拍の上にないので、合わせてもすぐ外れて、合わせ直しを繰り返していた）。
+        // ロック中に合わせ直すのは AI が 2 回続けて同じ並びを見たときなので、それだけで確かめられた並びとする
+        _aiSure = sure && !probation;
+        bool music = !probation && (HearsMusicWell || sure);
+        _proven = !probation && (ContinuesProven(period, beatT) || (music && _lock != BeatLock.Unlocked));
+        _provenRun = 0;
+        _aiSeen = music ? 1 : 0;
+        _aiSeenT = _tNow;
+        _aiHoldUntil = (_proven || music) && Tune.SteerHoldSec > 0 ? _tNow + Tune.SteerHoldSec : double.NegativeInfinity;
         _candidateCount = _halfRun = 0;
         _nextBeat = next;
         _hasGrid = true;
@@ -638,7 +778,8 @@ public sealed class BeatTracker
         _lock = BeatLock.Unlocked;
         _goodBeats = _badBeats = 0;
         _probation = _missReleased = false;
-        _aiHoldUntil = double.NegativeInfinity;
+        ForgetAi();
+        _music = 0;
         _lastLowOnset = long.MinValue / 4;
         Array.Clear(_lowOn);
         _closedFrames = 0;
@@ -682,7 +823,7 @@ public sealed class BeatTracker
     /// 前の曲の拍の並びを確かめ直す。曲の間に無音のない再生では、知らせが届いたときもまだ前の曲の拍の並びでロックしていることが多く、
     /// そのまま光ると 2 秒ほど前の曲の拍で光っていた（ロック中は、くし形のフィルターが別のテンポを言っても乗り換えない）。
     ///   ・ロック中なら、拍の並びを「前の曲のもの」（GridStale）とし、続く SongCheckBeats 拍で、予測した拍に音があるかを確かめる。
-    ///     その間はロックしていないことにする（「ビートで色替え」は拍の見当では光らず、キックで光る）。
+    ///     その間はロックしていないことにする（拍の見当では光らず、キックで光る）。
     ///     全部の拍に音があれば、ロックも拍の並びもそのまま（曲がつながったアルバム・DJ ミックスなど、拍が続いている）。
     ///     1 拍でも外れたら探し直す（Restart）
     ///   ・ロックしていなければ、すぐ探し直す
@@ -692,7 +833,8 @@ public sealed class BeatTracker
     /// <param name="startT">新しい曲が始まった時刻（音の時刻。分からなければ NaN = 今から SongKeepSec 秒前）。探し直すとき、これより後の立ち上がりだけを残す</param>
     public void SongChanged(double startT = double.NaN)
     {
-        _externalTempoUntil = _aiHoldUntil = double.NegativeInfinity;
+        _externalTempoUntil = double.NegativeInfinity;
+        ForgetAi();
         _pubHalfAnchor = double.NaN;
         _rejectedPeriod = 0;
         _sideMidLevel = 0;
@@ -838,12 +980,17 @@ public sealed class BeatTracker
         else if (_lock != BeatLock.Unlocked) _stuckFrames = 0;
 
         // 低音の立ち上がりがしばらくなければロックを外す。無音なら 2 秒（曲が止まったのに光り続けないように）、
-        // 音楽は鳴っていてキックだけが抜けているなら NoOnsetUnlockSec（ほかの楽器が拍を刻んでいる間は、拍の並びを保つ）
-        if (_lock != BeatLock.Unlocked && _n - _lastLowOnset > (gateOpen ? _noOnsetFrames : _noOnsetSilentFrames))
+        // 音楽は鳴っていてキックだけが抜けているなら NoOnsetUnlockSec（ほかの楽器が拍を刻んでいる間は、拍の並びを保つ）。
+        // 拍の AI が確かめている間は、音が鳴っていれば外さない（キックのない間奏のたびに外れていた）
+        if (_lock != BeatLock.Unlocked && _n - _lastLowOnset > (gateOpen ? _noOnsetFrames : _noOnsetSilentFrames)
+            && !(gateOpen && AiStrong()))
         {
+            DiagLog?.Invoke($"unlock: no low onset for {(_n - _lastLowOnset) / _f:F1} s, gate {gateOpen} (t {_tNow:F2})");
             _lock = BeatLock.Unlocked;
             _goodBeats = 0;
         }
+
+        _music += ((gateOpen ? _tempoConf : 0) - _music) / (MusicSec * _f);
 
         // 確かめている間にロックが外れた（音が止まったなど）: 探し直す
         if (_check && _lock == BeatLock.Unlocked) Restart();
@@ -873,7 +1020,7 @@ public sealed class BeatTracker
             // 今のテンポに近い: 少しずつ寄せる（ロック中は 2% 以内の差を無視して、細かく揺れないようにする）
             if (_phaseConf < 0.5 || Math.Abs(Math.Log(tf / _period)) > DeadbandLogRatio)
             {
-                SetPeriodKeepLast(_period + FollowGain * (tf - _period));
+                SetPeriodKeepLast(NearAnchor(_period + FollowGain * (tf - _period)));
             }
             _candidateCount = 0;
             _halfRun = 0;
@@ -886,7 +1033,8 @@ public sealed class BeatTracker
             _candidateCount = 0;
             // ただし速いテンポで、判定がちょうど半分と言い続けるときは半分にする（倍のテンポの 8 分音符の並びは
             // 音とよく合うので、ロックが外れるのを待つといつまでも倍のまま）
-            bool half = Tune.LockedHalveBpm > 0 && 60 * _f / _period >= Tune.LockedHalveBpm && 2 * _period <= _tauMax * 1.03
+            // AI が 1 拍おきを選んで、もう 1 拍おきに光らせている間は、数えるのは倍のままにする
+            bool half = Tune.LockedHalveBpm > 0 && !PubHalfActive() && 60 * _f / _period >= Tune.LockedHalveBpm && 2 * _period <= _tauMax * 1.03
                         && Math.Abs(Math.Log(tf / (2 * _period))) < CloseLogRatio;
             _halfRun = half ? _halfRun + 1 : 0;
             if (half && _halfRun * UpdateSec >= Tune.LockedHalveSec)
@@ -904,6 +1052,12 @@ public sealed class BeatTracker
         {
             // AI が乗り換えさせたテンポのまま確かめが続く間は、AI が退けたテンポには戻らない
             // （シンコペーションのキックの間隔が別のテンポに見える曲で、くし形のフィルターがすぐ元に戻していた）
+            _candidateCount = 0;
+            _halfRun = 0;
+        }
+        else if ((AiStrong() || (AiHolding() && (HearsMusic || _aiSure))) && _tNow < _externalTempoUntil && Math.Abs(_period / _externalPeriod - 1) < BeatAssist.PeriodTol)
+        {
+            // AI が今のテンポを確かめている間は、くし形のフィルターが別のテンポを言っても乗り換えない
             _candidateCount = 0;
             _halfRun = 0;
         }
@@ -926,6 +1080,13 @@ public sealed class BeatTracker
                 _candidateCount = 0;
                 // AI・覚えた曲が確かめたロックの猶予（AiConfirmed）は残す（消すと、テンポの揺れる曲で乗り換えのたびにロックが外れていた）
                 _externalTempoUntil = double.NegativeInfinity;
+                // 倍・半分でない別のテンポ: 前の並びで確かめたことは、新しい並びには当てはまらない
+                if (_period > 0 && OctaveDistance(tf, _period) > BeatAssist.PeriodTol)
+                {
+                    _proven = _aiSure = false;
+                    _provenRun = _aiSeen = 0;
+                    _anchorPeriod = 0;
+                }
                 _period = tf;
                 AcquirePhase(allowGlide: false);
                 _stuckFrames = 0;
@@ -935,7 +1096,8 @@ public sealed class BeatTracker
 
         if (_period <= 0) return;
         bool keepSide = false;
-        if (_hasGrid && _lock != BeatLock.Unlocked && CheckSide(out keepSide)) return;
+        // AI が確かめている間は、表か裏かも AI の側（BeatAssist.PhaseByKicks）で決める（両方で決めると、半拍ずつ行き来する）
+        if (_hasGrid && _lock != BeatLock.Unlocked && !AiStrong() && CheckSide(out keepSide)) return;
         if (!_hasGrid)
         {
             AcquirePhase(allowGlide: false);
@@ -1457,7 +1619,7 @@ public sealed class BeatTracker
             && _hitHist[previous] && _hitHist[earlier] && _errHist[previous] * e > 0 && _errHist[earlier] * e > 0)
             gain *= 2;
         _nextBeat += PhaseGain * gain * e;
-        double newPeriod = Math.Clamp(_period + PeriodGain * gain * e, _tauMin * 0.9, _tauMax * 1.1);
+        double newPeriod = NearAnchor(Math.Clamp(_period + PeriodGain * gain * e, _tauMin * 0.9, _tauMax * 1.1));
         _period = newPeriod;
         _glide -= (_nextBeat - _period - oldLast) / _f;
 
@@ -1539,6 +1701,7 @@ public sealed class BeatTracker
         _phaseConf = cErr * cRatio * cHit;
         DiagConf?.Invoke(cErr, cRatio, cHit);
         _conf = _phaseConf * (0.5 + 0.5 * _tempoConf);
+        if (AiStrong()) _conf = Math.Max(_conf, Tune.AiConfFloor);
     }
 
     /// <summary>
@@ -1604,12 +1767,14 @@ public sealed class BeatTracker
     private void UpdateLock()
     {
         RememberTempo();
+        UpdateDoubt();
         _goodBeats = _conf >= LockConf ? _goodBeats + 1 : 0;
         // 曲が続いている（SteadyTempo）間は、確かさが下がっても拍の数でも時間でも外さない
         // （シンコペーションで拍の位置を取り直した・生演奏のテンポがゆっくり揺れただけ）。
         // 拍の AI が同じ並びを確かめている間（AiConfirmed）も外さない
         bool steady = SteadyTempo() || AiHolding();
-        _badBeats = _conf < UnlockConf && !steady ? _badBeats + 1 : 0;
+        _badBeats = _conf < UnlockConf && !steady ? Math.Max(_badBeats + 1, _aiLetGo ? LockBeats : 0) : 0;
+        _aiLetGo = false;
         if (_conf >= UnlockConf || _lock == BeatLock.Unlocked || steady) _okConfT = _tNow;
         // 自分でロックした直後（ProbationBeats 拍まで）に確かさが下がった（曲が続いているときは見ない）
         if (_probation && _lock != BeatLock.Unlocked && ++_probationBeats > Tune.ProbationBeats) _probation = false;
@@ -1627,7 +1792,8 @@ public sealed class BeatTracker
             }
         }
         else if (Tune.MissUnlockBeats > 0 && _missRun >= Tune.MissUnlockBeats
-                 && (_n - _lastLowOnset > Math.Max(MissSec() * _f, Tune.MissUnlockLowBeats * _period) || _lowGoneRun >= Math.Max(Tune.MissUnlockBeats, MissSec() * _f / _period)))
+                 && (_n - _lastLowOnset > Math.Max(MissSec() * _f, Tune.MissUnlockLowBeats * _period) || _lowGoneRun >= Math.Max(Tune.MissUnlockBeats, MissSec() * _f / _period))
+                 && !AiStrong())
         {
             // 予測した拍に音がなく、低音も止まった（曲が終わって話し声だけになった）: すぐに外す。
             // 確かさの記録も消す（消さないと、残った曲の拍の記録で次の拍にまたロックしていた）
@@ -1646,6 +1812,7 @@ public sealed class BeatTracker
         else if (_badBeats >= LockBeats || _tNow - _okConfT > Math.Max(CoastMaxSec, LockBeats * _period / _f)
                  || probationFail)
         {
+            DiagLog?.Invoke($"unlock: {(probationFail ? "probation" : _badBeats >= LockBeats ? "bad beats" : "coasting too long")} conf {_conf:F2} tempo {_tempoConf:F2} (t {_tNow:F2})");
             _probation = false;
             _lock = BeatLock.Unlocked;
             // 拍が合わなくなって外した: 曲のテンポが変わったかもしれないので、覚えたテンポを見張る（WatchMemory）
@@ -1732,7 +1899,7 @@ public sealed class BeatTracker
             if (_lock == BeatLock.Unlocked || _tNow >= _memHoldUntil) _memHold = false;
             else { _memBeats = 0; return; }
         }
-        _memBeats = _lock == BeatLock.Locked && _conf >= Tune.MemConf ? _memBeats + 1 : 0;
+        _memBeats = _lock == BeatLock.Locked && RawConf >= Tune.MemConf ? _memBeats + 1 : 0;
         if (_memBeats < Tune.MemMinBeats) return;
         _memPeriod = _period;
         _memAtSec = _tNow;
@@ -1867,7 +2034,8 @@ public sealed class BeatTracker
 
     private void SilenceReset()
     {
-        _externalTempoUntil = _aiHoldUntil = double.NegativeInfinity;
+        _externalTempoUntil = double.NegativeInfinity;
+        ForgetAi();
         _pubHalfAnchor = double.NaN;
         _rejectedPeriod = 0;
         _sideMidLevel = 0;

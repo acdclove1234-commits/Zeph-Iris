@@ -74,7 +74,7 @@ public static class BeatFlashBenchTests
         if (string.IsNullOrEmpty(spec)) return;
         var dirs = spec.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var setNames = (Environment.GetEnvironmentVariable("BFL_SETS") ?? "A;B;C;D").Split(';');
-        string[] styles = (Environment.GetEnvironmentVariable("BFL_STYLES") ?? MusicStyles.BeatHue)
+        string[] styles = (Environment.GetEnvironmentVariable("BFL_STYLES") ?? MusicStyles.Sparkle)
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         string devSpec = Environment.GetEnvironmentVariable("BFL_DEV") ?? "strip";
         double maxSec = double.TryParse(Environment.GetEnvironmentVariable("BFL_SEC"), System.Globalization.CultureInfo.InvariantCulture, out double ms) && ms > 0 ? ms : 90;
@@ -211,7 +211,7 @@ public static class BeatFlashBenchTests
             foreach (var st in styles)
             {
                 var dev = DeviceOf(dn);
-                var music = MusicTuning.Resolve(cfg) with { Effect = st };
+                var music = MusicTuning.Resolve(cfg);
                 var input = new RenderInput { Cfg = cfg, Music = music, Device = new RgbDeviceSettings { Name = dev.Name } };
                 lanes.Add(new Lane { Label = devs.Length > 1 || dn != "strip" ? $"{st}/{dn}" : st, Style = st, R = new DeviceRenderer(dev), In = input, Out = new Rgb[dev.LedCount], Prev = new int[dev.LedCount] });
             }
@@ -247,7 +247,6 @@ public static class BeatFlashBenchTests
         input.TPrevEval = double.IsNaN(lastT) ? t : lastT;
         input.Dt = double.IsNaN(lastT) ? 1 / Fps : t - lastT;
         input.Beat = e.Beat;
-        input.Scene = e.Scene;
         input.Features = e.Features;
         e.Features.Sample(t, input.Frame);
         input.Events.Clear();

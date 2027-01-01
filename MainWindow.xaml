@@ -142,7 +142,7 @@
             <Setter Property="TextAlignment" Value="Right"/>
             <Setter Property="DockPanel.Dock" Value="Right"/>
         </Style>
-        <!-- 選択肢のチップ（プリセット・強さ・パレット・テンポなど）。選ばれているもの（IsSelected）は色が付く -->
+        <!-- 選択肢のチップ（強さ・パレット・テンポなど）。選ばれているもの（IsSelected）は色が付く -->
         <Style x:Key="ChoiceChip" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
             <Setter Property="FontSize" Value="13"/>
@@ -162,33 +162,6 @@
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentGradient}"/>
                                 <Setter Property="Foreground" Value="White"/>
-                            </DataTrigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <!-- 音楽の表現のギャラリー（名前と説明のカード） -->
-        <Style x:Key="EffectTile" TargetType="Button">
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="0,0,8,8"/>
-            <!-- 高さは 92 から。名前が 2 行になるカードは高くなり、同じ行のカードもその高さにそろう（AdaptiveWrapPanel） -->
-            <Setter Property="MinHeight" Value="92"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                                BorderThickness="2" CornerRadius="12" Padding="12,9">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource MutedBrush}"/>
-                            </Trigger>
-                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
                             </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -253,20 +226,6 @@
                     <Border Width="46" Height="12" CornerRadius="6" Background="{Binding Swatch}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
                 </StackPanel>
-            </Button>
-        </DataTemplate>
-        <DataTemplate x:Key="EffectTileTemplate">
-            <!-- 名前は 2 行まで折り返す（長い言語でも切れにくく）。説明は 3 行まで（全文はマウスを乗せたときの説明） -->
-            <Button Style="{StaticResource EffectTile}" Click="OnLightingChoiceClick" ToolTip="{Binding Tip}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="40"/>
-                    <TextBlock Grid.Row="1" Text="{Binding Description}" Style="{StaticResource Caption}" FontSize="12" Margin="0,3,0,0"
-                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="48"/>
-                </Grid>
             </Button>
         </DataTemplate>
         <!-- 色の候補（選ばれている色には白い輪を付ける） -->
@@ -1250,61 +1209,9 @@
                 </Border>
             </Grid>
 
-            <!-- ================= 診断（自動診断・ファンのホコリと劣化・AI はオプション） ================= -->
+            <!-- ================= 診断（自動診断・ファンのホコリと劣化） ================= -->
             <ScrollViewer x:Name="ToolsPage" Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="36,0,36,30" Visibility="Collapsed">
                 <StackPanel>
-                    <!-- オプション機能: AI 冷却アドバイザー（既定はオフ。オンにすると、すぐ下にカードが出る） -->
-                    <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                        <DockPanel>
-                            <Border DockPanel.Dock="Left" CornerRadius="6" Padding="8,3" Margin="0,0,14,0" VerticalAlignment="Top"
-                                    BorderThickness="1" BorderBrush="{DynamicResource Accent2Brush}">
-                                <TextBlock Text="オプション" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Accent2Brush}"/>
-                            </Border>
-                            <CheckBox x:Name="AdvisorEnabledSwitch" Style="{StaticResource Switch}" Click="OnAdvisorEnabledClick">
-                                <StackPanel>
-                                    <TextBlock Text="AI 冷却アドバイザーを使う（実験的な機能）" FontWeight="SemiBold"/>
-                                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                               Text="オンにすると、すぐ下に AI のアドバイスの欄が出ます。記録の統計と設定を、この PC で動く Ollama に渡して分析させます（データは PC の外に出ません）。Ollama と AI のモデル（数 GB）を別に入れる必要があります。回答を作るあいだは CPU・GPU に負荷がかかるので、温度が上がることがあります。設定を書き換えることはありません"/>
-                                </StackPanel>
-                            </CheckBox>
-                        </DockPanel>
-                    </Border>
-
-                    <!-- AI 冷却アドバイザー: 上の「オプション」のスイッチでオンにしたときだけ出す -->
-                    <Border x:Name="AdvisorCard" Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="Collapsed">
-                        <StackPanel>
-                            <TextBlock Text="AI 冷却アドバイザー（Ollama）" Style="{StaticResource H2}"/>
-                            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,14"
-                                       Text="記録の統計（最小・平均・最大など）と設定・診断・冷却テストの結果を、この PC で動いている Ollama に渡して分析させます。データは PC の外に送信されません。"/>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="110"/>
-                                    <ColumnDefinition/>
-                                    <ColumnDefinition Width="16"/>
-                                    <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Ollama の URL" Style="{StaticResource Label}"/>
-                                <TextBox x:Name="OllamaUrlBox" Grid.Column="1" LostFocus="OnAdvisorSettingChanged"/>
-                                <TextBlock Grid.Column="3" Text="モデル" Style="{StaticResource Label}" HorizontalAlignment="Right" Margin="0,0,10,0"/>
-                                <ComboBox x:Name="ModelCombo" Grid.Column="4" SelectionChanged="OnModelChanged"/>
-                                <Button Grid.Column="5" Style="{StaticResource SmallGhost}" Content="一覧を更新" Click="OnRefreshModelsClick" Margin="8,0,0,0"/>
-                            </Grid>
-                            <TextBox x:Name="QuestionBox" Margin="0,12,0,0" ToolTip="AI に聞きたいこと（任意）"
-                                     Text="" Tag="質問（任意）"/>
-                            <TextBlock Style="{StaticResource Caption}" FontSize="12" Margin="2,4,0,0" Text="例: ゲーム中のファンの音を静かにしたい ／ ラジエーターファンのカーブを見直したい（空欄でも分析できます）"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                <Button x:Name="AnalyzeButton" Style="{StaticResource AccentButton}" Content="分析する" Click="OnAnalyzeClick" Margin="0,0,8,0"/>
-                                <Button x:Name="StopAnalyzeButton" Style="{StaticResource DangerButton}" Content="停止" Click="OnStopAnalyzeClick" Margin="0,0,8,0" Visibility="Collapsed"/>
-                                <Button Style="{StaticResource GhostButton}" Content="AI に渡す内容を見る" Click="OnShowPromptClick"/>
-                                <TextBlock x:Name="AdvisorStatus" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                            </StackPanel>
-                            <TextBox x:Name="AdvisorOutput" Margin="0,12,0,0" MinHeight="320" MaxHeight="640" IsUndoEnabled="False" IsReadOnly="True" TextWrapping="Wrap"
-                                     VerticalScrollBarVisibility="Auto" AcceptsReturn="True" FontSize="14" VerticalContentAlignment="Top"/>
-                        </StackPanel>
-                    </Border>
-
                     <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                         <StackPanel>
                             <DockPanel>
@@ -1567,8 +1474,7 @@
                         <StackPanel>
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                                    <Button Style="{StaticResource GhostButton}" Content="レポートを保存" Click="OnSaveReportClick" Margin="0,0,8,0"/>
-                                    <Button Style="{StaticResource AccentButton}" Content="AI に分析させる" Click="OnAnalyzeTestClick"/>
+                                    <Button Style="{StaticResource GhostButton}" Content="レポートを保存" Click="OnSaveReportClick"/>
                                 </StackPanel>
                                 <StackPanel>
                                     <TextBlock Text="結果" Style="{StaticResource H2}"/>
@@ -2017,7 +1923,7 @@
                             <StackPanel>
                                 <TextBlock Text="音楽連動" Style="{StaticResource H2}"/>
                                 <TextBlock Style="{StaticResource Caption}"
-                                           Text="PC から出ている音を分析して、ドラムの瞬間・テンポ・音の高さに合わせて光らせます。まずはプリセットを選び、気になるところだけ下で調整してください。"/>
+                                           Text="PC から出ている音を分析して、きらめく光で見せます。キックは全体、スネアは光のかたまり、ハイハットは小さな粒、ギターや鍵盤は走る光の帯、歌は全体の明るさです。テンポをつかむと、拍の音をはっきり光らせます。まずは強さと色の組み合わせを選び、気になるところだけ下で調整してください。"/>
 
                                 <!-- いまの音（この画面が見えている間だけ動く） -->
                                 <Border Background="{DynamicResource InsetBrush}" CornerRadius="12" Padding="14" Margin="0,14,0,0">
@@ -2045,51 +1951,8 @@
                                 </Border>
                                 <TextBlock x:Name="AudioStatus" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
 
-                                <!-- プリセット -->
-                                <DockPanel Margin="0,16,0,0">
-                                    <TextBlock Text="プリセット" Style="{StaticResource RowLabelTop}"
-                                               ToolTip="光り方・強さ・色の組み合わせを、まとめておすすめの組み合わせにします。下の設定を自分で変えると「カスタム」になります"/>
-                                    <ItemsControl x:Name="PresetChoices" ItemTemplate="{StaticResource ChoiceChipTemplate}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                    </ItemsControl>
-                                </DockPanel>
-
-                                <!-- 音楽の表現（光り方のギャラリー） -->
-                                <TextBlock Text="音楽の表現" Style="{StaticResource Label}" Margin="0,12,0,8"
-                                           ToolTip="音楽に合わせてどう光らせるか。デバイスごとに変えたいときは、下の「デバイス」で選べます"/>
-                                <!-- カードは幅いっぱいに広げ、行が欠けないように列の数を選ぶ（7 枚なら 4 列で 4 + 3・狭いと 3 列で 3 + 2 + 2・広いと 7 列で 1 行）。
-                                     右の -8 は、いちばん右のカードの右の余白（Margin 8）の分。カードの右端をほかの行の右端にそろえる -->
-                                <ItemsControl x:Name="EffectChoices" ItemTemplate="{StaticResource EffectTileTemplate}" Margin="0,0,-8,0">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <ctl:AdaptiveWrapPanel ItemMinWidth="176" CompleteRows="True"/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
-
-                                <!-- 楽器の分け方（光り方「パーツごとの役割」のときだけ。MainWindow.Lighting.cs の RefreshLightingUi） -->
-                                <DockPanel x:Name="RoleSetRow" Margin="0,10,0,0" Visibility="Collapsed">
-                                    <TextBlock Text="楽器の分け方" Style="{StaticResource RowLabelTop}"
-                                               ToolTip="光り方「パーツごとの役割」で、ゾーンの「反応する音」が「パーツに合わせる」のときに、どの音・楽器で光るか。ゾーンごとに選んだ音はそのままです"/>
-                                    <StackPanel>
-                                        <ItemsControl x:Name="RoleSetChoices" ItemTemplate="{StaticResource ChoiceChipTemplate}">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <WrapPanel/>
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                        </ItemsControl>
-                                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                                   Text="楽器は音から推測するので、曲によっては取り違えます。速い音（ハイハット・スネア）は小さな光の粒で見せ、グラボやメモリなど更新の遅いデバイスでは、曲の部分ごとに目立つ楽器の色だけで光ります"/>
-                                    </StackPanel>
-                                </DockPanel>
-
                                 <!-- 強さ・色の組み合わせ -->
-                                <DockPanel Margin="0,10,0,0">
+                                <DockPanel Margin="0,16,0,0">
                                     <TextBlock Text="強さ" Style="{StaticResource RowLabelTop}"
                                                ToolTip="ビートで光る強さと、色が切り替わる間隔。選ぶと、下の「滑らかさ」「メリハリ」「いちばん暗いとき」もその強さに合わせた値になります"/>
                                     <ItemsControl x:Name="IntensityChoices" ItemTemplate="{StaticResource ChoiceChipTemplate}">
@@ -2111,10 +1974,6 @@
                                         </ItemsControl.ItemsPanel>
                                     </ItemsControl>
                                 </DockPanel>
-                                <!-- 単色で、光り方が「楽器で光る」でないときだけ（MainWindow.Lighting.cs の RefreshLightingUi） -->
-                                <TextBlock x:Name="SolidEnsembleNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
-                                           Text="単色では色で楽器を分けられません。光り方を「楽器で光る」にすると、明るさ・光る場所・動き方で楽器を見せます（キックは全体、ハイハットは小さな粒、歌は全体の明るさなど）"/>
-
                                 <!-- 反応のしかた -->
                                 <StackPanel Margin="0,8,0,0">
                                     <DockPanel Style="{StaticResource LightRow}">
@@ -2157,7 +2016,7 @@
                                     <DockPanel Margin="0,2,0,8">
                                         <Button x:Name="ResetTuningButton" DockPanel.Dock="Right" Style="{StaticResource SmallGhost}" Content="初期値に戻す"
                                                 Click="OnResetTuningClick" Padding="10,3" Margin="8,0,0,0" VerticalAlignment="Top"
-                                                ToolTip="感度・滑らかさ・メリハリなどの値（下の「詳細」の値も）を初期値に戻します。光り方・強さ・色の組み合わせ・音の遅れの補正はそのままです。右上の「元に戻す」で取り消せます"/>
+                                                ToolTip="感度・滑らかさ・メリハリなどの値（下の「詳細」の値も）を初期値に戻します。強さ・色の組み合わせ・音の遅れの補正はそのままです。右上の「元に戻す」で取り消せます"/>
                                         <TextBlock x:Name="TuningChangedText" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                                     </DockPanel>
 
@@ -2202,7 +2061,7 @@
                                     <!-- テンポ -->
                                     <DockPanel x:Name="TempoRow" Margin="0,12,0,0">
                                         <TextBlock Text="テンポ" Style="{StaticResource RowLabelTop}"
-                                                   ToolTip="自動: 曲のテンポをつかんだらビートを先読みして、遅れなく光らせます。キックだけ: 先読みせず、バスドラムが鳴ったときだけ光ります。使わない: テンポもビートも使わず、音の大きさだけで光ります"/>
+                                                   ToolTip="自動: 曲のテンポをつかんだらビートを先読みして、遅れなく光らせます。先読みしない: ドラムの音が実際に鳴ってから光ります。使わない: テンポを調べず、鳴った音だけで光ります"/>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                                             <TextBlock x:Name="TempoFactorText" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,8,0"/>
                                             <Button x:Name="TempoHalfButton" Style="{StaticResource SmallGhost}" Content="÷2" Click="OnTempoHalfClick" Padding="9,3"
@@ -2273,15 +2132,6 @@
                                         <Button Style="{StaticResource SmallGhost}" Content="覚えた曲を消す" Click="OnClearSongMemoryClick" Margin="10,0,0,0"
                                                 ToolTip="覚えた曲の拍をすべて消します（曲を聴けば、また覚えます）"/>
                                     </StackPanel>
-                                    <!-- 楽器の AI（Audio/SceneAi.cs・Core/Rgb/Palette.cs の ScenePalettes） -->
-                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Rgb.MusicScenes}" Margin="0,10,0,0"
-                                              ToolTip="直近の 2 秒の音を 1 秒ごとに調べます。色は数秒かけて変わり、点滅はしません。パレット「選んだ色だけ」「選んだ色と近い色」・音量メーター・パーツごとの役割では色を変えません">
-                                        <StackPanel>
-                                            <TextBlock Text="AI で楽器を聞き分ける" FontWeight="SemiBold"/>
-                                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                                       Text="曲の部分ごとに目立つ楽器（歌・ギター・ピアノ・金管・シンセ・弦）を AI（CED-Tiny）で聞き分け、色をゆっくり変えます（歌は青、金管は金色、ギターはオレンジなど）。単色のときは、光り方「楽器で光る」の動き方を変えます。PC の中だけで動き、CPU とメモリを少し使います"/>
-                                        </StackPanel>
-                                    </CheckBox>
                                 </StackPanel>
 
                                 <!-- 詳しい設定 -->
@@ -2289,39 +2139,11 @@
                                               ToolTip="音の分析の細かな設定を表示します。ふつうは変えなくて大丈夫です"/>
                                 <StackPanel Margin="0,8,0,0" Visibility="{Binding IsChecked, ElementName=MusicDetailToggle, Converter={StaticResource BoolToVis}}">
                                     <DockPanel Style="{StaticResource LightRow}">
-                                        <TextBlock Text="反応の速さ" Style="{StaticResource RowLabel}"
-                                                   ToolTip="音が大きくなったとき、光が明るくなるまでの時間。0 にすると最速ですが、チラつきやすくなります"/>
-                                        <TextBlock Style="{StaticResource RowValue}" Text="{Binding Rgb.Music.ReactionMs, StringFormat={}{0:F0} ms}"/>
-                                        <Slider Minimum="0" Maximum="40" Value="{Binding Rgb.Music.ReactionMs}" IsSnapToTickEnabled="True" TickFrequency="1"
-                                                ToolTip="音が大きくなったとき、光が明るくなるまでの時間。0 にすると最速ですが、チラつきやすくなります"/>
-                                    </DockPanel>
-                                    <DockPanel Style="{StaticResource LightRow}">
                                         <TextBlock Text="明るさに使う音量の幅" Style="{StaticResource RowLabel}"
                                                    ToolTip="いちばん大きな音から何 dB 小さい音までを、明るさの違いとして表すか。小さくすると明暗がはっきりし、大きくすると小さな音にも反応します"/>
                                         <TextBlock Style="{StaticResource RowValue}" Text="{Binding Rgb.Music.DynamicRangeDb, StringFormat={}{0:F0} dB}"/>
                                         <Slider Minimum="24" Maximum="60" Value="{Binding Rgb.Music.DynamicRangeDb}" IsSnapToTickEnabled="True" TickFrequency="1"
                                                 ToolTip="いちばん大きな音から何 dB 小さい音までを、明るさの違いとして表すか。小さくすると明暗がはっきりし、大きくすると小さな音にも反応します"/>
-                                    </DockPanel>
-                                    <DockPanel Style="{StaticResource LightRow}">
-                                        <TextBlock Text="音の高さのバランス" Style="{StaticResource RowLabel}"
-                                                   ToolTip="低音ばかり・高音ばかりの曲でも、すべての帯がほどよく光るように自動でならす強さ。0% にすると、曲の音のバランスをそのまま表します"/>
-                                        <TextBlock Style="{StaticResource RowValue}" Text="{Binding Rgb.Music.AutoBalance, StringFormat={}{0:F0}%}"/>
-                                        <Slider Minimum="0" Maximum="100" Value="{Binding Rgb.Music.AutoBalance}" IsSnapToTickEnabled="True" TickFrequency="5"
-                                                ToolTip="低音ばかり・高音ばかりの曲でも、すべての帯がほどよく光るように自動でならす強さ。0% にすると、曲の音のバランスをそのまま表します"/>
-                                    </DockPanel>
-                                    <DockPanel Style="{StaticResource LightRow}">
-                                        <TextBlock Text="高音の持ち上げ" Style="{StaticResource RowLabel}"
-                                                   ToolTip="高い音ほど強めに扱う量（1 オクターブ上がるごとに何 dB 足すか）。ハイハットなどの高音にもっと反応させたいときは大きくします"/>
-                                        <TextBlock Style="{StaticResource RowValue}" Text="{Binding Rgb.Music.TrebleTilt, StringFormat={}{0:F1} dB/oct}"/>
-                                        <Slider Minimum="0" Maximum="4.5" Value="{Binding Rgb.Music.TrebleTilt}" IsSnapToTickEnabled="True" TickFrequency="0.5"
-                                                ToolTip="高い音ほど強めに扱う量（1 オクターブ上がるごとに何 dB 足すか）。ハイハットなどの高音にもっと反応させたいときは大きくします"/>
-                                    </DockPanel>
-                                    <DockPanel Style="{StaticResource LightRow}">
-                                        <TextBlock Text="コントラスト" Style="{StaticResource RowLabel}"
-                                                   ToolTip="大きいほど、強い音だけがくっきり明るくなり、弱い音は暗めになります。1.0 で変えません"/>
-                                        <TextBlock Style="{StaticResource RowValue}" Text="{Binding Rgb.Music.Contrast, StringFormat={}{0:F2}}"/>
-                                        <Slider Minimum="0.7" Maximum="2" Value="{Binding Rgb.Music.Contrast}" IsSnapToTickEnabled="True" TickFrequency="0.05"
-                                                ToolTip="大きいほど、強い音だけがくっきり明るくなり、弱い音は暗めになります。1.0 で変えません"/>
                                     </DockPanel>
                                 </StackPanel>
                             </StackPanel>
@@ -2393,7 +2215,7 @@
                                             <StackPanel>
                                                 <DockPanel>
                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Style="{StaticResource Caption}" VerticalAlignment="Center"
-                                                               ToolTip="fps = 1 秒に色を送っている回数 ・ いま使っている音楽連動の光り方"/>
+                                                               ToolTip="fps = 1 秒に色を送っている回数"/>
                                                     <CheckBox Style="{StaticResource DeviceCheck}" IsChecked="{Binding Selected}" IsEnabled="{Binding CanSelect}" Click="OnRgbDeviceClick"
                                                               ToolTip="チェックしたデバイスの色を変えます（「すべてのデバイスの色を変える」がオンのときは全部が対象です）">
                                                         <TextBlock>
@@ -2454,12 +2276,6 @@
                                                         </StackPanel>
                                                     </WrapPanel>
                                                 <WrapPanel Margin="24,8,0,0">
-                                                    <StackPanel Orientation="Horizontal" Margin="0,0,18,4" Visibility="{Binding ShowMusicEffect, Converter={StaticResource BoolToVis}}">
-                                                        <TextBlock Text="光り方" Style="{StaticResource Label}" FontSize="13" Margin="0,0,8,0"/>
-                                                        <ComboBox Width="170" ItemsSource="{Binding EffectOptions}" DisplayMemberPath="Label" SelectedValuePath="Id"
-                                                                  SelectedValue="{Binding Effect}"
-                                                                  ToolTip="このデバイスだけ音楽連動の光り方を変えます。「自動」なら上の「音楽の表現」を使います（更新が遅いデバイスは、滑らかな光り方に自動で置き換えます）"/>
-                                                    </StackPanel>
                                                     <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
                                                         <TextBlock Text="左右対称" Style="{StaticResource Label}" FontSize="13" Margin="0,0,8,0"/>
                                                         <ComboBox Width="150" ItemsSource="{Binding MirrorOptions}" DisplayMemberPath="Label" SelectedValuePath="Id"
@@ -2485,7 +2301,7 @@
                                                         <TextBlock Text="虹・呼吸も動かす" FontSize="13" Foreground="{DynamicResource SubTextBrush}"/>
                                                     </CheckBox>
                                                     <CheckBox Style="{StaticResource Check}" IsChecked="{Binding Reverse}" Margin="0,4,18,4"
-                                                              ToolTip="LED の並びを逆向きにします（流れる向きや、低音・高音の並びが逆に見えるとき）">
+                                                              ToolTip="LED の並びを逆向きにします（流れる向きが逆に見えるとき）">
                                                         <TextBlock Text="逆向き" FontSize="13" Foreground="{DynamicResource SubTextBrush}"/>
                                                     </CheckBox>
                                                     <CheckBox Style="{StaticResource Check}" IsChecked="{Binding SwapRedGreen}" Margin="0,4,0,4"
@@ -2558,18 +2374,6 @@
                                                                                     </ComboBox>
                                                                                 </StackPanel>
                                                                             </StackPanel>
-                                                                            <StackPanel Orientation="Horizontal" Margin="0,0,18,4" Visibility="{Binding ShowMusicEffect, Converter={StaticResource BoolToVis}}">
-                                                                                <TextBlock Text="光り方" Style="{StaticResource Label}" FontSize="13" Margin="0,0,8,0"/>
-                                                                                <ComboBox Width="170" ItemsSource="{Binding EffectOptions}" DisplayMemberPath="Label" SelectedValuePath="Id"
-                                                                                          SelectedValue="{Binding EffectId}"
-                                                                                          ToolTip="このゾーンだけ音楽連動の光り方を変えます（例: ラジエーターのファンは音量メーター、電源はビートで色替え）"/>
-                                                                            </StackPanel>
-                                                                            <StackPanel Orientation="Horizontal" Margin="0,0,18,4" Visibility="{Binding ShowMusicEffect, Converter={StaticResource BoolToVis}}">
-                                                                                <TextBlock Text="反応する音" Style="{StaticResource Label}" FontSize="13" Margin="0,0,8,0"/>
-                                                                                <ComboBox Width="200" ItemsSource="{Binding SoundOptions}" DisplayMemberPath="Label" SelectedValuePath="Id"
-                                                                                          SelectedValue="{Binding SoundId}"
-                                                                                          ToolTip="光り方「パーツごとの役割」のとき、このゾーンがどの音で光るか。「パーツに合わせる」なら「楽器の分け方」に合わせます（音の高さなら、ファンは低音・グラボは中音・メモリやキーボードは高音）。同じデバイスで同じ音になるゾーンがいくつもあれば（ファンの端子など）、順に分けます。キック・スネア・ボーカルなど、楽器を 1 つ選ぶこともできます"/>
-                                                                            </StackPanel>
                                                                             <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
                                                                                 <TextBlock Text="左右対称" Style="{StaticResource Label}" FontSize="13" Margin="0,0,8,0"/>
                                                                                 <ComboBox Width="130" ItemsSource="{Binding MirrorOptions}" DisplayMemberPath="Label" SelectedValuePath="Id"
@@ -2612,7 +2416,7 @@
                             </ItemsControl>
                             <TextBlock x:Name="MissingDevicesText" Style="{StaticResource Caption}" Margin="0,4,0,0" Visibility="Collapsed"/>
                             <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"
-                                       Text="ヒント: 何もつないでいないマザーボードの ARGB 端子は、OpenRGB の Devices →（マザーボード）→「Edit Device」で LED の数を 0 にしておくと、送るデータが減って動きが滑らかになります。左右対称・逆向きは、LED の並びを使う光り方（スペクトラム・音量メーターなど）で効きます。"/>
+                                       Text="ヒント: 何もつないでいないマザーボードの ARGB 端子は、OpenRGB の Devices →（マザーボード）→「Edit Device」で LED の数を 0 にしておくと、送るデータが減って動きが滑らかになります。左右対称・逆向きは、音楽連動のときに効きます（ケースの中の場所を決めたゾーンは、その場所に合わせて光るので変わりません）。"/>
                             <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap"
                                        Text="ファンを 1 台ずつ違う色にするには: 1 本の端子（チャンネル）に数珠つなぎにしたファンは、「色合わせ・ゾーンごとの設定を開く」の「ファンの数」で分けられます。Lian Li の UNI HUB をマザーボードと同期（MB Sync）させていると、ハブはマザーボードの 1 本の信号をそのまま全部のファンに流すので、ファンごとの色にはなりません。ハブの同期をやめ（MB Sync のケーブルを外すか、L-Connect で同期をオフにする）、L-Connect を終了すると、ハブが OpenRGB のデバイスとして出て、チャンネル・ファンごとに色を変えられます。"/>
                         </StackPanel>
@@ -2623,7 +2427,7 @@
                         <StackPanel>
                             <TextBlock Text="ケースの中の配置" Style="{StaticResource H2}"/>
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                       Text="ファン・グラボ・メモリ・テープなどが、ケースの中のどこにあるかを選ぶと、波・虹・音量メーター・波紋などがデバイスをまたいで、ケース全体で 1 つにつながって流れます。場所を決めていない LED（キーボードなど）は、これまでどおりデバイスの中の並びで光ります"/>
+                                       Text="ファン・グラボ・メモリ・テープなどが、ケースの中のどこにあるかを選ぶと、波・虹・音楽連動の光などがデバイスをまたいで、ケース全体で 1 つにつながって流れます。場所を決めていない LED（キーボードなど）は、これまでどおりデバイスの中の並びで光ります"/>
                             <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Rgb.CaseLayout}" Margin="0,14,0,0">
                                 <StackPanel>
                                     <TextBlock Text="ケースの中の位置に合わせて光を流す" FontWeight="SemiBold"/>
@@ -2634,7 +2438,7 @@
                                 <TextBlock Text="光が流れる向き" Style="{StaticResource RowLabel}"/>
                                 <ComboBox x:Name="CaseDirectionCombo" Width="240" HorizontalAlignment="Left" DisplayMemberPath="Label" SelectedValuePath="Id"
                                           SelectedValue="{Binding Rgb.CaseDirection}"
-                                          ToolTip="波・虹が流れる向き、音量メーターが伸びる向き、波紋が広がる向きです（ケースを横のガラスから見たとき）"/>
+                                          ToolTip="波・虹や、音楽連動の光が流れる向きです（ケースを横のガラスから見たとき）"/>
                             </DockPanel>
                             <Grid Margin="0,14,0,0">
                                 <Grid.ColumnDefinitions>
@@ -2693,8 +2497,8 @@
                                       Content="確かめていない型番のグラボにも直接書き込む（試すときだけ）"
                                       ToolTip="直接書き込みを実機で確かめたのは RTX 5070 Ti だけです。同じ PNY ARGB Epic-X の別の型番（LED の並びが同じもの）にも試すときにオンにします。色がおかしいときはオフに戻してください"/>
                             <CheckBox Style="{StaticResource Check}" IsChecked="{Binding Rgb.MatchSlowDevices}" Margin="0,8,0,0"
-                                      Content="音楽連動で、グラボ・メモリなど更新の遅いデバイスは、ほかのデバイスの色に合わせる"
-                                      ToolTip="グラボやメモリは 1 秒に 4〜8 回しか色を変えられないので、スペクトラム・音量メーターなどの細かい動きは出せません。オンにすると、ファンなど速いデバイスがいま光っている色の平均に合わせて光るので、色がそろって見えます。デバイスごとに光り方を選んだデバイスは、選んだ光り方のままです"/>
+                                      Content="音楽連動で、OpenRGB を通して光らせるグラボは、ほかのデバイスの色に合わせる"
+                                      ToolTip="OpenRGB を通して光らせるグラボは 1 秒に 4〜5 回しか色を変えられないので、細かい動きは出せません。オンにすると、ファンなど速いデバイスがいま光っている色に合わせて光るので、色がそろって見えます。メモリと、アプリが直接光らせるグラボは、自分で拍に合わせて光ります。デバイスごとに光り方を選んだデバイスは、選んだ光り方のままです"/>
                             <TextBlock x:Name="SmbusWarning" Style="{StaticResource Caption}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
                                        Margin="0,10,0,0" Visibility="Collapsed"/>
                             <DockPanel Style="{StaticResource LightRow}" Margin="0,8,0,0">

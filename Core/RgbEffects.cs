@@ -193,45 +193,24 @@ public sealed class RgbLightPlan
     }
 }
 
-/// <summary>音楽連動の光り方（RgbConfig.MusicStyle の値）</summary>
+/// <summary>
+/// 音楽連動の光り方の名前（RgbConfig.MusicStyle の値）。光り方は 1 つだけ（SparkleEffect）。
+/// 6.15.13 までは 7 つ、6.15.10 まではもっと多くから選べたので、保存してある設定・ショートカットの古い名前を読み替える
+/// </summary>
 public static class MusicStyles
 {
-    /// <summary>キックのたびにぱっと光り、小節の頭や曲の区切りで次の色へ切り替わる</summary>
-    public const string BeatHue = "BeatHue";
-    /// <summary>音量メーター（重力で落ちてくるピークの点つき）</summary>
-    public const string Meter = "Meter";
-    /// <summary>スペクトラム: LED の並びに低音〜高音の帯を並べる</summary>
-    public const string Spectrum = "Spectrum";
-    /// <summary>波紋: キックのたびに中央から光の輪が広がる</summary>
-    public const string Ripple = "Ripple";
-    /// <summary>きらめき: ハイハットやスネアで、ランダムな LED がきらっと光る</summary>
+    /// <summary>きらめき: 拍で全体が光り、スネア・ハイハット・ギターは、かたまり・粒・帯で光る</summary>
     public const string Sparkle = "Sparkle";
-    /// <summary>パーツごとの役割: ゾーンごとに、低音・中音・高音・音全体のどれかに反応する</summary>
-    public const string Role = "Role";
-    /// <summary>楽器で光る: 1 つのゾーンの中で、楽器ごとに光り方の形を変える（単色でも楽器が分かる）</summary>
-    public const string Ensemble = "Ensemble";
 
-    public static readonly string[] All = { BeatHue, Meter, Spectrum, Ripple, Sparkle, Role, Ensemble };
+    /// <summary>なくした光り方の名前（どれも Sparkle にする。ムードは StandaloneMode）</summary>
+    private static readonly string[] Removed =
+        { "BeatHue", "Meter", "Spectrum", "Ripple", "Ensemble", "Role", "Pulse", "Strobe", "Chase", "Mix", "Energy", "Scroll", "Mood" };
 
-    /// <summary>選べる光り方の名前か</summary>
-    public static bool IsKnown(string? name) => name is not null && Array.IndexOf(All, name) >= 0;
+    /// <summary>なくした光り方の名前か</summary>
+    public static bool IsRemoved(string? name) => name is not null && Array.IndexOf(Removed, name) >= 0;
 
-    /// <summary>
-    /// 6.15.10 までにあって、なくした光り方の置き換え先（なくした光り方でなければ null）。
-    /// パルス・ストロボは「ビートで色替え」（ストロボは「激しい点滅を抑える」がオンのとき「ビートで色替え」と同じに光っていた）、
-    /// ミックス・エナジーは同じ低音・中音・高音の強さで光る「スペクトラム」（1 個の LED・遅いデバイスでは同じ光り方だった）、
-    /// テンポ追従は「ビートで色替え」。
-    /// ムードは音に反応しない光り方になった。音楽連動で光らせていた設定の置き換えは
-    /// AppConfig.Normalize がする。ここでは、残しておく音楽連動の光り方として、流れる波は同じ低音・中音・高音の色で光る
-    /// 「スペクトラム」、ムードはプリセット「チル」の「楽器で光る」にする
-    /// </summary>
-    public static string? Replacement(string? name) => name switch
-    {
-        "Pulse" or "Strobe" or "Chase" => BeatHue,
-        "Mix" or "Energy" or "Scroll" => Spectrum,
-        "Mood" => Ensemble,
-        _ => null,
-    };
+    /// <summary>今か以前の版の、音楽連動の光り方の名前か</summary>
+    public static bool IsKnown(string? name) => name == Sparkle || IsRemoved(name);
 
     /// <summary>音に反応しない光り方になった、6.15.10 までの音楽連動の光り方の、新しい光り方（RgbModes。ほかは null）</summary>
     public static string? StandaloneMode(string? name) => name switch
@@ -239,19 +218,6 @@ public static class MusicStyles
         "Mood" => RgbModes.Mood,
         _ => null,
     };
-
-    /// <summary>保存してあった光り方の名前を、今の光り方にする（なくした光り方は置き換え先、知らない名前は fallback）</summary>
-    public static string Normalize(string? name, string fallback = BeatHue) => IsKnown(name) ? name! : Replacement(name) ?? fallback;
-
-    /// <summary>
-    /// デバイス・ゾーンで選んでいた光り方を、今の光り方か "Auto"（全体の光り方に合わせる）にする。
-    /// なくした光り方は置き換え先。ただしミックスは "Auto"（遅いデバイスは今までと同じ、全体で 1 色の遅い版で光る。
-    /// 「スペクトラム」にすると、遅いデバイスでも LED ごとの帯で光ってしまうため）。
-    /// 旧「流れる波」も "Auto"。「ムード」のデバイス・ゾーンの移行は AppConfig.Normalize で行う。
-    /// 空・知らない名前も "Auto"
-    /// </summary>
-    public static string NormalizeOverride(string? name) =>
-        IsKnown(name) ? name! : name is "Mix" or "Scroll" || StandaloneMode(name) is not null ? EffectCatalog.Auto : Replacement(name) ?? EffectCatalog.Auto;
 }
 
 public readonly record struct Rgb(byte R, byte G, byte B)
@@ -419,7 +385,7 @@ public static class RgbEffects
     }
 
     /// <summary>
-    /// LED ごとの「まとまりの中での位置」（0〜1）。虹色や音量メーターは、デバイス全体ではなくゾーンごとに並べる
+    /// LED ごとの「まとまりの中での位置」（0〜1）。虹色などは、デバイス全体ではなくゾーンごとに並べる
     /// （マザーボードは、何もつないでいない ARGB 端子の分の LED も数に入っているため、全体で割ると基板の LED が 1 色になる）。
     /// LED が 1〜2 個しかない小さなゾーンが続くときは、まとめて 1 つのまとまりにする（ファンごとに 1 個、など）
     /// </summary>
@@ -563,14 +529,12 @@ public static class RgbZoneSplit
         return new RgbZoneSettings
         {
             Name = name,
-            Effect = part.Effect == RgbZoneSettings.SameAsDevice ? zone.Effect : part.Effect,
             Mirror = part.Mirror ?? zone.Mirror,
             Reverse = part.Reverse ?? zone.Reverse,
             GainR = part.GainR != 100 ? part.GainR : zone.GainR,
             GainG = part.GainG != 100 ? part.GainG : zone.GainG,
             GainB = part.GainB != 100 ? part.GainB : zone.GainB,
             Level = part.Level != 100 ? part.Level : zone.Level,
-            Sound = part.Sound == MusicSounds.Auto ? zone.Sound : part.Sound,
             Place = part.Place,
             LightMode = part.LightMode.Length > 0 ? part.LightMode : zone.LightMode,
             LightColor = part.LightColor.Length > 0 ? part.LightColor : zone.LightColor,

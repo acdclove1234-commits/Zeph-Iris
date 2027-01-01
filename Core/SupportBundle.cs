@@ -75,7 +75,6 @@ public static class SupportBundle
         c.Notify.NtfyTopic = c.Notify.NtfyTopic.Length > 0 ? "(hidden)" : "";
         c.Notify.DiscordWebhook = c.Notify.DiscordWebhook.Length > 0 ? "(hidden)" : "";
         if (!IsLocal(c.Notify.NtfyServer)) c.Notify.NtfyServer = c.Notify.NtfyServer.Length > 0 ? "(hidden)" : "";
-        if (!IsLocal(c.Advisor.OllamaUrl)) c.Advisor.OllamaUrl = "(hidden)";
         return c.ToJson();
     }
 

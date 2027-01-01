@@ -40,6 +40,20 @@ public sealed record RgbDevice(int Index, string Name, int LedCount, int Type = 
     /// <summary>ゾーンの名前（Zones と同じ並び。"Addressable Header 2" など。分からなければ null）</summary>
     public IReadOnlyList<string>? ZoneNames { get; init; }
 
+    /// <summary>
+    /// ゾーンごとに、つながっている LED の本当の数が分からないか（Zones と同じ並び。分からなければ null）。マザーボードの ARGB 端子は LED の数を選べ、
+    /// 選んでいない間は上限（100 個など）のことがある。つながっているのは前のほうだけなので、その長さに合わせて並べた光は、ほとんど見えない所に出る
+    /// </summary>
+    public IReadOnlyList<bool>? LooseZones { get; init; }
+
+    /// <summary>その名前のゾーンは、LED の本当の数が分からないか</summary>
+    public bool IsLoose(string zoneName)
+    {
+        if (LooseZones is not { } loose) return false;
+        for (int k = 0; k < loose.Count; k++) if (loose[k] && ZoneName(k) == zoneName) return true;
+        return false;
+    }
+
     /// <summary>k 番目のゾーンの名前（分からなければ「ゾーン k+1」）。ゾーンの設定はこの名前で探す</summary>
     public string ZoneName(int k) => ZoneNames is { } n && k >= 0 && k < n.Count && n[k].Length > 0 ? n[k] : L($"ゾーン {k + 1}");
 
@@ -88,8 +102,7 @@ public sealed record RgbDevice(int Index, string Name, int LedCount, int Type = 
 /// <summary>デバイスごとの状態（表示用）</summary>
 /// <param name="Fps">実際に 1 秒に送っている回数</param>
 /// <param name="ActiveEffect">
-/// いま使っている音楽連動の光り方（EffectCatalog.NameOf。更新の遅いデバイスの遅い版は、スペクトラム・音量メーターの代わりなら
-/// その名前のまま、ほかの光り方の代わりの「ビートで色替え」の遅い版は「ビートで色替え」と出る）
+/// 音楽連動で、ほかのデバイスの色に合わせているときの表示名（DeviceRenderer.FollowEffectName。それ以外は空）
 /// </param>
 /// <param name="Direct">OpenRGB を通さず直接書き込んでいるグラボ（RgbDeviceChannel.Direct がある）</param>
 public sealed record RgbDeviceStatus(string Name, int Leds, bool Slow, double Fps, string ActiveEffect, string LastError, bool Direct = false);
@@ -239,9 +252,10 @@ public sealed class OpenRgbClient : IDisposable
             Send((uint)i, RequestControllerData, Protocol > 0 ? version : ReadOnlySpan<byte>.Empty);
             var data = Receive(RequestControllerData);
             var zoneNames = new List<string>();
-            var (name, leds, type, zones, location) = ParseControllerInfo(data, Protocol, zoneNames);
+            var loose = new List<bool>();
+            var (name, leds, type, zones, location) = ParseControllerInfo(data, Protocol, zoneNames, loose);
             var (activeMode, modeCount) = ParseActiveMode(data, Protocol);
-            list.Add(new RgbDevice(i, name, leds, type, zones, location, activeMode, modeCount) { ZoneNames = zoneNames });
+            list.Add(new RgbDevice(i, name, leds, type, zones, location, activeMode, modeCount) { ZoneNames = zoneNames, LooseZones = loose });
         }
         return list;
     }
@@ -517,10 +531,11 @@ public sealed class OpenRgbClient : IDisposable
     public static (string Name, int LedCount, int Type, List<int> Zones, string Location) ParseControllerInfo(byte[] d, uint protocol) =>
         ParseControllerInfo(d, protocol, null);
 
-    /// <summary>ParseControllerInfo と同じ。zoneNames があれば、ゾーンの名前も入れる（ゾーンの LED の数と同じ並び）</summary>
-    public static (string Name, int LedCount, int Type, List<int> Zones, string Location) ParseControllerInfo(byte[] d, uint protocol, List<string>? zoneNames)
+    /// <summary>ParseControllerInfo と同じ。zoneNames があれば、ゾーンの名前も入れる（ゾーンの LED の数と同じ並び）。loose があれば、LED の数を選べて、上限のままのゾーンかも入れる</summary>
+    public static (string Name, int LedCount, int Type, List<int> Zones, string Location) ParseControllerInfo(byte[] d, uint protocol, List<string>? zoneNames, List<bool>? loose = null)
     {
         zoneNames?.Clear();
+        loose?.Clear();
         int p = 4; // データ長
         if (d.Length < 8) throw new InvalidDataException(L("コントローラー情報が短すぎます"));
         int type = BinaryPrimitives.ReadInt32LittleEndian(d.AsSpan(p));
@@ -549,7 +564,9 @@ public sealed class OpenRgbClient : IDisposable
             string zoneName = ReadString(d, ref p);
             zoneNames?.Add(zoneName);
             if (p + 16 > d.Length) throw new InvalidDataException(L("コントローラー情報が途中で切れています"));
-            zoneSizes.Add((int)BinaryPrimitives.ReadUInt32LittleEndian(d.AsSpan(p + 12)));
+            uint min = BinaryPrimitives.ReadUInt32LittleEndian(d.AsSpan(p + 4)), max = BinaryPrimitives.ReadUInt32LittleEndian(d.AsSpan(p + 8)), size = BinaryPrimitives.ReadUInt32LittleEndian(d.AsSpan(p + 12));
+            zoneSizes.Add((int)size);
+            loose?.Add(min < max && size == max);
             p += 4 * 4; // 種類・LED 数の最小/最大/現在
             int matrix = U16(d, ref p);
             p += matrix; // 行列のサイズ（高さ・幅を含む）
@@ -612,12 +629,24 @@ public sealed class RgbDeviceChannel
     /// </summary>
     internal static bool KeepFollowColor { get; set; } = true;
     private LinColor? _lastFollow;
+    /// <summary>書き込みを減らすグラボが合わせる色を替える差（OKLab）・光り始めとみなす明るさの上がり方・光り始めがないときに待つ秒数</summary>
+    private const double FollowStep = 0.08, FollowWaitSec = 2;
+    private const float FollowRise = 0.05f;
+    private float _followLevel;
+    private double _followWaitT = double.NaN;
+
+    private static double ColorGap(LinColor a, LinColor b)
+    {
+        Lab x = OkLab.FromLinear(a.R, a.G, a.B), y = OkLab.FromLinear(b.R, b.G, b.B);
+        return Math.Sqrt((x.L - y.L) * (x.L - y.L) + (x.A - y.A) * (x.A - y.A) + (x.B - y.B) * (x.B - y.B));
+    }
+
 
     /// <summary>
     /// 音楽連動で、ほかのデバイスの色に合わせる色を Input に入れる（RgbSync.RenderTick が速いデバイスを描いたあとに呼ぶ）。
     /// follower = このデバイスを合わせる、haveLeader = 合わせる元を描いた、scene = 合わせる元の代表の色、brightnessPct = 明るさの設定（%）
     /// </summary>
-    public void SetFollow(bool follower, bool haveLeader, in SceneColor scene, double brightnessPct)
+    public void SetFollow(bool follower, bool haveLeader, in SceneColor scene, double brightnessPct, double t = double.NaN)
     {
         Input.FollowColor = null;
         if (!follower || !haveLeader)
@@ -626,11 +655,25 @@ public sealed class RgbDeviceChannel
             return;
         }
         bool got = scene.TryGet(out var color, out float level);
+        level /= (float)Math.Max(0.1, Math.Clamp(brightnessPct, 0, 100) / 100);   // 明るさの設定を掛ける前の値
+        bool rise = level - _followLevel >= FollowRise;
+        _followLevel = level;
+        // 書き込みを減らすグラボ: ゆっくり動く色を何度も書かず、はっきり変わってから、次の光り始め（拍）で一度に替える
+        if (got && Device.IsLowWrite && _lastFollow is LinColor prev)
+        {
+            if (ColorGap(prev, color) < FollowStep) { _followWaitT = double.NaN; color = prev; }
+            else
+            {
+                if (double.IsNaN(_followWaitT) || t < _followWaitT) _followWaitT = t;
+                if (!rise && t - _followWaitT < FollowWaitSec) color = prev;
+                else _followWaitT = double.NaN;
+            }
+        }
         if (got) _lastFollow = color;
         else if (KeepFollowColor && _lastFollow is LinColor keep) color = keep;
         else return;
         Input.FollowColor = color;
-        Input.FollowLevel = level / (float)Math.Max(0.1, Math.Clamp(brightnessPct, 0, 100) / 100);
+        Input.FollowLevel = level;
     }
 
     /// <summary>全デバイスで共有する色の位置（RgbSync が設定する）</summary>
@@ -690,9 +733,6 @@ public sealed class RgbDeviceChannel
     private double _nextBeatIn = double.PositiveInfinity;
     private bool _hasSent;
     private double _lastErrorAt = double.NegativeInfinity;
-    // 帯で描く光り方の、キックのあとの早めの送信を待っているコマ数（-1 = 待っていない）と、前のコマの明るさの平均
-    private int _accentWait = -1;
-    private double _prevMean;
 
     /// <param name="now">作った時刻（AudioClock の秒。1 秒あたりの回数を数え始める）</param>
     public RgbDeviceChannel(RgbDevice device, double now)
@@ -853,15 +893,9 @@ public sealed class RgbDeviceChannel
         _beatCue = _beatCrossing.Step(beat, predictive, input.TPrevEval, tEval, out _);
         // 次のビートまでの秒数（読む時刻で数えても、表示の時刻で数えても同じ）
         _nextBeatIn = predictive ? beat.NextBeatAfter(tEval) - tEval : double.PositiveInfinity;
-        // スペクトラム（と遅いデバイスの「楽器で光る」）は、帯の明るさがキックの 1〜2 コマ後に上がる。
-        // 毎コマ送らないデバイスでは、キックのコマですぐ送ると上がる前のコマが届き、上がったコマは次の定期便（0.1 秒後）まで遅れた。
-        // そこで、上がりきったコマ（AccentMaxWait コマまで）を待って送る
-        bool bandDrawn = Renderer.ActiveVariant is EffectVariant.Spectrum or EffectVariant.MixSlow && Interval > tick * 1.0001;
         for (int i = 0; i < input.Events.Count; i++)
         {
-            if (!IsAccent(input.Events[i], predictive)) continue;
-            if (bandDrawn) { if (_accentWait < 0) _accentWait = 0; }
-            else Scheduler.Latch();
+            if (IsAccent(input.Events[i], predictive)) Scheduler.Latch();
         }
         _lastEval = tEval;
         _lastRender = tNow;
@@ -873,11 +907,6 @@ public sealed class RgbDeviceChannel
     /// </summary>
     public bool SendsEveryFrame(double tick) =>
         !Device.IsSlow && !Device.DirectGpu && EffectiveFps >= DitherMinFps && Interval <= tick * 1.05;
-
-    /// <summary>帯で描く光り方で、キックのあと、明るさの平均の上がりがこれより小さくなったコマで送る（0〜1）</summary>
-    public const double AccentRiseEps = 0.03;
-    /// <summary>帯で描く光り方で、キックのあと送るのを待つコマ数の上限（約 33 ミリ秒）</summary>
-    public const int AccentMaxWait = 2;
 
     /// <summary>遅いデバイスへ早めに送るきっかけになる出来事か</summary>
     public static bool IsAccent(AudioEvent e, bool predictive) => e.Kind switch
@@ -897,7 +926,6 @@ public sealed class RgbDeviceChannel
         try
         {
             Renderer.Render(Input, Frame);
-            AccentWaitStep();
             if (WhiteOnly)
             {
                 // 白い LED だけのデバイス（G610 など）: 色相の変化が明るさの変化にならないよう、R・G・B の最大を白として送る。
@@ -920,7 +948,7 @@ public sealed class RgbDeviceChannel
                 }
                 // グラボは小さな色の変化を送らない（しきい値）ので、パレットの隣の色が近いと色替えが届かない。
                 // ビートの色替えを描く光り方なら、色替え（クロスフェード）が終わったところで、差が小さくても 1 回送る
-                // （ムード・スペクトラムなど色替えを描かない光り方で送ると、わずかな変化を書き込んでちかちかする）
+                // （色替えだけを描くのではない版で送ると、わずかな変化を書き込んでちかちかする）
                 if (Device.IsLowWrite && Renderer.DrawsColorSteps) _stepDueT = Input.T + Math.Max(Renderer.ColorStepSettleSec, toEnd);
             }
             if (Input.T >= _latchDueT)
@@ -937,7 +965,7 @@ public sealed class RgbDeviceChannel
             // （ちかちかしやすいグラボは、一度の切り替えでも差が 40 以下）を送っていないので、ここで 1 回送る
             // （止まっている間・戻ったあと、色が少しずれたままにならない。同じ色なら送らない）
             if (Device.IsLowWrite && Renderer.IdleRampDone) _stepPending = true;
-            // 光り方が頼んだとき（遅いデバイスの「楽器で光る」の拍のふくらみ・白へ寄せた色から戻すとき）: 定期便を待たずに送る・
+            // 光り方が頼んだとき（遅いデバイスの拍のふくらみ・白へ寄せた色から戻すとき）: 定期便を待たずに送る・
             // 差が小さくても送る（ちかちかしやすいグラボは、臨時の送信をしない）
             if (Renderer.SendNowRequested && !Device.IsFlickerProne) Scheduler.Latch();
             if (Renderer.SendEvenIfSmallRequested) _stepPending = true;
@@ -950,33 +978,6 @@ public sealed class RgbDeviceChannel
             _lastErrorAt = Input.T;
             return false;
         }
-    }
-
-    /// <summary>
-    /// キックのあと送るのを待っているとき: このコマの明るさの平均（各 LED の R・G・B の最大）が上がりきった
-    /// （前のコマより AccentRiseEps 未満しか上がっていない）か、AccentMaxWait コマ待ったら送る
-    /// </summary>
-    private void AccentWaitStep()
-    {
-        double mean = MeanLevel(Frame);
-        if (_accentWait >= 0)
-        {
-            if (_accentWait >= 1 && (mean - _prevMean < AccentRiseEps || _accentWait >= AccentMaxWait))
-            {
-                Scheduler.Latch();
-                _accentWait = -1;
-            }
-            else _accentWait++;
-        }
-        _prevMean = mean;
-    }
-
-    /// <summary>コマの明るさの平均（各 LED の R・G・B の最大。0〜1）</summary>
-    private static double MeanLevel(Rgb[] frame)
-    {
-        double sum = 0;
-        foreach (var q in frame) sum += Math.Max(q.R, Math.Max(q.G, q.B));
-        return sum / (Math.Max(1, frame.Length) * 255.0);
     }
 
     /// <summary>白い LED だけのデバイスか（G610 などの機種、またはデバイスの設定で「白だけ」）</summary>
@@ -1001,10 +1002,8 @@ public sealed class RgbDeviceChannel
     /// 更新の遅いデバイスも、ビートの頭・色の切り替えでは定期便を待たずに送る（ほかのデバイスより遅れて見えないように）。
     /// ただし、ちかちかしやすいデバイス（ASRock の Radeon グラボ）は、ビートに合わせた臨時の送信をしない
     /// （色が変わったときだけ、0.25 秒以上あけて送る）。
-    /// 帯で描く光り方が、キックのあとの上がりきったコマを待っている間は送らない
     /// </remarks>
     public SendReason Decide(double tNow, double tick) =>
-        _accentWait >= 0 ? SendReason.None :
         Device.IsFlickerProne ? Scheduler.Decide(tNow, tick, Interval, false) : Scheduler.Decide(tNow, tick, Interval, _beatCue, _nextBeatIn);
 
     /// <summary>
@@ -1751,10 +1750,8 @@ public sealed class RgbSync : IDisposable
             catch { engine = null; }
         }
         var beat = engine?.Beat ?? BeatState.None;
-        // 楽器の AI の場面（1 コマに 1 回だけ読み、全デバイスに同じものを渡す。移り変わりは各デバイスが同じ時刻の式で計算する）
-        var musicScene = engine?.Scene ?? MusicScene.None;
         bool whiteTest = _whiteTest;
-        // 音楽連動で「遅いデバイスをほかのデバイスの色に合わせる」ときは、速いデバイスを先に描いて、その色から代表の色を作る
+        // 音楽連動で「OpenRGB を通すグラボをほかのデバイスの色に合わせる」ときは、ほかのデバイスを先に描いて、速いデバイスの色から代表の色を作る
         bool follow = cfg.Mode == RgbModes.Music && cfg.MatchSlowDevices && !whiteTest && !syncTest && !emergency;
         var scene = new SceneColor();
         bool haveLeader = false;
@@ -1763,16 +1760,15 @@ public sealed class RgbSync : IDisposable
         {
             var ch = channels[i];
             bool follower = follow && IsFollower(ch, cfg);
-            // 1 回目は速いデバイス（合わせる元）、2 回目は合わせるデバイス。合わせないときは 1 回目で全部描く
+            // 1 回目は合わせないデバイス（合わせる元の速いデバイスと、メモリ）、2 回目は合わせるデバイス。合わせないときは 1 回目で全部描く
             if (pass == 0 ? follower : !follower) continue;
             ch.Input.WhiteTest = whiteTest;
-            ch.Input.Scene = musicScene;
-            ch.SetFollow(follower, haveLeader, scene, cfg.Brightness);
+            ch.SetFollow(follower, haveLeader, scene, cfg.Brightness, tNow);
             ch.Prepare(tNow, tick, engine?.Features, engine?.Events, beat, temp, emergency, syncTest);
             if (!ch.Render()) continue;
-            if (follow && !follower && !ch.WhiteOnly && !(ch.Input.Device?.HasLightOverride ?? false))   // 白だけのキーボードは色を持たないので、合わせる元にしない（光り方を上書きしたデバイスも、全体の色ではないので合わせる元にしない）
+            if (follow && !follower && IsLeader(ch))
             {
-                scene.Add(ch.Renderer.LastLight);
+                scene.Add(ch.Renderer.LastLight, ch.Renderer.MusicGround);
                 haveLeader = true;
             }
             if (i == 0 && ch.Frame.Length > 0)
@@ -1967,16 +1963,21 @@ public sealed class RgbSync : IDisposable
 
     /// <summary>対象のデバイスの選び方が変わったかを見分けるための文字列</summary>
     /// <summary>
-    /// ほかのデバイスの色に合わせるデバイスか: 更新の遅いデバイス（メモリ・OpenRGB を通すグラボ）で、
-    /// デバイスごとの光り方を選んでいない（自動の）もの。直接書き込むグラボは速いので合わせない
+    /// ほかのデバイスの色に合わせるデバイスか: 書き込みを減らすグラボ（OpenRGB を通すグラボ）で、
+    /// デバイスごとの光り方を選んでいないもの。直接書き込むグラボとメモリは、自分で拍に合わせて光るので合わせない
     /// </summary>
     public static bool IsFollower(RgbDeviceChannel ch, RgbConfig cfg)
     {
-        if (!(ch.Device.IsSlow || ch.Device.IsLowWrite)) return false;
+        if (!ch.Device.IsLowWrite) return false;
         if (ch.Input.Device?.LightMode is { Length: > 0 }) return false;   // デバイスごとの光り方（固定色など）にしたデバイスは合わせない
-        string effect = ch.Input.Device?.Effect ?? "Auto";
-        return string.IsNullOrEmpty(effect) || effect == EffectCatalog.Auto;
+        return true;
     }
+
+    /// <summary>
+    /// 合わせる元の色にするデバイスか。白だけのキーボードは色を持たないので、光り方を上書きしたデバイスは全体の色ではないので、元にしない。
+    /// メモリなど更新の遅いデバイスも、スネアで白へ寄せたり静かな場面で別の光り方になったりするので、元にしない（速いデバイスがなければ、グラボは自分の光り方で光る）
+    /// </summary>
+    public static bool IsLeader(RgbDeviceChannel ch) => !ch.Device.IsSlow && !ch.WhiteOnly && !(ch.Input.Device?.HasLightOverride ?? false);
 
     /// <summary>ログ用のデバイスの一覧（名前・LED の数・つながっている場所）</summary>
     public static string DescribeDevices(IReadOnlyList<RgbDevice> devices) =>

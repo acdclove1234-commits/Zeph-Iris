@@ -115,20 +115,7 @@ bec16825	Pendinginan maksimum
 cc724aca	Penghalusan
 58bf73af	Makin rendah makin mengabaikan perubahan suhu mendadak dan bergerak tenang (koefisien EMA)
 ed1667bc	Menginisialisasi perangkat keras…
-762ee495	Opsi
-3b807e37	Gunakan penasihat pendinginan AI (eksperimental)
-6fa47fc1	Jika diaktifkan, panel saran AI muncul tepat di bawah. Statistik rekaman dan pengaturan Anda diserahkan ke Ollama yang berjalan di PC ini untuk dianalisis (tidak ada data yang keluar dari PC). Ollama dan model AI (beberapa GB) harus dipasang terpisah. Saat menulis jawaban, CPU dan GPU terbebani sehingga suhu bisa naik. Pengaturan tidak pernah diubah
-f406552c	Penasihat pendinginan AI (Ollama)
-cf692ab8	Menyerahkan statistik rekaman (minimum, rata-rata, maksimum, dll.), pengaturan, diagnostik, dan hasil uji pendinginan ke Ollama yang berjalan di PC ini untuk dianalisis. Tidak ada data yang dikirim ke luar PC.
-662a0e08	URL Ollama
-00a8f617	Model
-1576035a	Perbarui daftar
-ba9c8066	Pertanyaan untuk AI (opsional)
-f1b60e47	Pertanyaan (opsional)
-f8aac5e1	mis. ingin kipas lebih senyap saat bermain gim / ingin meninjau kurva kipas radiator (tetap bisa dianalisis jika kosong)
-59ed94e7	Analisis
 de37473b	Hentikan
-8ba6749e	Lihat yang dikirim ke AI
 15466e37	30 menit terakhir
 d5eeddbf	2 jam terakhir
 33fe68e5	Semua rekaman
@@ -152,7 +139,6 @@ cc4ae169	Uji pendinginan
 16e5632b	Mengukur otomatis: diam 30 detik → beban di semua inti CPU → hentikan beban dan dinginkan. Menunjukkan seberapa baik pengaturan kipas saat ini mendinginkan. GPU tidak termasuk; untuk menguji GPU juga, jalankan gim atau benchmark selama pengujian.
 eb918d75	Jika sudah siap, tekan "Mulai uji". Tutup aplikasi berat agar hasilnya akurat.
 339697a1	Simpan laporan
-8a49bfd9	Minta AI menganalisis
 1ba434e9	Hasil
 d5adfca5	Biaya listrik (¥)
 30ece901	Energi (kWh)
@@ -214,15 +200,12 @@ a08b7324	Pada suhu ini atau di bawahnya, warnanya biru muda (dingin)
 74068713	Pada suhu ini atau di atasnya, warnanya merah penuh (panas). Di antaranya menjadi hijau → kuning
 181b9ba1	Kecepatan
 36bcf3d7	{0:F1}×
-f9dafe1e	Menganalisis suara dari PC dan menyala mengikuti pukulan drum, tempo, dan tinggi nada. Pilih preset dulu, lalu sesuaikan di bawah hanya bagian yang mengganggu.
+40d06ad7	Menganalisis suara dari PC dan menampilkannya sebagai cahaya berkilau: kick di seluruh bagian, snare berupa gumpalan cahaya, hi-hat berupa titik kecil, gitar dan keyboard sebagai pita cahaya yang melintas, serta vokal sebagai kecerahan keseluruhan. Setelah tempo tertangkap, lampu menyala jelas pada ketukan. Pilih intensitas dan palet dulu, lalu sesuaikan di bawah hanya bagian yang mengganggu.
 5414b5c1	Suara saat ini dibagi menjadi 10 pita seperti equalizer pada umumnya (31 Hz hingga 16 kHz), dari bas (kiri) ke treble (kanan). Batang terang di dalamnya adalah "serangan" seperti drum; garis putih adalah puncak terkini
 a8d258f0	Menyala setiap kali kick (bass drum) terdeteksi. Saat uji sinkron, berkedip putih mengikuti klik
 9aa04ac9	Tempo lagu (ketukan per menit). Setelah tempo tertangkap, ketukan diprediksi dan lampu menyala tanpa jeda
 8d97f850	Level = kerasnya suara saat ini. Acuan = kekerasan yang dianggap "paling terang" oleh pengatur level otomatis (dBFS: 0 maksimum, makin negatif makin pelan)
 1634d9e9	Suara yang sangat pelan (derau) diabaikan. Saat tidak ada suara, dipakai efek "Saat suara berhenti" di bawah
-2f3d51ba	Menyetel efek, intensitas, dan palet ke kombinasi yang disarankan. Jika Anda sendiri mengubah pengaturan di bawah, jadinya "Kustom"
-932cdbc7	Gaya musik
-2c274961	Cara LED mengikuti musik. Untuk memilih per perangkat, gunakan "Perangkat" di bawah
 c87d9699	Intensitas
 541920a5	Seberapa kuat ketukan menyala dan seberapa sering warna berganti. Memilihnya juga menyetel "Kelembutan", "Hentakan", dan "Paling redup" di bawah agar sesuai
 a800602a	Palet
@@ -238,7 +221,7 @@ b99839d0	Seberapa cepat cahaya memudar. Makin tinggi memudar lembut dan pelan; m
 5b2abe07	Paling redup
 f59ad0c8	Tetap menjaga setidaknya kecerahan ini meski suara pelan. Pada 0%, tanpa suara semuanya gelap total
 1b6feb60	Kembalikan ke bawaan
-23e2af21	Mengembalikan penguatan, kelembutan, hentakan, dan nilai lain (termasuk di "Lanjutan") ke bawaan. Efek, intensitas, palet, dan tunda audio tetap. "Urungkan" di kanan atas membatalkannya
+5a563296	Mengembalikan penguatan, kelembutan, hentakan, dan nilai lain (termasuk di "Lanjutan") ke bawaan. Intensitas, palet, dan tunda audio tetap. "Urungkan" di kanan atas membatalkannya
 21444cf4	Tunda audio
 a9eeb51b	+ jika cahaya datang sebelum suara, − jika sesudahnya. Earphone dan speaker Bluetooth serta TV (HDMI) memutar suara terlambat, jadi gunakan +. "Uji sinkron" memudahkan penyesuaian
 a48b2636	Majukan cahaya 10 md
@@ -253,7 +236,7 @@ ff4e5cc2	Kurangi kedipan
 68a5628b	Membatasi kedipan kuat 3 kali per detik
 03e1f9ef	⚠ Lampu dapat berkedip hebat. Jika kedipan cahaya membuat Anda tidak nyaman, segera aktifkan lagi "Kurangi kedipan".
 dc8c4f99	Tempo
-9c0a6ff9	Otomatis: setelah menangkap tempo lagu, ketukan diprediksi dan lampu menyala tanpa jeda. Hanya kick: tanpa prediksi; menyala hanya saat bass drum berbunyi. Mati: tidak memakai tempo maupun ketukan, hanya kerasnya suara
+916f4644	Otomatis: setelah menangkap tempo lagu, ketukan diprediksi dan lampu menyala tanpa jeda. Tanpa prediksi: menyala saat drum benar-benar berbunyi. Tidak dipakai: tidak melacak tempo, menyala hanya menurut suara yang terdengar
 19595ed1	Jika tempo tertangkap dua kali lipat yang sebenarnya (kedipan terlalu ramai), tekan untuk menyala pada setengah tempo
 b74e97b3	Jika tempo tertangkap setengah dari yang sebenarnya (menyala selang satu ketukan), tekan untuk menyala pada dua kali tempo
 fbc2bffb	Saat suara berhenti
@@ -270,15 +253,8 @@ d120384c	Semua suara
 9905daf4	Bereaksi pada semua suara dari PC tanpa memilih aplikasi
 68010262	Pengaturan lanjutan
 7f7d168e	Menampilkan pengaturan rinci analisis suara. Biasanya tidak perlu diubah
-548593da	Waktu yang dibutuhkan cahaya untuk makin terang saat suara makin keras. 0 paling cepat tetapi lebih mudah berkedip
 88a0aec8	Rentang volume untuk kecerahan
 4ce9ee35	Berapa dB di bawah suara terkeras yang ditampilkan sebagai perbedaan kecerahan. Lebih kecil membuat terang-gelap jelas; lebih besar juga bereaksi pada suara pelan
-6986be54	Keseimbangan nada
-8406bc01	Kekuatan perataan otomatis agar semua pita menyala pas, bahkan pada lagu yang berat di bas atau treble. Pada 0%, keseimbangan lagu ditampilkan apa adanya
-417793f0	Penguatan treble
-69e0667b	Seberapa besar bobot tambahan untuk nada tinggi (dB per oktaf). Naikkan agar lebih bereaksi pada hi-hat dan suara tinggi lainnya
-ed8c6bb1	Kontras
-a4c8a92f	Makin tinggi hanya suara kuat yang terang jelas, suara lemah lebih gelap. 1,0 tidak mengubah apa pun
 0c86ccaf	Warna & kecerahan
 f645ed15	Warna
 889d5957	Warna untuk warna tetap dan napas. Pada sinkron musik, ini warna tengah palet "Warna pilihan"
@@ -295,10 +271,9 @@ e61331df	Jika nonaktif, pilih per perangkat di bawah
 4dbed8b1	Nyalakan putih untuk membandingkan
 9795e04b	Saat menyamakan warna, menyalakan semua perangkat dengan putih yang sama (kembali saat meninggalkan halaman ini)
 082c3f40	Daftar perangkat muncul setelah tersambung ke OpenRGB (bisa juga dimuat dengan "Uji koneksi" di atas).
-3922b0ea	fps = berapa kali warna dikirim per detik · efek sinkron musik yang dipakai
+11522a0c	fps = berapa kali warna dikirim per detik
 f3e43b07	Mewarnai perangkat yang dicentang (jika "Warnai semua perangkat" aktif, semua perangkat termasuk)
 5f338e63	Warna terakhir yang dikirim ke perangkat ini (ditampilkan mendekati warna di layar)
-ccf4614e	Mengubah efek sinkron musik hanya untuk perangkat ini. "Otomatis" memakai "Gaya musik" di atas (perangkat yang lambat diperbarui otomatis mendapat efek halus)
 91935430	Cermin
 f527b8c5	Menyala simetris dari tengah deretan LED (untuk strip LED panjang). "Otomatis" mengaktifkannya untuk kelompok 30 LED atau lebih
 2d073419	Pengiriman per detik
@@ -307,7 +282,7 @@ b4d70ec0	Nyalakan lebih awal
 df7472e3	Memajukan pergantian warna sinkron musik hanya untuk perangkat ini. Naikkan jika terlihat terlambat dibanding perangkat lain (untuk perangkat yang butuh waktu menampilkan warna, seperti kartu grafis). Berlaku pada ketukan yang bisa diprediksi dari tempo. "Otomatis": USB 8 md, memori dll. 20 md, kartu grafis 60 md
 bce10cf7	Nonaktif (disarankan): pada kartu grafis, pelangi mengalir menjadi pelangi diam dan napas menjadi warna tetap. Kartu grafis menulis LED satu per satu, sehingga gerakan terus-menerus mudah berkedip. Jika aktif, kartu grafis juga mengalir dan bernapas
 44f9a4dc	Animasikan juga pelangi dan napas
-9e24740c	Membalik urutan LED (jika arah aliran atau urutan bas ke treble terlihat terbalik)
+58a72267	Membalik urutan LED (jika arah aliran terlihat terbalik)
 8ebe842f	Balik
 b35b1a81	Aktifkan jika biru muda terlihat merah muda dan hijau terlihat merah (untuk perangkat dengan urutan warna tertukar)
 96aaf779	Tukar merah dan hijau
@@ -321,15 +296,14 @@ b0ba1b8f	Biru
 387da053	Kecerahan 
 4cba9eab	Pengaturan per zona (konektor)
 d64827fc	Ubah efek, arah, dan rona tiap konektor motherboard sesuai yang tersambung (kipas, PSU, kepala water cooling, dll.). "Sama dengan perangkat" memakai pengaturan di atas. Yang dirangkai di konektor yang sama dihitung satu zona
-41860c08	Mengubah efek sinkron musik hanya untuk zona ini (mis. meter volume untuk kipas radiator, ganti warna per ketukan untuk PSU)
 ed5a9363	Arah
-3d275c1f	Tips: untuk konektor ARGB motherboard yang tidak tersambung apa pun, setel jumlah LED ke 0 di OpenRGB pada Devices → (motherboard) → "Edit Device". Data yang dikirim berkurang dan gerakan jadi lebih halus. Cermin dan Balik berlaku pada efek yang memakai urutan LED (spektrum, meter volume, dll.).
+0570d149	Tips: untuk konektor ARGB motherboard yang tidak tersambung apa pun, setel jumlah LED ke 0 di OpenRGB pada Devices → (motherboard) → "Edit Device". Data yang dikirim berkurang dan gerakan jadi lebih halus. Cermin dan Balik berlaku saat sinkron musik. Zona yang tempatnya di casing sudah ditentukan tidak berubah, karena menyala menurut tempat itu.
 6a1f71f3	Tata letak di casing
-337d069f	Pilih letak kipas, kartu grafis, memori, strip, dan lainnya di casing, lalu gelombang, pelangi, meter volume, riak, dan lainnya akan mengalir lintas perangkat sebagai satu kesatuan di seluruh casing. LED yang belum punya letak (seperti keyboard) tetap menyala menurut urutannya sendiri seperti sebelumnya
+68d65a2a	Pilih letak kipas, kartu grafis, memori, strip, dan lainnya di casing, lalu gelombang, pelangi, cahaya sinkron musik, dan lainnya akan mengalir lintas perangkat sebagai satu kesatuan di seluruh casing. LED yang belum punya letak (seperti keyboard) tetap menyala menurut urutannya sendiri seperti sebelumnya
 12ccc5b1	Alirkan cahaya menurut posisi di casing
 c699ba40	Jika nonaktif, menyala menurut urutan tiap perangkat meski letaknya sudah dipilih
 7f06ca34	Arah aliran cahaya
-a7b5b016	Arah gelombang dan pelangi mengalir, meter volume memanjang, dan riak menyebar (dilihat dari kaca samping casing)
+d05ebb25	Arah gelombang, pelangi, dan cahaya sinkron musik mengalir (dilihat dari kaca samping casing)
 c99b267f	Gambar casing dari samping. LED yang sudah punya letak menampilkan warna terakhir yang dikirim
 fa48084e	Tampilan dari kaca samping (kiri belakang, kanan depan). Ditampilkan saat "Alirkan cahaya menurut posisi di casing" aktif
 b553839d	Daftar perangkat muncul setelah tersambung ke OpenRGB.
@@ -343,8 +317,8 @@ c447e46b	Saat suhu mencapai batas dan kipas berputar penuh, LED berkedip merah u
 f6b581bb	OpenRGB menulis LED kartu PNY satu per satu, sehingga setiap pergantian warna butuh sekitar 35 md dan tertinggal dari LED lain. Jika aktif, aplikasi menulis langsung lewat driver NVIDIA. Jika penulisan terus gagal, otomatis kembali ke cara lewat OpenRGB
 e36ea0de	Tulis langsung juga ke model kartu yang belum diuji (hanya saat mencoba)
 a6862cdb	Penulisan langsung baru diuji pada perangkat nyata dengan RTX 5070 Ti. Aktifkan untuk mencoba model PNY ARGB Epic-X lain dengan tata letak LED yang sama. Matikan lagi jika warnanya aneh
-e90d8670	Saat sinkron musik, perangkat yang lambat diperbarui seperti kartu grafis dan memori mengikuti warna perangkat lain
-a64d70bc	Kartu grafis dan memori hanya bisa berganti warna 4–8 kali per detik, jadi tidak bisa menampilkan gerakan halus seperti spektrum atau meter volume. Jika aktif, perangkat itu menyala dengan warna rata-rata yang sedang ditampilkan perangkat cepat (seperti kipas), sehingga warna tampak seragam. Perangkat yang efeknya dipilih tersendiri tetap memakai efek itu
+0ba56024	Saat sinkron musik, kartu grafis yang dinyalakan lewat OpenRGB mengikuti warna perangkat lain
+f771b74f	Kartu grafis yang dinyalakan lewat OpenRGB hanya bisa berganti warna 4–5 kali per detik, jadi tidak bisa menampilkan gerakan halus. Jika aktif, kartu itu menyala dengan warna yang sedang ditampilkan perangkat cepat (seperti kipas), sehingga warna tampak seragam. Memori dan kartu grafis yang dinyalakan langsung oleh aplikasi mengikuti ketukan sendiri. Perangkat yang efeknya dipilih tersendiri tetap memakai efek itu
 7b9813d5	LED saat berhenti
 74ebaadf	Apa yang dilakukan pada LED saat integrasi dimatikan, aplikasi ditutup, atau PC tidur
 4ba5fb63	Apa yang dilakukan pada LED saat integrasi dimatikan, aplikasi ditutup, atau PC tidur. "Biarkan" berhenti di warna terakhir
@@ -643,29 +617,8 @@ ddf3f681	Penangkapan belum siap
 0737216f	Layanan audio Windows tidak merespons
 c4cea099	Suara klik berhenti: {0}
 60d54065	Tidak bisa memutar suara klik: {0}
-b49ebc51	Ollama mengembalikan galat ({0}): {1}
-e4abf7e1	Belum ada rekaman.
-12b1b1d4	# Periode rekaman: {0:MM/dd HH:mm} – {1:MM/dd HH:mm} ({2:F0} mnt; sebelum mulai rata-rata per menit, setelah mulai setiap detik)
-ffa27fbb	# Profil aktif: {0}
-fc54838c	# Kecepatan penuh darurat: CPU dll. {0:F0}°C / GPU Hot Spot {1:F0}°C
-84e02914	## Suhu (min / rata-rata / persentil ke-95 / maks, °C)
-64a1986f	({0} dikecualikan karena sensor tidak tersambung atau nilainya tidak valid. Jangan sebutkan sensor-sensor ini)
 04258b8c	,
-e059f424	## Beban dan lainnya (rata-rata / maks)
-3bd31dc4	- {0} ({1}, kendali: {2})
 22f7e502	Pompa
-e6a77abc	 Duty rata-rata {0:F0}% / maks {1:F0}%
-7a001c56	, putaran rata-rata {0:F0} / maks {1:F0} rpm
-9100819e	  - Kurva "{0}" sensor: {1} / {2} / histeresis {3:F1}°C
-de44c455	  - Minimum {0:F0}%, naik {1:F1}%/dtk, turun {2:F1}%/dtk
-c25f9522	  - Kalibrasi: maks {0:F0} rpm, berhenti di bawah {1:F0}%, mulai di {2:F0}%
-34cfa91d	## Hasil diagnosis otomatis
-fec5f212	## Uji pendinginan terakhir
-0fb6099a	## Tren jangka panjang (dari rekaman beberapa minggu; pemeriksaan keausan dan debu kipas)
-193ad442	## Pertanyaan dari pengguna
-b0bc7eac	Target {0:F0}°C
-7d5e41f2	Tetap {0:F0}%
-f87c3ac9	Mengikuti kipas lain
 1b56d605	config.json kosong.
 c8d58466	Standar
 52ed0fe4	Maksimum
@@ -1029,33 +982,10 @@ a2aace5a	Vaporwave
 65d57d9e	Es
 6b03e35b	Warna yang mirip dengan warna pilihan
 b1ecda1c	Hanya warna pilihan (satu warna)
-f7121884	Chill (santai)
-864fde76	Groove (standar)
-40238fad	Pesta
-4c4b9639	Klub (intens)
-58c4acf6	Visualizer
-a4d4ce26	Kustom
 68a0416e	Warna berubah perlahan
 2ee44588	Mati
 9a137ab5	{0} {1} (bawaan {2})
-975db0d4	Ganti warna tiap ketukan
-24bb482c	Menyala pada setiap kick dan berganti ke warna berikutnya di awal birama atau bagian lagu baru
-d47d8919	Meter volume
-c9601c4a	Menyala dari tepi sesuai volume, dengan titik puncak yang turun perlahan
-b9056e5c	Spektrum
-1f55a216	Menyusun nada rendah sampai tinggi di sepanjang LED, masing-masing menyala sesuai kekuatannya
-7579942a	Riak
-8f1dc3a2	Cincin cahaya menyebar pada setiap kick
-5c1949b1	Kilau
-88272375	Pada kick semuanya menyala lembut, pada snare cahaya terkumpul, pada hi-hat butiran putih berkilau, dan pada petikan gitar pita warna melintas
-fa793be1	Setiap komponen dengan perannya
-e92a2994	Setiap komponen menyala mengikuti suaranya sendiri, misalnya kipas pada nada rendah, kartu grafis pada nada tengah, dan memori pada nada tinggi. Nada rendah, tengah, dan tinggi bisa dibedakan dari warnanya. Beberapa header kipas dibagi ke nada rendah, tengah, dan tinggi (bisa diubah di pengaturan zona "Suara yang diikuti")
 5d88da90	Suasana
-3cada106	Sesuai komponen
-78733543	Nada rendah (kick, bass)
-23099007	Nada tengah (snare, vokal)
-b599c0f6	Nada tinggi (hi-hat)
-34c5e8d2	Seluruh suara (volume)
 1e73f52b	Penggunaan berubah antara {0:F0} dan {1:F0}%, tetapi nilainya tetap {3:F1}°C selama lebih dari {2:F0} menit
 f898c734	Bukan alamat https: {0}
 9181a7c0	Aplikasi tertutup {1} kali dalam {0:F0} menit, jadi mulai ulang otomatis dihentikan.
@@ -1202,7 +1132,6 @@ cf0c037b	kecerahan tetap (ketukan ditunjukkan lewat pergantian warna), warna han
 fb923916	 pelangi (mengalir) dan napas menjadi pelangi diam dan warna tetap (bisa diubah dengan "Animasikan juga pelangi dan napas"), dan warna yang sama dikirim ulang setiap 60 detik.
 8ed6eae0	Jika waktunya tidak pas dengan perangkat lain, sesuaikan dengan "Nyalakan lebih awal"
 8444c4be	LED yang terhubung lewat jalur di dalam papan (I2C), seperti memori, butuh waktu untuk setiap pengiriman, jadi dalam mode otomatis dibatasi maksimal 8 kali per detik (bisa diubah di "Pengiriman per detik" di kanan). Pergantian warna sinkron musik langsung dikirim tanpa menunggu pengiriman rutin. Warna yang sama dikirim ulang setiap 60 detik
-2a5ce6d5	Otomatis (pengaturan umum)
 2e7616aa	Ungu
 d624abb5	Biru
 1740eec3	Biru muda
@@ -1218,26 +1147,19 @@ faccb7c6	Warna tetap (warna yang dipilih di "Warna")
 a3ff6ad5	Menyala dengan warna yang dipilih di "Warna & kecerahan" serta warna di kedua sisinya
 b4e8382b	Otomatis (prediktif)
 3084a002	Setelah menangkap tempo lagu, memprediksi ketukan berikutnya dan menyala tanpa jeda (disarankan)
-90659e1d	Hanya kick
-86ca4d12	Tanpa prediksi; menyala hanya saat drum bass berbunyi. Untuk lagu dengan tempo berubah-ubah
-12e78249	Tidak memakai tempo maupun ketukan; menyala hanya menurut kerasnya suara
+75a745d2	Tanpa prediksi
+c7a7dc5b	Menyala saat drum benar-benar berbunyi. Untuk lagu dengan tempo berubah-ubah
+6ed5cdd3	Tidak melacak tempo; menyala hanya menurut suara yang terdengar
 80f08891	Warna-warna palet berganti perlahan
 df788b17	Warna yang dipilih di "Warna" perlahan menjadi terang dan redup
 680555ce	Terus menyala dengan warna yang dipilih di "Warna"
 3b1d43a4	Mematikan LED saat suara berhenti
 25525b81	{0} ({1})
-bb1834e5	Anda menyesuaikan sendiri pengaturan di bawah. Memilih preset lain akan kembali ke kombinasinya
-9df36e7d	Pilihan aman. Berdenyut nyaman mengikuti bass
-4beab2e2	Efek meriah dengan cincin cahaya yang menyebar setiap pukulan drum
-f6ac23cd	Efek paling intens, dengan pergantian warna kuat di setiap ketukan
-b7e7d574	Menyusun nada rendah sampai tinggi di sepanjang LED agar suara terlihat
-355fd781	{0}\nEfek: {1} · Intensitas: {2} · Warna: {3}
-67f5dc44	\n(Jika "Kurangi kedipan" dimatikan, kedipannya akan lebih intens lagi)
-e3c74af7	Santai dan tenang. Warna berganti perlahan setiap birama
-8265bcd4	Respons sedang. Warna berganti setiap 2 ketukan
-39194da9	Respons sigap. Warna berganti setiap ketukan
-283c2191	Respons maksimal. Warna berganti seketika setiap ketukan dan awal birama ditonjolkan
-899bfdf5	{0}\nSaat dipilih: respons {1:F0} ms · kehalusan {2:F0} ms · kontras {3:F0}% · paling redup {4:F0}%
+117a6ede	Santai dan tenang. Warna juga berganti perlahan
+21df1593	Menyala dengan respons sedang
+e87f9f7e	Respons sigap. Warna juga sering berganti
+5fd666d0	Respons maksimal. Warna juga berganti cepat
+7e6f2b89	{0}\nSaat dipilih: Kelembutan {1:F0} ms · Hentakan {2:F0}% · paling redup {3:F0}%
 782c7098	Saat ini setengah tempo
 3da3fc0d	Saat ini dua kali tempo
 587c7525	Semua nilai bawaan (nilai intensitas "{0}")
@@ -1273,8 +1195,8 @@ cde5d20f	Penangkapan suara dimulai saat "Gunakan OpenRGB" dinyalakan
 a33ee710	Menyiapkan penangkapan suara…
 aeb57d02	Ditampilkan saat sinkron musik lewat OpenRGB
 6a7d3717	Tempo: tidak dipakai
-d9cb0d66	Menyala hanya menurut kerasnya suara
-8d9ab8cc	Menyala mengikuti kick
+1a492d11	Menyala hanya menurut suara yang terdengar
+2281cab5	Menyala mengikuti drum yang berbunyi
 58c9b655	Tempo tertangkap (keyakinan {0:F0}%)
 7ddda7d0	Mendeteksi tempo…
 12235fc4	Kandidat {0:F0} BPM (keyakinan {1:F0}%)
@@ -1355,20 +1277,6 @@ f028972c	Server web tidak bisa dimulai. Coba nomor port lain (detail ada di log)
 233ed082	 Bisa dipasang dengan satu tombol dari "Keamanan & cadangan" di pengaturan.
 5d6faa41	Buka layar pemasangan
 f292e9e8	Tekan lagi setelah pemasangan PawnIO selesai.
-302b3d1d	Menghubungkan ke Ollama…
-6b275359	Belum ada model. Unduh satu, misalnya dengan menjalankan "ollama pull qwen2.5:7b" di PowerShell
-8b713e28	Model tersimpan "{0}" tidak ditemukan, jadi beralih ke "{1}"
-5098c728	{0} model ditemukan
-e234c1c6	Tidak bisa terhubung (apakah Ollama berjalan?): {0}
-6ea85f7b	Daftar model tidak bisa dibaca: {0}
-7577135d	{0}: {1} ({2})
-490ac71b	[Isi yang diberikan ke AI]\n\n
-9c8917d5	Pilih model lewat "Perbarui daftar" terlebih dulu
-30d9aac4	Rekaman terlalu sedikit. Pakai PC beberapa menit lalu jalankan lagi
-3d4f2c52	Selesai ({0:HH:mm})
-dea2940c	Dihentikan
-54fa54cb	Model "{0}" tidak ada di Ollama. Pilih ulang lewat "Perbarui daftar" atau jalankan "ollama pull {1}" di PowerShell
-d7dc8672	Galat: {0}
 2ccbef69	Uji pendinginan akan dilakukan sekitar {0} menit.\n\n
 502399da	• Selama uji, CPU bekerja penuh sehingga suara kipas menjadi keras.\n
 c0d1c3f1	• Jika suhu CPU mencapai {0:F0}°C, beban otomatis dihentikan.\n
@@ -1378,7 +1286,6 @@ e8547f63	Saat ini {0:F0}°C / tertinggi {1:F0}°C
 555758d6	Uji pendinginan selesai: {0}
 8c1ed861	Simpan laporan uji pendinginan
 73ba74aa	Teks (*.txt)|*.txt
-dab5f292	Nilailah hasil uji pendinginan terakhir dan sarankan perbaikan untuk pengaturan kipas.
 6451d704	Akses perangkat keras: LibreHardwareMonitor + PawnIO\n
 6c7b6a5b	File pengaturan: {0}
 1ffe58b3	Suhu sudah mencapai batas
@@ -1397,7 +1304,7 @@ b47a04b8	Pemberitahuan
 d3ec144f	Virtual ({0})
 f45a5a37	Daftar perangkat keras yang terdeteksi. Lewat tombol gambar, Anda bisa menggantinya dengan foto sendiri, misalnya
 31e94c42	Atur hubungan suhu dan putaran untuk setiap kipas. Perubahan langsung diterapkan dan disimpan
-b5ccd0c3	Diagnosis otomatis dari rekaman serta pemeriksaan debu dan keausan kipas (saran AI opsional)
+e60100f1	Diagnosis otomatis dari rekaman serta pemeriksaan debu dan keausan kipas
 73339fb8	Suhu dan putaran hingga 24 jam (tidak termasuk saat aplikasi ditutup; sebelum mulai ulang berupa rata-rata per menit)
 389ce2cc	Perkiraan biaya listrik dan rekaman gangguan
 4bd55735	Menyalakan LED PC sesuai suhu, pelangi, musik, dan lainnya lewat OpenRGB
@@ -1455,7 +1362,6 @@ f64f01ee	Efek LED
 bc541527	Tautan LED
 555e63bb	Mati (kendali berlanjut)
 16b197c1	Mematikan semua LED. Tautan tetap berjalan, jadi perangkat tidak kembali ke efeknya sendiri
-08f31115	Efek sinkron musik
 a673c69a	Tampilkan widget mini
 df9fa4f9	Keluar (kembalikan ke BIOS)
 bb5165cb	Matikan tautan LED
@@ -1749,17 +1655,6 @@ d74a156a	Jangan kendalikan kipas atau LED yang sama di CAM (perangkat di hub NZX
 f095a744	Ini bukan file pengaturan FanControl. Pilih .json di folder Configurations di dalam folder FanControl.
 f94ca8e1	Matikan Aura (pencahayaan) di pengaturan Armoury Crate, atau hapus instalan Armoury Crate.
 b9b79f98	FanControl ({0})
-1dda0fb4	{0} sedang menganalisis… (pertama kali, memuat model butuh waktu; selama itu kartu grafis sangat sibuk sehingga layar bisa agak lambat)
-2e1a67a7	  - Ada {0} kurva; yang dipakai adalah duty tertinggi di antaranya
-427c4cc1	    Pada suhu yang tercatat ({0:F0}–{1:F0}°C), kurva ini memberi duty {2:F0}–{3:F0}%
-78be23e3	{0}, kurva "{1}" ({2}): maksimum {3:F0}°C hanya berjarak {4:F0}°C dari batas acuan, jadi putar lebih awal. Geser titik di bawah {5:F0}% sejauh {6:F0}°C ke kiri → {7} (duty pada suhu maksimum {8:F0}% → {9:F0}%)
-a0e14853	## Saran yang dihitung aplikasi (perbaikan hanya dari sini)
-a94350a2	({0} dikendalikan BIOS atau driver dan tidak bisa diubah aplikasi ini. Jangan sebutkan dalam saran maupun catatan)
-bf70c08b	Merangkum catatan…
-d69c93be	{0}, kurva "{1}" ({2}): maksimum {3:F0}°C masih berjarak {4:F0}°C dari batas acuan, jadi bisa dibuat lebih senyap. Geser titik di bawah {5:F0}% sejauh {6:F0}°C ke kanan → {7} (duty pada suhu maksimum {8:F0}% → {9:F0}%)
-e0338723	- Tidak ada (pengaturan saat ini sudah baik)
-f1f22e7a	## Kipas yang dikendalikan aplikasi ini: pengaturan dan hasil
-f6280d14	 (batas acuan {0:F0}°C, selisih ke maksimum {1:F0}°C)
 1b4c8ef3	Ingat lagu yang sudah didengar
 33f1fdda	Mengingat ketukan yang ditemukan AI untuk setiap lagu dan mencocokkannya sejak awal saat lagu itu diputar lagi (lagu dibedakan dengan kode dari judul di Spotify dan sejenisnya; judul dan audio tidak disimpan)
 5ae7b468	Setiap beberapa detik AI (Beat This!) memeriksa audio terbaru dan memperbaiki lampu jika mengikuti tempo yang salah atau ketukan sela. Hanya berjalan di PC ini dan memakai sedikit CPU
@@ -1914,13 +1809,6 @@ b6ac496a	Buka panduan pengguna
 44b1af0b	Tidak dapat membuka browser: {0}
 ce000878	Tidak dapat membuka panduan pengguna.
 52b3b243	OpenRGB tidak ditemukan. Silakan pasang OpenRGB (gratis) dan jalankan (jika "Jalankan OpenRGB jika belum berjalan" diaktifkan, aplikasi ini menjalankan OpenRGB yang dipasang di Program Files).
-94a21ec2	Pembagian instrumen
-8703d0a3	Pada efek "Setiap komponen dengan perannya", menentukan suara atau instrumen yang menyalakan zona dengan "Suara yang diikuti" berisi "Sesuai komponen". Suara yang dipilih untuk tiap zona tidak berubah
-876fdd1c	Instrumen ditebak dari suara, jadi pada beberapa lagu bisa tertukar. Suara cepat (hi-hat, snare) ditampilkan sebagai butiran cahaya kecil; perangkat yang lambat diperbarui seperti kartu grafis dan memori hanya menyala dengan warna instrumen yang menonjol di tiap bagian lagu
-5519f7df	Dengan satu warna, instrumen tidak bisa dibedakan lewat warna. Pilih efek "Menyala sesuai instrumen" untuk menampilkan instrumen lewat kecerahan, posisi, dan gerakan (kick menyalakan semuanya, hi-hat butiran kecil, vokal kecerahan keseluruhan, dll.)
-1b6f3970	Kenali instrumen dengan AI
-4e43701b	Pada efek "Setiap komponen dengan perannya", suara yang menyalakan zona ini. "Sesuai komponen" mengikuti "Pembagian instrumen" (jika per nada: kipas nada rendah, kartu grafis nada tengah, memori dan keyboard nada tinggi). Jika beberapa zona di perangkat yang sama mendapat suara yang sama (misalnya header kipas), zona itu dibagi bergantian. Anda juga bisa memilih satu instrumen, seperti kick, snare, atau vokal
-b555c16c	AI instrumen
 dbb80bf4	Putaran yang dibutuhkan untuk menjaga target {0:F0}°C: {1:F0}% atau kurang (berhenti di tengah jalan, jadi putaran lebih rendah belum terukur)
 da6452ac	Penyimpanan
 bb721e17	Motherboard, dll.
@@ -1933,35 +1821,11 @@ bb721e17	Motherboard, dll.
 d71badc6	Ganti ke kurva berbasis "{0}"
 d0514409	Di profil "{0}", diganti ke kurva standar berbasis "{1}".
 dc31499c	Sensor virtual "{0}": sensor sumber ({1}) tidak bisa dibaca, jadi dihitung hanya dari sensor yang tersisa.
-a0b3b7dd	Menyala sesuai instrumen
-139d2c30	Kick menyalakan semuanya, snare satu sisi, hi-hat butiran kecil, bass bagian ujung, vokal kecerahan keseluruhan, gitar dan kibor cahaya mengalir. Instrumen tetap bisa dibedakan meski dengan satu warna (Hanya warna pilihan). Zona kecil dan perangkat dengan pembaruan lambat menampilkan lebih sedikit detail.
-d3efe37c	Per instrumen
-e8d8b63a	Hanya drum
-31b76718	Nada (rendah, tengah, tinggi)
-ce37ccb7	Setiap komponen menyala mengikuti instrumennya sendiri, misalnya kipas pada kick, memori dan keyboard pada hi-hat, kartu grafis pada vokal. Beberapa header kipas dibagi bergantian ke kick, snare, hi-hat, dan bass
-c7cc18b1	Hanya menyala pada kick, snare, dan hi-hat. Tidak menyala pada gitar atau vokal
-7b659d5a	Dibagi per nada, misalnya kipas pada nada rendah, kartu grafis pada nada tengah, memori pada nada tinggi (seperti sebelumnya)
-c33f330a	Kick
-8b911b1b	Snare
-7ae7bcde	Hi-hat dan simbal
-f5489867	Bass (instrumen)
-412c6fd5	Vokal dan lead
-203562ee	Akor (kibor, gitar)
-dac2be1c	Pad dan synth
 64270fa4	{0}: berhenti di tengah jalan sebelum mencapai putaran terendah yang menjaga target, jadi kurva tidak dibuat dan kurva saat ini dipertahankan ({1})
 d5a051f9	Putaran yang dibutuhkan untuk menjaga {0:F0}°C: {1:F0}% atau kurang (putaran lebih rendah belum terukur)
 0c8c7106	* Putaran terendah yang menjaga target belum terukur, jadi kurva ini tidak dipasang meski Anda menekan Terapkan (kurva saat ini tetap)
 e2a336cd	Putaran terendah yang menjaga target belum terukur, jadi kurva tidak dipasang (kurva saat ini tetap).
 90a68504	Di bawah {0:F0}%, putaran hampir tidak berubah (putaran minimum kipas itu sendiri).
-f82e6ca4	Suara yang diikuti: menyala pada kick (snare lebih redup, ketukan tanpa drum tetap gelap; pada nada rendah jika tempo dimatikan). Warna berganti pada kick di awal birama dan saat bagian lagu berganti
-ba3eca1b	Suara yang diikuti: panjangnya mengikuti volume, dan memantul pada kick dan snare
-55d26131	Suara yang diikuti: ujung bass menyala pada kick, sisanya sampai nada tinggi menyala sesuai kekuatan tiap tinggi nada (tiap tinggi nada punya warnanya sendiri)
-1b304b0e	Suara yang diikuti: cincin cahaya muncul pada setiap kick (bass drum), juga pada suara keras seperti ledakan. Setelah tempo tertangkap, cahaya mendahului kick yang berulang
-06cc66f6	Suara yang diikuti: kick, snare, hi-hat, dan awal nada seperti gitar (saat tempo sudah terkunci) masing-masing menyala dengan cara berbeda
-4a0ca652	Suara yang diikuti: hanya suara yang dipilih untuk tiap komponen (zona): nada rendah, tengah, tinggi, atau instrumen
-3d52d090	Suara yang diikuti: per instrumen (pada kartu grafis dan memori, membesar pada ketukan dengan warna instrumen yang paling menonjol)
-db443d49	Memeriksa 2 detik suara terakhir setiap 1 detik. Warna berubah selama beberapa detik dan tidak berkedip. Warna tidak berubah pada palet "Hanya warna pilihan" dan "Warna yang mirip dengan warna pilihan", Meter volume, dan Setiap komponen dengan perannya
-419d7bd1	AI (CED-Tiny) mengenali instrumen yang menonjol di tiap bagian lagu (vokal, gitar, piano, brass, synth, gesek) dan mengubah warna perlahan (vokal biru, brass emas, gitar oranye, dll.). Dengan satu warna, yang berubah adalah gerakan efek "Menyala sesuai instrumen". Hanya berjalan di PC ini dan memakai sedikit CPU dan memori
 eb06c11b	Kartu grafis: penulisan langsung (maksimal {0} per detik{1})
 965f43a6	Aplikasi menulis langsung ke kartu grafis ini (lewat I2C NVIDIA), tanpa melalui OpenRGB. Zona satu warna ditulis sekaligus sehingga cepat, dan kecerahannya juga mengikuti musik.
 0ac5666c	Jika warna tiap LED berbeda, satu kali penulisan memakan sekitar 35 milidetik, jadi mode otomatis mengirim hingga 10 kali per detik (saat ketukan, langsung dikirim tanpa menunggu pengiriman rutin).
@@ -1979,7 +1843,6 @@ bbdc7d0b	Saat ini {0:F0}°C / kipas {1:F0}% / diperkirakan stabil di {2:F0}°C
 903dee0e	Mengukur ulang menghasilkan kurva yang tetap senyap dan aman di musim ini juga (sekitar 30–60 menit).
 47437bdc	Berganti perlahan melalui warna-warna palet. Bertahan sebentar di satu warna, lalu berpindah mulus ke warna berikutnya (tidak bereaksi terhadap suara, tanpa kedip)
 cb281e71	Pelangi pada 1× butuh 30 dtk per putaran (10 dtk pada 3×, 3 dtk pada 10×); napas pada 1× butuh 6 dtk per tarikan. Suasana pada 1× pindah ke warna berikutnya tiap 8 dtk
-9409032e	Untuk bekerja atau malam hari. Menyala lembut dan tidak mencolok mengikuti instrumen
 cba95295	Warna untuk "Suasana" yang dipilih pada perangkat atau zona
 3332ccb8	Driver grafis sedang diganti (suhu GPU tidak dibaca)
 c4cc7169	Zeph-Iris berhenti bersamaan dengan pembaruan (pemasangan ulang) driver grafis, jadi proses pengawas memulainya ulang secara otomatis. Kendali kipas dilanjutkan setelah penggantian driver selesai.

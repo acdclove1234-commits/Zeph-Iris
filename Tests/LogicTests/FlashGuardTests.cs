@@ -143,17 +143,17 @@ public static class FlashGuardTests
     /// </summary>
     public static void TestDenseMixStaysAtThreeStrongFlashesPerSecond()
     {
-        var strip = SceneColorTests.StripDev();
+        var strip = RenderLanes.StripDev();
         var board = new RgbDevice(5, "Board", 24, RgbDevice.TypeMotherboard, new[] { 12, 12 }, "HID: board") { ZoneNames = new[] { "A", "B" } };
-        var lanes = new List<SceneColorTests.LaneSpec>();
+        var lanes = new List<RenderLanes.LaneSpec>();
         foreach (var intensity in new[] { Intensities.Moderate, Intensities.High })
-        foreach (var s in MusicStyles.All)
+        foreach (var s in new[] { MusicStyles.Sparkle })
         foreach (var dev in new[] { strip, board })
         {
             var cfg = new RgbConfig { Mode = RgbModes.Music };
             MusicTuning.ApplyIntensity(cfg.Music, intensity);
             cfg.Music.ReduceFlashing = true;
-            lanes.Add(new SceneColorTests.LaneSpec($"{intensity}/{s}/{dev.Name}", dev, MusicTuning.Resolve(cfg) with { Effect = s, Palette = Palettes.Neon }));
+            lanes.Add(new RenderLanes.LaneSpec($"{intensity}/{s}/{dev.Name}", dev, MusicTuning.Resolve(cfg) with { Palette = Palettes.Neon }));
         }
         var g = new SignalGen(48000, 20, seed: 128);
         g.DenseMix(128, 0.5, 19.5);
@@ -166,7 +166,7 @@ public static class FlashGuardTests
             DeviceRenderer.NoFlashGuard = !guardOn;
             try
             {
-                SceneColorTests.Render(mono, 48000, lanes, (i, t, _, o, _) =>
+                RenderLanes.Render(mono, 48000, lanes, (i, t, _, o, _) =>
                 {
                     ts[i].Add(t);
                     means[i][0].Add(MeanOf(o, 0, o.Length));
@@ -197,10 +197,10 @@ public static class FlashGuardTests
 
         // 点滅を抑えるがオフ: FlashGuard を使っても使わなくても、送る値は同じ
         var offLanes = lanes.Where((_, k) => k % 6 == 0).Select(l => l with { Music = l.Music with { ReduceFlashing = false } }).ToList();
-        var h1 = SceneColorTests.Render(mono, 48000, offLanes);
+        var h1 = RenderLanes.Render(mono, 48000, offLanes);
         DeviceRenderer.NoFlashGuard = true;
         ulong[] h2;
-        try { h2 = SceneColorTests.Render(mono, 48000, offLanes); }
+        try { h2 = RenderLanes.Render(mono, 48000, offLanes); }
         finally { DeviceRenderer.NoFlashGuard = false; }
         T.Check(h1.SequenceEqual(h2), $"reduce flashing off: the guard changes nothing ({offLanes.Count} lanes identical)");
     }
@@ -213,9 +213,9 @@ public static class FlashGuardTests
     {
         string? dir = Environment.GetEnvironmentVariable("FLASH_WAV");
         if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) { T.Skip("FLASH_WAV not set"); return; }
-        string[] styles = (Environment.GetEnvironmentVariable("FLASH_STYLES") ?? string.Join(",", MusicStyles.All)).Split(',', StringSplitOptions.RemoveEmptyEntries);
+        string[] styles = (Environment.GetEnvironmentVariable("FLASH_STYLES") ?? string.Join(",", new[] { MusicStyles.Sparkle })).Split(',', StringSplitOptions.RemoveEmptyEntries);
         var model = BeatThis.TryCreate(out _);
-        var dev = SceneColorTests.StripDev();
+        var dev = RenderLanes.StripDev();
         foreach (var file in Directory.GetFiles(dir, "song_*.wav").OrderBy(x => x))
         {
             string id = Path.GetFileNameWithoutExtension(file);
@@ -225,7 +225,7 @@ public static class FlashGuardTests
             BeatAssist? assist = model is null ? null : new BeatAssist(model, fs) { Inline = true };
             if (assist is not null) engine.Assist = assist;
             var r = styles.Select(_ => new DeviceRenderer(dev)).ToArray();
-            var inp = styles.Select(s => new RenderInput { Cfg = cfg, Music = ResolvedMusic.Default with { Effect = s }, Device = new RgbDeviceSettings { Name = dev.Name } }).ToArray();
+            var inp = styles.Select(s => new RenderInput { Cfg = cfg, Music = ResolvedMusic.Default, Device = new RgbDeviceSettings { Name = dev.Name } }).ToArray();
             var outs = styles.Select(_ => new Rgb[dev.LedCount]).ToArray();
             var cursors = new long[styles.Length];
             var ts = new List<double>();

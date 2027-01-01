@@ -1,6 +1,44 @@
 Zeph-Iris change log (newest first)
 ===================================
 
+■ What's new in v6.16.0 (one music lighting effect)
+  - Music sync now has a single effect, Sparkle, tuned so the beat is easier to see. The style picker is gone,
+    along with Beat colours, Ripple, Light by instrument, Spectrum, Level meter and Roles by part, and the
+    style choice per device and zone. Intensity, palettes, smoothness, punch and Mood stay as they were.
+  - Your settings carry over. If you used another style, you keep its intensity and colours with the new effect.
+  - Sparkle now lands on the beat once it has the tempo: kicks light everything, snares a patch of light, hi-hats
+    colourful sparks, and guitar and keys a sweeping band.
+  - In songs with drums, beats light up even when the kick is hard to hear. The beat is brighter and the base
+    light darker, so the difference is easier to see.
+    When the drums stop, or a song opens with only a voice, the light calms down on every device, graphics
+    cards and memory included.
+  - Sparkle shows the same colours on every device, memory and graphics cards included. The intensity setting
+    decides how fast they change. (Graphics cards in anti-flicker mode still change only their colour, on the beat.)
+  - The beat lights the whole zone. Kicks, snares and bass notes between beats light a small patch that moves
+    with each hit, and quick hi-hats skip fewer sparks, so fast rhythms are easier to follow. (Memory lights on
+    the beat only, and devices with fewer than 20 LEDs show the hits between beats more weakly.)
+  - Songs with no kick on the beat now light on the kicks between beats.
+  - In songs without drums, such as piano or bells, each note lights up.
+  - Sudden explosions and gunshots in films and games light the whole zone clearly.
+  - Memory has a darker base light and a larger swell on the beat. It now follows the beat on its own; the setting
+    to match the other devices applies only to graphics cards lit through OpenRGB. In long, very quiet passages,
+    memory switches to the lighting used when no sound is playing.
+  - Smoothing, pitch balance, treble boost and contrast are gone from the advanced settings. The standard
+    values are always used.
+  - Removed "Recognize instruments with AI" and the AI cooling advisor (Ollama). Both were off by default. The
+    beat AI, "Remember songs already heard" and the Diagnostics checks work as before.
+  - Removed the music presets (Chill, Groove, Party, Club and Visualizer). Choose the intensity and palette
+    directly. Your current values stay.
+  - Motherboard ARGB headers whose LED count is not set in OpenRGB report the maximum (100, for example). Patches
+    and sparks now repeat along such a header, so they no longer land past the end of your fans.
+  - When a kick or snare between beats leaves room for the next beat (up to about 118 BPM), it lights the whole
+    zone more strongly, still within three strong flashes a second.
+  - PNY Epic-X cards written to directly now show hits between beats sooner, and each hit fades faster.
+  - The tempo is locked sooner and held more steadily. The light lags less often
+    in songs with syncopated kicks and in breaks without drums. Songs you have heard before also hold the beat
+    better. When music gives way to talking, the beat light usually stops
+    within about 10 to 25 seconds, sometimes later.
+
 ■ What's new in v6.15.13 (steadier music lighting)
   - Snares on beats two and four help keep lighting on the beat when the kick plays on the offbeat.
   - In fast songs, lighting that flashes every other beat is less likely to switch beats across a quiet passage.

@@ -270,7 +270,9 @@ public static class SongMemoryTests
                 else
                 {
                     T.Check(alignedEarly && mem.Recalled == 1, $"{name} is recalled (aligned {alignedEarly})");
-                    T.Check(saved.Clock == SongMemory.ClockVersion && saved.Beats.Count > beats.Count && saved.Plays == 4,
+                    // 前の拍は 0.7〜55 秒。今の拍（0.5〜59 秒）は、重なる所では前のまま、抜けている頭と終わりだけ足す（間に混ぜて倍のテンポにしない）
+                    double gap = saved.Beats.Zip(saved.Beats.Skip(1), (x, y) => (double)(y - x)).Min();
+                    T.Check(saved.Clock == SongMemory.ClockVersion && saved.Beats.Count >= beats.Count - 2 && saved.Beats.Count > oldBeats.Count && gap > 0.29 && saved.Plays == 4,
                             $"{name} keeps merging new beats into the old ones ({saved.Beats.Count} beats, plays {saved.Plays})");
                 }
             }

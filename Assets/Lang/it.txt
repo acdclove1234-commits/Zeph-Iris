@@ -115,20 +115,7 @@ bec16825	Massimo raffreddamento
 cc724aca	Smorzamento
 58bf73af	Più basso ignora le variazioni improvvise di temperatura e si muove con calma (coefficiente EMA)
 ed1667bc	Inizializzazione dell'hardware…
-762ee495	Opzione
-3b807e37	Usa il consulente di raffreddamento IA (sperimentale)
-6fa47fc1	Se attivo, appare subito sotto un pannello con i consigli dell'IA. Le statistiche delle registrazioni e le impostazioni vengono passate per l'analisi a Ollama in esecuzione su questo PC (nessun dato lascia il PC). Ollama e un modello di IA (diversi GB) vanno installati a parte. Mentre scrive la risposta, CPU e GPU sono sotto carico, quindi le temperature possono salire. Le impostazioni non vengono mai modificate
-f406552c	Consulente di raffreddamento IA (Ollama)
-cf692ab8	Passa le statistiche delle registrazioni (minimo, media, massimo ecc.), le impostazioni, la diagnostica e i risultati del test di raffreddamento a Ollama in esecuzione su questo PC per l'analisi. Nessun dato viene inviato fuori dal PC.
-662a0e08	URL di Ollama
-00a8f617	Modello
-1576035a	Aggiorna elenco
-ba9c8066	Cosa chiedere all'IA (facoltativo)
-f1b60e47	Domanda (facoltativa)
-f8aac5e1	es. vorrei ventole più silenziose in gioco / vorrei rivedere la curva delle ventole del radiatore (funziona anche lasciando vuoto)
-59ed94e7	Analizza
 de37473b	Ferma
-8ba6749e	Vedi cosa viene inviato all'IA
 15466e37	Ultimi 30 min
 d5eeddbf	Ultime 2 ore
 33fe68e5	Tutte le registrazioni
@@ -152,7 +139,6 @@ cc4ae169	Test di raffreddamento
 16e5632b	Misura in automatico: riposo 30 secondi → carico su tutti i core della CPU → fine del carico e raffreddamento. Mostra quanto raffreddano le impostazioni attuali. La GPU non è inclusa; per provarla, avvia un gioco o un benchmark durante il test.
 eb918d75	Quando sei pronto, premi «Avvia il test». Chiudi le app pesanti per misure accurate.
 339697a1	Salva rapporto
-8a49bfd9	Fai analizzare all'IA
 1ba434e9	Risultato
 d5adfca5	Costo dell'elettricità (¥)
 30ece901	Energia (kWh)
@@ -214,15 +200,12 @@ a08b7324	A questa temperatura o sotto, il colore è azzurro (fresco)
 74068713	A questa temperatura o sopra, il colore è rosso pieno (caldo). In mezzo passa per verde → giallo
 181b9ba1	Velocità
 36bcf3d7	{0:F1}×
-f9dafe1e	Analizza il suono del PC e si illumina con i colpi di batteria, il tempo e l'altezza dei suoni. Scegli prima una preimpostazione, poi regola qui sotto solo ciò che ti disturba.
+40d06ad7	Analizza il suono del PC e lo mostra come luce scintillante: la cassa ovunque, il rullante come macchia di luce, l'hi-hat come piccoli punti, chitarra e tastiere come una fascia che scorre, la voce come luminosità generale. Una volta individuato il tempo, illumina con chiarezza ogni battito. Scegli prima l'intensità e la palette, poi regola qui sotto solo ciò che ti disturba.
 5414b5c1	Il suono attuale diviso nelle 10 bande di un normale equalizzatore (da 31 Hz a 16 kHz), dai bassi (sinistra) agli acuti (destra). Le barre luminose interne sono gli «attacchi» come la batteria; la linea bianca è il picco recente
 a8d258f0	Si illumina ogni volta che rileva una cassa (grancassa). Durante il test di sincronizzazione lampeggia in bianco con i clic
 9aa04ac9	Il tempo del brano (battiti al minuto). Una volta trovato, anticipa i battiti e si illumina senza ritardo
 8d97f850	Livello = volume attuale. Riferimento = il volume che la regolazione automatica considera «il più luminoso» (dBFS: 0 è il massimo, più è negativo, più è basso)
 1634d9e9	I suoni molto deboli (rumore) vengono ignorati. Quando non suona nulla, si usa l'effetto «Quando il suono si ferma» qui sotto
-2f3d51ba	Imposta effetto, intensità e palette su una combinazione consigliata. Se modifichi da solo le impostazioni sotto, diventa «Personalizzato»
-932cdbc7	Stile musicale
-2c274961	Come i LED seguono la musica. Per scegliere per dispositivo, usa «Dispositivi» qui sotto
 c87d9699	Intensità
 541920a5	Quanto si illumina il battito e ogni quanto cambia il colore. La scelta imposta anche «Morbidezza», «Incisività» e «Minimo» qui sotto
 a800602a	Palette
@@ -238,7 +221,7 @@ b99839d0	Quanto velocemente si spegne la luce. Più alto si spegne morbido e len
 5b2abe07	Minimo
 f59ad0c8	Mantiene almeno questa luminosità anche con suono basso. Allo 0% senza suono si spegne del tutto
 1b6feb60	Ripristina predefiniti
-23e2af21	Riporta ai valori predefiniti guadagno, morbidezza, incisività e altri (anche quelli in «Avanzate»). Effetto, intensità, palette e ritardo audio restano invariati. «Annulla» in alto a destra lo revoca
+5a563296	Riporta ai valori predefiniti guadagno, morbidezza, incisività e altri (anche quelli in «Avanzate»). Intensità, palette e ritardo audio restano invariati. «Annulla» in alto a destra lo revoca
 21444cf4	Ritardo audio
 a9eeb51b	+ se la luce arriva prima del suono, − se arriva dopo. Auricolari e altoparlanti Bluetooth e TV (HDMI) riproducono il suono in ritardo, quindi usa +. Il «Test di sincronizzazione» rende più facile la regolazione
 a48b2636	Anticipa la luce di 10 ms
@@ -253,7 +236,7 @@ ff4e5cc2	Riduci i lampeggi
 68a5628b	Limita i lampeggi forti a 3 al secondo
 03e1f9ef	⚠ Le luci possono lampeggiare intensamente. Se i lampeggi ti fanno sentire male, riattiva subito «Riduci i lampeggi».
 dc8c4f99	Tempo
-9c0a6ff9	Auto: una volta trovato il tempo, anticipa i battiti e si illumina senza ritardo. Solo cassa: nessuna previsione, si illumina solo quando suona la grancassa. Disattivato: né tempo né battiti, solo il volume
+916f4644	Auto: una volta trovato il tempo, anticipa i battiti e si illumina senza ritardo. Senza anticipo: si illumina quando la batteria suona davvero. Non usato: non rileva il tempo e si illumina solo in base ai suoni che sente
 19595ed1	Se il tempo rilevato è il doppio di quello reale (lampeggi troppo frenetici), premi per illuminare a metà tempo
 b74e97b3	Se il tempo rilevato è la metà di quello reale (si illumina un battito sì e uno no), premi per illuminare a tempo doppio
 fbc2bffb	Quando il suono si ferma
@@ -270,15 +253,8 @@ d120384c	Tutto il suono
 9905daf4	Reagisce a tutto il suono del PC senza scegliere un'app
 68010262	Impostazioni avanzate
 7f7d168e	Mostra le impostazioni fini dell'analisi del suono. Di norma non serve cambiarle
-548593da	Quanto tempo impiega la luce a illuminarsi quando il suono aumenta. 0 è il più rapido ma sfarfalla più facilmente
 88a0aec8	Gamma di volume per la luminosità
 4ce9ee35	Quanti dB sotto il suono più forte vengono resi come differenze di luminosità. Più piccolo rende netto il contrasto; più grande reagisce anche ai suoni deboli
-6986be54	Equilibrio tonale
-8406bc01	Quanto vengono livellate automaticamente le bande perché tutte si illuminino bene anche nei brani pieni di bassi o di acuti. Allo 0% l'equilibrio del brano è mostrato così com'è
-417793f0	Enfasi degli acuti
-69e0667b	Quanto più peso ricevono i suoni acuti (dB aggiunti per ottava). Aumentalo per reagire di più a charleston e altri acuti
-ed8c6bb1	Contrasto
-a4c8a92f	Più alto rende nettamente luminosi solo i suoni forti e più scuri quelli deboli. 1,0 non cambia nulla
 0c86ccaf	Colore e luminosità
 f645ed15	Colore
 889d5957	Colore per colore fisso e respiro. Nella sincronizzazione musicale è il colore centrale della palette «Colore scelto»
@@ -295,10 +271,9 @@ e61331df	Se disattivo, scegli per dispositivo qui sotto
 4dbed8b1	Illumina di bianco per confrontare
 9795e04b	Illumina tutti i dispositivi con lo stesso bianco per allineare i colori (torna com'era lasciando la pagina)
 082c3f40	L'elenco dei dispositivi compare dopo la connessione a OpenRGB (puoi caricarlo anche con «Prova connessione» qui sopra).
-3922b0ea	fps = quante volte al secondo vengono inviati i colori · l'effetto di sincronizzazione musicale in uso
+11522a0c	fps = quante volte al secondo vengono inviati i colori
 f3e43b07	Colora i dispositivi spuntati (con «Colora tutti i dispositivi» attivo, sono inclusi tutti)
 5f338e63	Ultimo colore inviato a questo dispositivo (mostrato vicino al colore a schermo)
-ccf4614e	Cambia l'effetto di sincronizzazione musicale solo per questo dispositivo. «Auto» usa «Stile musicale» qui sopra (i dispositivi lenti ricevono automaticamente un effetto morbido)
 91935430	Specchio
 f527b8c5	Si illumina simmetricamente dal centro della fila di LED (per strisce LED lunghe). «Auto» lo attiva per gruppi di 30 LED o più
 2d073419	Invii al secondo
@@ -307,7 +282,7 @@ b4d70ec0	Illumina prima
 df7472e3	Anticipa i cambi di colore della sincronizzazione musicale solo per questo dispositivo. Aumentalo se sembra in ritardo rispetto agli altri (per dispositivi lenti a mostrare un colore, come le schede video). Funziona sui battiti prevedibili dal tempo. «Auto» è 8 ms per USB, 20 ms per memoria e simili, 60 ms per schede video
 bce10cf7	Disattivo (consigliato): sulle schede video l'arcobaleno scorrevole diventa fisso e il respiro un colore fisso. Le schede video scrivono i LED uno alla volta, quindi il movimento continuo tende a sfarfallare. Attivo, anche le schede video scorrono e respirano
 44f9a4dc	Anima anche arcobaleno e respiro
-9e24740c	Inverte l'ordine dei LED (se la direzione di scorrimento o l'ordine bassi-acuti sembra al contrario)
+58a72267	Inverte l'ordine dei LED (se la direzione di scorrimento sembra al contrario)
 8ebe842f	Inverti
 b35b1a81	Attivalo se l'azzurro appare rosa e il verde appare rosso (per dispositivi con l'ordine dei colori scambiato)
 96aaf779	Scambia rosso e verde
@@ -321,15 +296,14 @@ b0ba1b8f	Blu
 387da053	Luminosità 
 4cba9eab	Impostazioni per zona (connettore)
 d64827fc	Cambia effetto, direzione e tinta per ogni connettore della scheda madre in base a ciò che vi è collegato (ventole, alimentatore, testa del liquido ecc.). «Come il dispositivo» mantiene le impostazioni sopra. Ciò che è collegato in serie sullo stesso connettore forma una zona
-41860c08	Cambia l'effetto di sincronizzazione musicale solo per questa zona (es. VU meter per le ventole del radiatore, colore a tempo per l'alimentatore)
 ed5a9363	Direzione
-3d275c1f	Suggerimento: per i connettori ARGB della scheda madre senza nulla collegato, imposta a 0 il numero di LED in OpenRGB da Devices → (scheda madre) → «Edit Device». Si inviano meno dati e il movimento diventa più fluido. Specchio e Inverti agiscono sugli effetti che usano l'ordine dei LED (spettro, VU meter ecc.).
+0570d149	Suggerimento: per i connettori ARGB della scheda madre senza nulla collegato, imposta a 0 il numero di LED in OpenRGB da Devices → (scheda madre) → «Edit Device». Si inviano meno dati e il movimento diventa più fluido. Specchio e Inverti agiscono durante la sincronizzazione musicale. Le zone con una posizione impostata nel case non cambiano, perché si illuminano in base a quella posizione.
 6a1f71f3	Disposizione nel case
-337d069f	Indica dove si trovano nel case ventole, scheda video, memorie, strisce ecc., e onde, arcobaleni, VU meter, increspature e altro scorreranno tra i dispositivi come un tutt'uno in tutto il case. I LED senza posizione (come le tastiere) si illuminano nel proprio ordine come prima
+68d65a2a	Indica dove si trovano nel case ventole, scheda video, memorie, strisce ecc., e onde, arcobaleni, luce della sincronizzazione musicale e altro scorreranno tra i dispositivi come un tutt'uno in tutto il case. I LED senza posizione (come le tastiere) si illuminano nel proprio ordine come prima
 12ccc5b1	Fai scorrere la luce secondo la posizione nel case
 c699ba40	Se disattivo, segue l'ordine di ogni dispositivo anche se le posizioni sono impostate
 7f06ca34	Direzione del flusso
-a7b5b016	La direzione in cui scorrono onde e arcobaleni, crescono i VU meter e si allargano le increspature (vista dal vetro laterale del case)
+d05ebb25	La direzione in cui scorrono onde, arcobaleni e la luce della sincronizzazione musicale (vista dal vetro laterale del case)
 c99b267f	Il case visto di lato. I LED con posizione mostrano l'ultimo colore inviato
 fa48084e	Vista dal vetro laterale (a sinistra il retro, a destra il frontale). Mostrata quando «Fai scorrere la luce secondo la posizione nel case» è attivo
 b553839d	L'elenco dei dispositivi compare dopo la connessione a OpenRGB.
@@ -343,8 +317,8 @@ c447e46b	Quando una temperatura raggiunge il limite e le ventole vanno al massim
 f6b581bb	OpenRGB scrive i LED delle schede PNY uno alla volta, quindi ogni cambio di colore richiede circa 35 ms ed è in ritardo rispetto agli altri LED. Attivo, l'app scrive direttamente tramite il driver NVIDIA. Se la scrittura continua a fallire, torna automaticamente a OpenRGB
 e36ea0de	Scrivi direttamente anche su modelli non verificati (solo per provare)
 a6862cdb	La scrittura diretta è stata provata su hardware reale solo con la RTX 5070 Ti. Attivalo per provare altri modelli PNY ARGB Epic-X con la stessa disposizione dei LED. Disattivalo se i colori sono sbagliati
-e90d8670	Nella sincronizzazione musicale, i dispositivi lenti come schede video e memorie prendono il colore degli altri dispositivi
-a64d70bc	Schede video e memorie possono cambiare colore solo 4–8 volte al secondo e non mostrano movimenti fini come spettro o VU meter. Attivo, si illuminano con il colore medio dei dispositivi veloci (come le ventole), così i colori appaiono coerenti. I dispositivi con un effetto scelto a parte lo mantengono
+0ba56024	Nella sincronizzazione musicale, le schede video illuminate tramite OpenRGB prendono il colore degli altri dispositivi
+f771b74f	Le schede video illuminate tramite OpenRGB possono cambiare colore solo 4–5 volte al secondo e non mostrano movimenti fini. Attivo, si illuminano con il colore dei dispositivi veloci (come le ventole), così i colori appaiono coerenti. Le memorie e le schede video illuminate direttamente dall'app seguono il ritmo da sole. I dispositivi con un effetto scelto a parte lo mantengono
 7b9813d5	LED all'arresto
 74ebaadf	Cosa fare dei LED quando si disattiva l'integrazione, si chiude l'app o il PC va in sospensione
 4ba5fb63	Cosa fare dei LED quando si disattiva l'integrazione, si chiude l'app o il PC va in sospensione. «Mantieni» si ferma sull'ultimo colore
@@ -643,29 +617,8 @@ ddf3f681	L'acquisizione non è pronta
 0737216f	Il servizio audio di Windows non risponde
 c4cea099	Il suono del clic si è fermato: {0}
 60d54065	Impossibile riprodurre il clic: {0}
-b49ebc51	Ollama ha restituito un errore ({0}): {1}
-e4abf7e1	Ancora nessuna registrazione.
-12b1b1d4	# Periodo registrato: {0:MM/dd HH:mm} – {1:MM/dd HH:mm} ({2:F0} min; prima dell'avvio medie al minuto, dopo ogni secondo)
-ffa27fbb	# Profilo attivo: {0}
-fc54838c	# Massima velocità di emergenza: CPU ecc. {0:F0} °C / Hot Spot GPU {1:F0} °C
-84e02914	## Temperature (min / media / 95° percentile / max, °C)
-64a1986f	({0} sono stati esclusi perché non collegati o con valori non validi. Non menzionarli)
 04258b8c	,
-e059f424	## Carico e altro (media / max)
-3bd31dc4	- {0} ({1}, controllo: {2})
 22f7e502	Pompa
-e6a77abc	 Duty medio {0:F0}% / max {1:F0}%
-7a001c56	, velocità media {0:F0} / max {1:F0} rpm
-9100819e	  - Curva «{0}» sensore: {1} / {2} / isteresi {3:F1} °C
-de44c455	  - Minimo {0:F0}%, salita {1:F1}%/s, discesa {2:F1}%/s
-c25f9522	  - Calibrazione: max {0:F0} rpm, si ferma sotto {1:F0}%, parte a {2:F0}%
-34cfa91d	## Risultati della diagnosi automatica
-fec5f212	## Ultimo test di raffreddamento
-0fb6099a	## Tendenza a lungo termine (da diverse settimane di registrazioni; usura e polvere delle ventole)
-193ad442	## Domanda dell'utente
-b0bc7eac	Obiettivo {0:F0} °C
-7d5e41f2	Fisso {0:F0}%
-f87c3ac9	Segue un'altra ventola
 1b56d605	config.json è vuoto.
 c8d58466	Standard
 52ed0fe4	Massimo
@@ -1029,33 +982,10 @@ a2aace5a	Vaporwave
 65d57d9e	Ghiaccio
 6b03e35b	Colori vicini a quello scelto
 b1ecda1c	Solo il colore scelto (tinta unita)
-f7121884	Chill (rilassato)
-864fde76	Groove (standard)
-40238fad	Festa
-4c4b9639	Club (intenso)
-58c4acf6	Visualizzatore
-a4d4ce26	Personalizzato
 68a0416e	Colori che cambiano lentamente
 2ee44588	Spento
 9a137ab5	{0} {1} (predefinito {2})
-975db0d4	Cambio colore a ritmo
-24bb482c	Si accende a ogni colpo di cassa e passa al colore successivo a inizio battuta o di una nuova sezione
-d47d8919	VU meter
-c9601c4a	Si accende dal bordo in base al volume, con un punto di picco che scende lentamente
-b9056e5c	Spettro
-1f55a216	Distribuisce dai bassi agli alti lungo i LED, ciascuno acceso in base alla sua intensità
-7579942a	Increspature
-8f1dc3a2	A ogni cassa si espande un anello di luce
-5c1949b1	Scintillio
-88272375	Con la cassa tutto si illumina dolcemente, con il rullante una luce concentrata, con l'hi-hat scintillano punti bianchi e con gli attacchi di chitarra scorre una striscia colorata
-fa793be1	Ogni componente il suo ruolo
-e92a2994	Ogni componente si illumina con il proprio suono, ad esempio le ventole con i bassi, la scheda video con i medi e la memoria con gli alti. Bassi, medi e alti si distinguono dal colore. Più connettori delle ventole si dividono tra bassi, medi e alti (modificabile nell'impostazione di zona «Suono da seguire»)
 5d88da90	Atmosfera
-3cada106	In base al componente
-78733543	Bassi (cassa, basso)
-23099007	Medi (rullante, voce)
-b599c0f6	Alti (hi-hat)
-34c5e8d2	Suono complessivo (volume)
 1e73f52b	L'utilizzo varia tra {0:F0} e {1:F0}%, ma il valore resta a {3:F1} °C da oltre {2:F0} minuti
 f898c734	Non è un indirizzo https: {0}
 9181a7c0	L'app si è chiusa {1} volte in {0:F0} minuti, quindi il riavvio automatico è stato interrotto.
@@ -1202,7 +1132,6 @@ cf0c037b	luminosità costante (il ritmo è mostrato dai cambi di colore), colori
 fb923916	 arcobaleno (scorrevole) e respiro diventano arcobaleno fermo e colore fisso (modificabile con «Anima anche arcobaleno e respiro»), lo stesso colore viene reinviato ogni 60 secondi.
 8ed6eae0	Se la sincronia con gli altri dispositivi non coincide, regolala con «Illumina prima»
 8444c4be	I LED collegati tramite le piste interne della scheda (I2C), come quelli della memoria, richiedono tempo per ogni invio, quindi in automatico sono limitati a 8 invii al secondo (modificabile con «Invii al secondo» a destra). I cambi di colore della sincronizzazione musicale vengono inviati subito, senza attendere l'invio periodico. Lo stesso colore viene reinviato ogni 60 secondi
-2a5ce6d5	Automatico (impostazione generale)
 2e7616aa	Viola
 d624abb5	Blu
 1740eec3	Azzurro
@@ -1218,26 +1147,19 @@ faccb7c6	Colore fisso (il colore scelto in «Colore»)
 a3ff6ad5	Si illumina con il colore scelto in «Colore e luminosità» e con i colori vicini ai due lati
 b4e8382b	Automatico (anticipo)
 3084a002	Quando ha colto il tempo del brano, anticipa il battito successivo e si illumina senza ritardo (consigliato)
-90659e1d	Solo cassa
-86ca4d12	Senza anticipo; si illumina solo quando suona la cassa. Per brani con tempo variabile
-12e78249	Non usa né tempo né battiti; si illumina solo in base al volume
+75a745d2	Senza anticipo
+c7a7dc5b	Si illumina quando la batteria suona davvero. Per brani con tempo variabile
+6ed5cdd3	Non rileva il tempo; si illumina solo in base ai suoni che sente
 80f08891	I colori della tavolozza cambiano lentamente
 df788b17	Il colore scelto in «Colore» si schiarisce e si scurisce lentamente
 680555ce	Resta illuminato con il colore scelto in «Colore»
 3b1d43a4	Spegne i LED quando il suono si ferma
 25525b81	{0} ({1})
-bb1834e5	Hai regolato tu le impostazioni qui sotto. Scegliendo un'altra preimpostazione si torna alla sua combinazione
-9df36e7d	La scelta sicura. Pulsa piacevolmente con i bassi
-4beab2e2	Un effetto vivace in cui un anello di luce si espande a ogni colpo di batteria
-f6ac23cd	L'effetto più intenso, con forti cambi di colore a ogni battito
-b7e7d574	Distribuisce dai bassi agli alti lungo i LED per vedere il suono
-355fd781	{0}\nEffetto: {1} · Intensità: {2} · Colori: {3}
-67f5dc44	\n(Disattivando «Riduci i lampeggi» lampeggia in modo ancora più intenso)
-e3c74af7	Rilassato e calmo. I colori cambiano lentamente a ogni battuta
-8265bcd4	Reazione moderata. I colori cambiano ogni 2 movimenti
-39194da9	Reazione scattante. I colori cambiano a ogni movimento
-283c2191	Reazione massima. I colori cambiano all'istante a ogni movimento e l'inizio della battuta viene accentuato
-899bfdf5	{0}\nSe scelto: reazione {1:F0} ms · morbidezza {2:F0} ms · contrasto {3:F0}% · minimo {4:F0}%
+117a6ede	Rilassato e calmo. Anche i colori cambiano lentamente
+21df1593	Si illumina con una reazione moderata
+e87f9f7e	Reazione scattante. Anche i colori cambiano spesso
+5fd666d0	Reazione massima. Anche i colori cambiano in fretta
+7e6f2b89	{0}\nSe scelto: Morbidezza {1:F0} ms · Incisività {2:F0}% · minimo {3:F0}%
 782c7098	Ora a metà tempo
 3da3fc0d	Ora a tempo doppio
 587c7525	Tutti valori predefiniti (quelli dell'intensità «{0}»)
@@ -1273,8 +1195,8 @@ cde5d20f	L'acquisizione audio inizia quando attivi «Usa OpenRGB»
 a33ee710	Preparazione dell'acquisizione audio…
 aeb57d02	Mostrato nella sincronizzazione musicale tramite OpenRGB
 6a7d3717	Tempo: non usato
-d9cb0d66	Si illumina solo in base al volume
-8d9ab8cc	Si illumina con la cassa
+1a492d11	Si illumina solo in base ai suoni che sente
+2281cab5	Si illumina con la batteria quando suona
 58c9b655	Tempo agganciato (affidabilità {0:F0}%)
 7ddda7d0	Rilevamento del tempo…
 12235fc4	Candidato {0:F0} BPM (affidabilità {1:F0}%)
@@ -1355,20 +1277,6 @@ f028972c	Impossibile avviare il server web. Prova un altro numero di porta (dett
 233ed082	 Puoi installarlo con un clic da «Sicurezza e backup» nelle impostazioni.
 5d6faa41	Apri la schermata di installazione
 f292e9e8	Premi di nuovo al termine dell'installazione di PawnIO.
-302b3d1d	Connessione a Ollama…
-6b275359	Nessun modello. Scaricane uno, ad esempio con «ollama pull qwen2.5:7b» in PowerShell
-8b713e28	Il modello salvato «{0}» non è stato trovato, quindi si è passati a «{1}»
-5098c728	Trovati {0} modelli
-e234c1c6	Impossibile connettersi (Ollama è in esecuzione?): {0}
-6ea85f7b	Impossibile leggere l'elenco dei modelli: {0}
-7577135d	{0}: {1} ({2})
-490ac71b	[Contenuto passato all'IA]\n\n
-9c8917d5	Scegli prima un modello con «Aggiorna elenco»
-30d9aac4	Troppe poche registrazioni. Usa il PC per qualche minuto e riprova
-3d4f2c52	Completato ({0:HH:mm})
-dea2940c	Interrotto
-54fa54cb	Il modello «{0}» non è presente in Ollama. Scegline un altro con «Aggiorna elenco» o esegui «ollama pull {1}» in PowerShell
-d7dc8672	Errore: {0}
 2ccbef69	Verrà eseguito un test di raffreddamento di circa {0} minuti.\n\n
 502399da	• Durante il test la CPU lavora al massimo, quindi le ventole diventano rumorose.\n
 c0d1c3f1	• Se la temperatura della CPU raggiunge {0:F0} °C, il carico si ferma automaticamente.\n
@@ -1378,7 +1286,6 @@ e8547f63	Ora {0:F0} °C / max {1:F0} °C
 555758d6	Test di raffreddamento terminato: {0}
 8c1ed861	Salva il rapporto del test di raffreddamento
 73ba74aa	Testo (*.txt)|*.txt
-dab5f292	Valuta i risultati dell'ultimo test di raffreddamento e suggerisci miglioramenti per le impostazioni delle ventole.
 6451d704	Accesso all'hardware: LibreHardwareMonitor + PawnIO\n
 6c7b6a5b	File di impostazioni: {0}
 1ffe58b3	La temperatura ha raggiunto il limite
@@ -1397,7 +1304,7 @@ b47a04b8	Notifica
 d3ec144f	Virtuale ({0})
 f45a5a37	L'hardware rilevato. Con il pulsante dell'immagine puoi sostituirla, ad esempio con una tua foto
 31e94c42	Imposta per ogni ventola la relazione tra temperatura e velocità. Le modifiche vengono applicate e salvate subito
-b5ccd0c3	Diagnosi automatica dalle registrazioni e controllo di polvere e usura delle ventole (consigli dell'IA facoltativi)
+e60100f1	Diagnosi automatica dalle registrazioni e controllo di polvere e usura delle ventole
 73339fb8	Fino a 24 ore di temperature e velocità (esclusi i periodi con l'app chiusa; prima di un riavvio, medie al minuto)
 389ce2cc	Stima del costo dell'elettricità e registrazioni delle anomalie
 4bd55735	Illumina i LED del PC in base a temperatura, arcobaleno, musica e altro tramite OpenRGB
@@ -1455,7 +1362,6 @@ f64f01ee	Effetto LED
 bc541527	Collegamento LED
 555e63bb	Spento (il controllo continua)
 16b197c1	Spegne tutti i LED. Il collegamento continua, quindi i dispositivi non tornano ai propri effetti
-08f31115	Effetto della sincronizzazione musicale
 a673c69a	Mostra il mini widget
 df9fa4f9	Esci (ritorno al BIOS)
 bb5165cb	Disattiva il collegamento LED
@@ -1749,17 +1655,6 @@ d74a156a	Non controllare le stesse ventole o LED in CAM (i dispositivi su un hub
 f095a744	Non è un file di impostazioni di FanControl. Scegli un .json nella cartella Configurations dentro la cartella di FanControl.
 f94ca8e1	Disattiva Aura (illuminazione) nelle impostazioni di Armoury Crate, oppure disinstalla Armoury Crate.
 b9b79f98	FanControl ({0})
-1dda0fb4	{0} sta analizzando… (la prima volta il caricamento del modello richiede tempo; nel frattempo la scheda video lavora molto e lo schermo può essere un po' lento)
-2e1a67a7	  - Ha {0} curve; si usa il valore più alto tra queste
-427c4cc1	    Nelle temperature registrate ({0:F0}–{1:F0} °C), questa curva dà {2:F0}–{3:F0} %
-78be23e3	{0}, curva "{1}" ({2}): il massimo di {3:F0} °C lascia solo {4:F0} °C al limite indicativo, quindi conviene accelerare prima. Sposta i punti sotto {5:F0} % di {6:F0} °C a sinistra → {7} (valore alla temperatura massima {8:F0} % → {9:F0} %)
-a0e14853	## Suggerimenti calcolati dall'app (miglioramenti solo da qui)
-a94350a2	({0} sono controllate dal BIOS o dal driver e questa app non può cambiarle. Non menzionarle nei suggerimenti né nelle note)
-bf70c08b	Riepilogo delle registrazioni…
-d69c93be	{0}, curva "{1}" ({2}): il massimo di {3:F0} °C lascia {4:F0} °C al limite indicativo, quindi può essere più silenziosa. Sposta i punti sotto {5:F0} % di {6:F0} °C a destra → {7} (valore alla temperatura massima {8:F0} % → {9:F0} %)
-e0338723	- Nessuno (le impostazioni attuali vanno bene)
-f1f22e7a	## Ventole controllate da questa app: impostazioni e risultati
-f6280d14	 (limite indicativo {0:F0} °C, margine dal massimo {1:F0} °C)
 1b4c8ef3	Ricorda i brani già ascoltati
 33f1fdda	Ricorda i battiti trovati dall'IA per ogni brano e li segue dall'inizio la volta successiva (i brani si distinguono con un codice ricavato dal titolo in Spotify e simili; titoli e audio non vengono salvati)
 5ae7b468	Ogni pochi secondi l'IA (Beat This!) controlla l'audio recente e corregge le luci se seguono il tempo sbagliato o il controtempo. Funziona solo su questo PC e usa un po' di CPU
@@ -1914,13 +1809,6 @@ b6ac496a	Apri la guida all'uso
 44b1af0b	Impossibile aprire il browser: {0}
 ce000878	Impossibile aprire la guida all'uso.
 52b3b243	OpenRGB non trovato. Installa OpenRGB (gratuito) e avvialo (se attivi «Avvia OpenRGB se non è in esecuzione», questa app avvia l'OpenRGB installato in Program Files).
-94a21ec2	Suddivisione strumenti
-8703d0a3	Con l'effetto «Ogni componente il suo ruolo», quale suono o strumento illumina una zona il cui «Suono da seguire» è «In base al componente». I suoni scelti per le singole zone restano invariati
-876fdd1c	Gli strumenti vengono dedotti dal suono, quindi con alcuni brani possono essere confusi. I suoni veloci (hi-hat, rullante) appaiono come piccole scintille di luce, mentre i dispositivi che si aggiornano lentamente, come scheda video e memoria, mostrano solo il colore dello strumento che spicca in ogni parte del brano
-5519f7df	Con una tinta unita non si possono distinguere gli strumenti dal colore. Con l'effetto «Strumenti» vengono mostrati tramite luminosità, posizione e movimento (la cassa illumina tutto, l'hi-hat appare come piccole scintille, la voce regola la luminosità generale, ecc.)
-1b6f3970	Riconosci gli strumenti con l'AI
-4e43701b	Con l'effetto «Ogni componente il suo ruolo», quale suono illumina questa zona. «In base al componente» segue la «Suddivisione strumenti» (per altezza: alle ventole i bassi, alla scheda video i medi, a memoria e tastiere gli alti). Se più zone dello stesso dispositivo hanno lo stesso suono (come i connettori delle ventole), vengono suddivise a turno. Puoi anche scegliere un solo strumento, come cassa, rullante o voce
-b555c16c	AI degli strumenti
 dbb80bf4	Velocità necessaria per mantenere l'obiettivo di {0:F0}°C: {1:F0}% o meno (la prova è terminata prima, quindi le velocità più basse non sono state misurate)
 da6452ac	Archiviazione
 bb721e17	Scheda madre e altro
@@ -1933,35 +1821,11 @@ bb721e17	Scheda madre e altro
 d71badc6	Passa a una curva basata su «{0}»
 d0514409	Nel profilo «{0}», è stata impostata la curva standard basata su «{1}».
 dc31499c	Sensore virtuale «{0}»: i sensori di origine ({1}) non sono leggibili, quindi viene calcolato solo con i sensori rimanenti.
-a0b3b7dd	Strumenti
-139d2c30	La cassa illumina tutto, il rullante un lato, l'hi-hat piccole scintille, il basso l'estremità, la voce la luminosità generale, chitarra e tastiere una luce che scorre. Gli strumenti si distinguono anche con una tinta unita (Solo il colore scelto). Le zone piccole e i dispositivi con aggiornamento lento mostrano meno dettagli.
-d3efe37c	Per strumento
-e8d8b63a	Solo batteria
-31b76718	Per altezza (bassi, medi, alti)
-ce37ccb7	Ogni componente si illumina con il suo strumento: le ventole con la cassa, memoria e tastiere con l'hi-hat, la scheda video con la voce, ecc. Con più connettori delle ventole, vengono suddivisi a turno tra cassa, rullante, hi-hat e basso
-c7cc18b1	Si illumina solo con cassa, rullante e hi-hat. Non reagisce a chitarra e voce
-7b659d5a	Suddivide per altezza: alle ventole i bassi, alla scheda video i medi, alla memoria gli alti (come prima)
-c33f330a	Cassa
-8b911b1b	Rullante
-7ae7bcde	Hi-hat e piatti
-f5489867	Basso (strumento)
-412c6fd5	Voce e solista
-203562ee	Accordi (tastiere, chitarra)
-dac2be1c	Pad e synth
 64270fa4	{0}: terminato prima di raggiungere la velocità più bassa che mantiene l'obiettivo, quindi non è stata creata alcuna curva e resta quella attuale ({1})
 d5a051f9	Velocità necessaria per mantenere {0:F0}°C: {1:F0}% o meno (le velocità più basse non sono state misurate)
 0c8c7106	* La velocità più bassa che mantiene l'obiettivo non è stata misurata, quindi questa curva non verrà usata anche se applichi il risultato (resta la curva attuale)
 e2a336cd	La velocità più bassa che mantiene l'obiettivo non è stata misurata, quindi la curva non è stata applicata (resta quella attuale).
 90a68504	Sotto il {0:F0}%, la velocità cambia appena (la velocità minima propria della ventola).
-f82e6ca4	Reagisce a: si illumina sulla cassa (il rullante più debole, i battiti senza batteria restano scuri; sui bassi con il tempo disattivato). Il colore cambia sulla cassa a inizio battuta e a ogni nuova sezione
-ba3eca1b	Reagisce a: la lunghezza segue il volume e rimbalza su cassa e rullante
-55d26131	Reagisce a: l'estremità dei bassi si illumina sulla cassa, il resto fino agli acuti in base all'intensità di ogni altezza (ogni altezza ha il suo colore)
-1b304b0e	Reagisce a: a ogni cassa compare un anello di luce (anche con suoni forti come le esplosioni). Una volta trovato il tempo, anticipa le casse che si ripetono
-06cc66f6	Reagisce a: cassa, rullante, hi-hat e attacchi di note come la chitarra (quando il tempo è agganciato) si illuminano ciascuno in modo diverso
-4a0ca652	Reagisce a: solo il suono scelto per ogni componente (zona): bassi, medi, alti o uno strumento
-3d52d090	Reagisce a: ogni strumento (su scheda video e memoria si espande sul battito con il colore dello strumento che spicca)
-db443d49	Analizza gli ultimi 2 secondi di suono ogni secondo. I colori cambiano nell'arco di alcuni secondi e non lampeggiano mai. I colori non cambiano con le tavolozze «Solo il colore scelto» e «Colori vicini a quello scelto», né con VU meter e «Ogni componente il suo ruolo»
-419d7bd1	L'AI (CED-Tiny) riconosce lo strumento che spicca in ogni parte del brano (voce, chitarra, pianoforte, ottoni, synth, archi) e cambia lentamente i colori (blu per la voce, oro per gli ottoni, arancione per la chitarra, ecc.). Con una tinta unita cambia invece il movimento dell'effetto «Strumenti». Funziona solo su questo PC e usa un po' di CPU e memoria
 eb06c11b	Scheda video: scrittura diretta (al massimo {0} al secondo{1})
 965f43a6	L'app scrive direttamente su questa scheda video (tramite l'I2C di NVIDIA), senza passare da OpenRGB. Una zona a colore singolo si scrive in una volta sola, quindi è veloce, e anche la luminosità segue la musica.
 0ac5666c	Quando i LED hanno colori diversi, ogni scrittura richiede circa 35 ms, quindi in automatico invia fino a 10 volte al secondo (sul battito invia subito, senza aspettare l'invio periodico).
@@ -1979,7 +1843,6 @@ bbdc7d0b	Ora {0:F0} °C / ventola {1:F0}% / si stabilizzerà verso {2:F0} °C
 903dee0e	Misurando di nuovo si ottengono curve silenziose e sicure anche in questa stagione (circa 30–60 min).
 47437bdc	Passa lentamente tra i colori della palette. Resta un po' su un colore, poi scivola dolcemente al successivo (non reagisce al suono, nessun lampeggio)
 cb281e71	L'arcobaleno a 1× fa un giro in 30 s (10 s a 3×, 3 s a 10×); il respiro a 1× dura 6 s. Atmosfera a 1× passa al colore successivo ogni 8 s
-9409032e	Per il lavoro o la notte. Si illumina in modo morbido e discreto con gli strumenti
 cba95295	Colori di «Atmosfera» scelta per un dispositivo o una zona
 3332ccb8	Driver grafico in sostituzione (le temperature della GPU non vengono lette)
 c4cc7169	Zeph-Iris si è chiuso durante un aggiornamento (reinstallazione) del driver grafico, quindi il processo watchdog lo ha riavviato automaticamente. Il controllo delle ventole riprenderà quando il cambio del driver sarà concluso.

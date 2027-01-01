@@ -300,14 +300,11 @@ public sealed class SendScheduler
         double since = tNow - LastSend;
         double early = EarlyFraction * interval - 1e-9;
         if (beatCue && since >= early) return SendReason.Aligned;
+        // 次のビートが近いなら、ビートのコマまで待つ（ビートのコマは今から何コマ後か、で比べる）。早めに送るきっかけも、ビートのコマでいっしょに送る
+        double beatFrameIn = Math.Ceiling(nextBeatIn / tick - 1e-6) * tick;
+        if (beatFrameIn < early && since + beatFrameIn < 2 * interval) return SendReason.None;
         // いつもの送信は、予定の時刻にいちばん近いコマで
-        if (tNow >= NextDue - tick / 2)
-        {
-            // 次のビートが近いなら、ビートのコマまで待つ（ビートのコマは今から何コマ後か、で比べる）
-            double beatFrameIn = Math.Ceiling(nextBeatIn / tick - 1e-6) * tick;
-            if (beatFrameIn < early && since + beatFrameIn < 2 * interval) return SendReason.None;
-            return SendReason.Regular;
-        }
+        if (tNow >= NextDue - tick / 2) return SendReason.Regular;
         if (AccentLatched && since >= early) return SendReason.Aligned;
         return SendReason.None;
     }

@@ -115,20 +115,7 @@ bec16825	Max cooling
 cc724aca	Smoothing
 58bf73af	Lower ignores sudden temperature changes and moves calmly (EMA factor)
 ed1667bc	Initializing hardware…
-762ee495	Option
-3b807e37	Use the AI cooling advisor (experimental)
-6fa47fc1	When on, an AI advice panel appears just below. It hands the statistics of your records and your settings to Ollama running on this PC for analysis (no data leaves the PC). Ollama and an AI model (several GB) must be installed separately. While it writes an answer, the CPU and GPU are loaded, so temperatures may rise. It never changes your settings
-f406552c	AI cooling advisor (Ollama)
-cf692ab8	Hands the record statistics (min, average, max and so on), your settings, the diagnostics and the cooling test results to Ollama running on this PC for analysis. No data is sent outside the PC.
-662a0e08	Ollama URL
-00a8f617	Model
-1576035a	Refresh list
-ba9c8066	What to ask the AI (optional)
-f1b60e47	Question (optional)
-f8aac5e1	e.g. I want quieter fans while gaming / I want to review the radiator fan curve (works with this left empty too)
-59ed94e7	Analyze
 de37473b	Stop
-8ba6749e	See what is sent to the AI
 15466e37	Last 30 min
 d5eeddbf	Last 2 hours
 33fe68e5	All records
@@ -152,7 +139,6 @@ cc4ae169	Cooling test
 16e5632b	Measures automatically: idle for 30 seconds → load on all CPU cores → stop the load and cool down. Shows how well your current fan settings cool. The GPU is not included; to test it too, run a game or benchmark during the test.
 eb918d75	When ready, press "Start test". Close heavy apps for accurate results.
 339697a1	Save report
-8a49bfd9	Ask the AI to analyze
 1ba434e9	Result
 d5adfca5	Electricity cost (¥)
 30ece901	Energy (kWh)
@@ -214,15 +200,12 @@ a08b7324	At or below this temperature the color is light blue (cool)
 74068713	At or above this temperature the color is full red (hot). In between it goes green → yellow
 181b9ba1	Speed
 36bcf3d7	{0:F1}×
-f9dafe1e	Analyzes the sound coming from the PC and lights up with the drum hits, the tempo and the pitch. Start by choosing a preset, then adjust only what bothers you below.
+40d06ad7	Analyzes the sound coming from the PC and shows it as sparkling light: the kick across everything, the snare as a patch of light, hi-hats as small dots, guitar and keys as a sweeping band, and vocals as the overall brightness. Once it has the tempo, it lights clearly on the beat. Start by choosing the intensity and palette, then adjust only what bothers you below.
 5414b5c1	The current sound split into the 10 bands of a standard equalizer (31 Hz to 16 kHz), from bass (left) to treble (right). The bright bars inside are "attacks" such as drums; the white line is the recent peak
 a8d258f0	Lights up whenever a kick (bass drum) is found. During the sync test it flashes white with the clicks
 9aa04ac9	The song's tempo (beats per minute). Once it has the tempo, it predicts the beats and lights up without delay
 8d97f850	Level = how loud the sound is now. Reference = the loudness that the automatic level control treats as "brightest" (dBFS: 0 is the maximum, the more negative the quieter)
 1634d9e9	Very quiet sounds (noise) are ignored. When nothing is playing, the LEDs use the "When the sound stops" effect below
-2f3d51ba	Sets the effect, intensity and palette to a recommended combination. Changing the settings below yourself makes it "Custom"
-932cdbc7	Music style
-2c274961	How the LEDs move with the music. To choose per device, use "Devices" below
 c87d9699	Intensity
 541920a5	How strongly the beat lights up and how often the color changes. Choosing one also sets "Smoothness", "Punch" and "Darkest" below to match
 a800602a	Palette
@@ -238,7 +221,7 @@ b99839d0	How fast the light fades. Higher fades softly and slowly; lower moves c
 5b2abe07	Darkest
 f59ad0c8	Keeps at least this brightness even when the sound is quiet. At 0% the LEDs go fully dark when there is no sound
 1b6feb60	Reset to defaults
-23e2af21	Resets values such as gain, smoothness and punch (also those under "Advanced") to their defaults. The effect, intensity, palette and audio delay stay as they are. Undo at the top right takes it back
+5a563296	Resets values such as gain, smoothness and punch (also those under "Advanced") to their defaults. The intensity, palette and audio delay stay as they are. Undo at the top right takes it back
 21444cf4	Audio delay
 a9eeb51b	Use + when the light comes before the sound, − when it comes after. Bluetooth earphones and speakers and TVs (HDMI) play sound late, so use +. The "Sync test" makes it easier to match
 a48b2636	Moves the light 10 ms earlier
@@ -253,7 +236,7 @@ ff4e5cc2	Reduce flashing
 68a5628b	Limits strong flashes to 3 per second
 03e1f9ef	⚠ The lights may flash intensely. If flashing light makes you feel unwell, turn "Reduce flashing" back on right away.
 dc8c4f99	Tempo
-9c0a6ff9	Auto: once it has the song's tempo, it predicts the beats and lights up without delay. Kick only: no prediction; lights up only when the bass drum hits. Off: uses neither tempo nor beats, only the loudness
+916f4644	Auto: once it has the song's tempo, it predicts the beats and lights up without delay. No prediction: lights up when the drums actually sound. Not used: does not track the tempo and lights up only from the sounds it hears
 19595ed1	If the tempo is picked up at twice the real one (lights flash too busily), press to light up at half the tempo
 b74e97b3	If the tempo is picked up at half the real one (lights flash on every other beat), press to light up at twice the tempo
 fbc2bffb	When the sound stops
@@ -270,15 +253,8 @@ d120384c	All sound
 9905daf4	Reacts to all sound from the PC without choosing an app
 68010262	Advanced settings
 7f7d168e	Shows the fine settings of the sound analysis. You normally do not need to change them
-548593da	How long the light takes to brighten when the sound gets louder. 0 is fastest but flickers more easily
 88a0aec8	Dynamic range for brightness
 4ce9ee35	How many dB below the loudest sound are shown as differences in brightness. Smaller makes light and dark distinct; larger also reacts to quiet sounds
-6986be54	Pitch balance
-8406bc01	How strongly the bands are evened out so that every band lights up nicely even in bass-heavy or treble-heavy songs. At 0% the song's balance is shown as is
-417793f0	Treble boost
-69e0667b	How much more weight higher notes get (dB added per octave). Raise it to react more to hi-hats and other high sounds
-ed8c6bb1	Contrast
-a4c8a92f	Higher makes only strong sounds clearly bright and weak sounds darker. 1.0 leaves it unchanged
 0c86ccaf	Color & brightness
 f645ed15	Color
 889d5957	Color for static and breathing. In music sync, it is the center color of the "Chosen color" palette
@@ -295,10 +271,9 @@ e61331df	When off, choose per device below
 4dbed8b1	Light white to compare
 9795e04b	Lights every device in the same white for color matching (goes back when you leave this page)
 082c3f40	The device list appears once connected to OpenRGB (you can also load it with "Test connection" above).
-3922b0ea	fps = how many times per second colors are sent · the music sync effect in use
+11522a0c	fps = how many times per second colors are sent
 f3e43b07	Colors the checked devices (when "Color all devices" is on, every device is included)
 5f338e63	Last color sent to this device (shown close to the on-screen color)
-ccf4614e	Changes the music sync effect for this device only. "Auto" uses "Music style" above (slow-updating devices automatically get a smooth effect)
 91935430	Mirror
 f527b8c5	Lights symmetrically from the middle of the LED row (for long LED strips). "Auto" turns it on for groups of 30 or more LEDs
 2d073419	Updates per second
@@ -307,7 +282,7 @@ b4d70ec0	Light earlier
 df7472e3	Makes music sync color changes earlier for this device only. Raise it when it looks late compared with other devices (for devices that take time to show a color, such as graphics cards). Works on beats it can predict from the tempo. "Auto" is 8 ms for USB, 20 ms for memory and the like, 60 ms for graphics cards
 bce10cf7	Off (recommended): on graphics cards, flowing rainbow becomes a static rainbow and breathing becomes a static color. Graphics cards write LEDs one at a time, so constant motion tends to flicker. When on, graphics cards flow and breathe too
 44f9a4dc	Animate rainbow and breathing too
-9e24740c	Reverses the LED order (when the flow direction or the bass-to-treble order looks backwards)
+58a72267	Reverses the LED order (when the flow direction looks backwards)
 8ebe842f	Reverse
 b35b1a81	Turn on when light blue looks pink and green looks red (for devices with the color order swapped)
 96aaf779	Swap red and green
@@ -321,15 +296,14 @@ b0ba1b8f	Blue
 387da053	Brightness 
 4cba9eab	Per-zone (header) settings
 d64827fc	Change the effect, direction and tint for each motherboard header to suit what is connected (fans, PSU, the water-cooling head and so on). "Same as device" keeps the settings above. Things daisy-chained on the same header form one zone
-41860c08	Changes the music sync effect for this zone only (e.g. a level meter for the radiator fans, beat-color for the PSU)
 ed5a9363	Direction
-3d275c1f	Tip: for motherboard ARGB headers with nothing connected, set the LED count to 0 in OpenRGB under Devices → (motherboard) → "Edit Device". Less data is sent and motion gets smoother. Mirror and Reverse affect effects that use the LED order (spectrum, level meter and so on).
+0570d149	Tip: for motherboard ARGB headers with nothing connected, set the LED count to 0 in OpenRGB under Devices → (motherboard) → "Edit Device". Less data is sent and motion gets smoother. Mirror and Reverse take effect during music sync. Zones with a place set in the case do not change, because they light by that place.
 6a1f71f3	Layout in the case
-337d069f	Choose where fans, the graphics card, memory, strips and so on sit in the case, and waves, rainbows, level meters, ripples and more flow across devices as one through the whole case. LEDs without a place (such as keyboards) light along their own order as before
+68d65a2a	Choose where fans, the graphics card, memory, strips and so on sit in the case, and waves, rainbows, music sync light and more flow across devices as one through the whole case. LEDs without a place (such as keyboards) light along their own order as before
 12ccc5b1	Flow light by position in the case
 c699ba40	When off, lights along each device's own order even if places are set
 7f06ca34	Flow direction
-a7b5b016	The direction waves and rainbows flow, level meters grow and ripples spread (seen through the side glass of the case)
+d05ebb25	The direction waves, rainbows and music sync light flow (seen through the side glass of the case)
 c99b267f	The case seen from the side. LEDs with a place show the last color sent
 fa48084e	Seen through the side glass (left is the back, right is the front). Shown when "Flow light by position in the case" is on
 b553839d	The device list appears once connected to OpenRGB.
@@ -343,8 +317,8 @@ c447e46b	When a temperature reaches its limit and the fans go to full speed, the
 f6b581bb	OpenRGB writes the LEDs of PNY cards one at a time, so every color change takes about 35 ms and lags the other LEDs. When on, the app writes directly through the NVIDIA driver. If writes keep failing, it goes back to OpenRGB automatically
 e36ea0de	Also write directly to untested card models (only when trying)
 a6862cdb	Direct writes have been tested on real hardware only with the RTX 5070 Ti. Turn this on to try other PNY ARGB Epic-X models with the same LED layout. Turn it back off if the colors look wrong
-e90d8670	In music sync, slow-updating devices such as graphics cards and memory match the other devices' color
-a64d70bc	Graphics cards and memory can change color only 4–8 times per second, so they cannot show fine motion like spectrum or level meters. When on, they light in the average color the fast devices (such as fans) are showing, so colors look consistent. Devices with their own chosen effect keep it
+0ba56024	In music sync, graphics cards lit through OpenRGB match the other devices' color
+f771b74f	Graphics cards lit through OpenRGB can change color only 4–5 times per second, so they cannot show fine motion. When on, they light in the color the fast devices (such as fans) are showing, so colors look consistent. Memory and graphics cards the app lights directly follow the beat on their own. Devices with their own chosen effect keep it
 7b9813d5	LEDs when stopping
 74ebaadf	What to do with the LEDs when the integration is turned off, the app exits or the PC sleeps
 4ba5fb63	What to do with the LEDs when the integration is turned off, the app exits or the PC sleeps. "Keep" stops on the last color
@@ -643,29 +617,8 @@ ddf3f681	Capture is not ready
 0737216f	The Windows audio service does not respond
 c4cea099	The click sound stopped: {0}
 60d54065	Cannot play the click sound: {0}
-b49ebc51	Ollama returned an error ({0}): {1}
-e4abf7e1	No records yet.
-12b1b1d4	# Recording period: {0:MM/dd HH:mm} – {1:MM/dd HH:mm} ({2:F0} min; before startup, 1-minute averages; after startup, every second)
-ffa27fbb	# Active profile: {0}
-fc54838c	# Emergency full speed: CPU etc. {0:F0}°C / GPU hot spot {1:F0}°C
-84e02914	## Temperatures (min / average / 95th percentile / max, °C)
-64a1986f	({0} were excluded as unconnected sensors or sensors with invalid values. Do not mention them)
 04258b8c	,
-e059f424	## Load and more (average / max)
-3bd31dc4	- {0} ({1}, control: {2})
 22f7e502	Pump
-e6a77abc	 Duty avg {0:F0}% / max {1:F0}%
-7a001c56	, speed avg {0:F0} / max {1:F0} rpm
-9100819e	  - Curve "{0}" sensor: {1} / {2} / hysteresis {3:F1}°C
-de44c455	  - Minimum {0:F0}%, ramp up {1:F1}%/s, ramp down {2:F1}%/s
-c25f9522	  - Calibration: max {0:F0} rpm, stops below {1:F0}%, starts at {2:F0}%
-34cfa91d	## Automatic diagnosis results
-fec5f212	## Latest cooling test
-0fb6099a	## Long-term trend (from several weeks of records; fan wear and dust check)
-193ad442	## Question from the user
-b0bc7eac	Target {0:F0}°C
-7d5e41f2	Fixed {0:F0}%
-f87c3ac9	Follows another fan
 1b56d605	config.json is empty.
 c8d58466	Standard
 52ed0fe4	Maximum
@@ -1029,33 +982,10 @@ a2aace5a	Vaporwave
 65d57d9e	Ice
 6b03e35b	Colors close to the selected color
 b1ecda1c	Selected color only (single color)
-f7121884	Chill (relaxed)
-864fde76	Groove (standard)
-40238fad	Party
-4c4b9639	Club (intense)
-58c4acf6	Visualizer
-a4d4ce26	Custom
 68a0416e	Slowly changing colors
 2ee44588	Off
 9a137ab5	{0} {1} (default {2})
-975db0d4	Color change on beat
-24bb482c	Flashes on every kick and switches to the next color at the start of a bar or a new section
-d47d8919	VU meter
-c9601c4a	Lights up from the edge as far as the volume reaches, with a peak dot that slowly falls
-b9056e5c	Spectrum
-1f55a216	Spreads bass to treble along the LEDs, each lighting up by its strength
-7579942a	Ripple
-8f1dc3a2	A ring of light spreads out on every kick
-5c1949b1	Sparkle
-88272375	Kicks make everything glow softly, snares give a burst of light, hi-hats make white specks sparkle, and guitar attacks run a coloured streak
-fa793be1	Parts play their roles
-e92a2994	Each part lights up to its own sound, such as fans to the bass, the graphics card to the mids and memory to the highs. Bass, mids and highs can be told apart by color. Several fan headers are split between bass, mids and highs (change it with the zone setting "Sound to react to")
 5d88da90	Mood
-3cada106	Match the part
-78733543	Bass (kick, bass)
-23099007	Mids (snare, vocals)
-b599c0f6	Highs (hi-hat)
-34c5e8d2	Whole sound (volume)
 1e73f52b	Usage changed between {0:F0} and {1:F0}%, yet it stayed at {3:F1}°C for over {2:F0} minutes
 f898c734	Not an https address: {0}
 9181a7c0	It exited {1} times in {0:F0} minutes, so automatic restart has been stopped.
@@ -1202,7 +1132,6 @@ cf0c037b	brightness stays constant (the beat is shown by color changes), colors 
 fb923916	 rainbow (flowing) and breathing become a still rainbow and a static color (change this with "Animate rainbow and breathing too"), and the same color is resent every 60 seconds.
 8ed6eae0	If the timing differs from other devices, adjust it with "Light earlier"
 8444c4be	LEDs connected through on-board wiring (I2C), such as memory, take time for each send, so in auto mode they are limited to 8 updates per second (change this with "Updates per second" on the right). Color changes in music sync are sent right away without waiting for the regular update. The same color is resent every 60 seconds
-2a5ce6d5	Auto (global setting)
 2e7616aa	Purple
 d624abb5	Blue
 1740eec3	Light blue
@@ -1218,26 +1147,19 @@ faccb7c6	Static color (use the color chosen in "Color")
 a3ff6ad5	Lights up in the color chosen in "Color & brightness" and its neighboring colors on both sides
 b4e8382b	Auto (predictive)
 3084a002	Once it has caught the song's tempo, it predicts the next beat and lights up without delay (recommended)
-90659e1d	Kick only
-86ca4d12	No prediction; lights up only when the bass drum hits. For songs with changing tempo
-12e78249	Uses neither tempo nor beats; lights up by loudness only
+75a745d2	No prediction
+c7a7dc5b	Lights when the drums actually sound. For songs with changing tempo
+6ed5cdd3	Does not track the tempo; lights only from the sounds it hears
 80f08891	Colors shift slowly through the palette
 df788b17	The color chosen in "Color" slowly brightens and dims
 680555ce	Keeps lighting in the color chosen in "Color"
 3b1d43a4	Turns the LEDs off when the sound stops
 25525b81	{0} ({1})
-bb1834e5	You have adjusted the settings below yourself. Choosing another preset returns to its combination
-9df36e7d	The safe choice. Pulses pleasantly with the bass
-4beab2e2	A lively effect where a ring of light spreads with every drum hit
-f6ac23cd	The most intense effect, with strong color changes on every beat
-b7e7d574	Spreads bass to treble along the LEDs so you can see the sound
-355fd781	{0}\nEffect: {1} · Intensity: {2} · Colors: {3}
-67f5dc44	\n(Turning off "Reduce flashing" makes it flash even more intensely)
-e3c74af7	Relaxed and calm. Colors change slowly every bar
-8265bcd4	Moderate response. Colors change every 2 beats
-39194da9	Snappy response. Colors change every beat
-283c2191	Maximum response. Colors change instantly on every beat and the start of each bar is emphasized
-899bfdf5	{0}\nWhen chosen: response {1:F0} ms · smoothing {2:F0} ms · contrast {3:F0}% · darkest {4:F0}%
+117a6ede	Relaxed and calm. Colors change slowly too
+21df1593	Lights with a moderate response
+e87f9f7e	Snappy response. Colors change often too
+5fd666d0	Maximum response. Colors change fast too
+7e6f2b89	{0}\nWhen chosen: Smoothness {1:F0} ms · Punch {2:F0}% · darkest {3:F0}%
 782c7098	Currently at half tempo
 3da3fc0d	Currently at double tempo
 587c7525	All values are defaults (those of intensity "{0}")
@@ -1273,8 +1195,8 @@ cde5d20f	Sound capture starts when "Use OpenRGB" is turned on
 a33ee710	Preparing sound capture…
 aeb57d02	Shown when linked with OpenRGB in music sync
 6a7d3717	Tempo: not used
-d9cb0d66	Lighting by loudness only
-8d9ab8cc	Lighting to the kick
+1a492d11	Lighting only from the sounds it hears
+2281cab5	Lighting with the drums as they sound
 58c9b655	Locked onto the tempo (confidence {0:F0}%)
 7ddda7d0	Detecting tempo…
 12235fc4	Candidate {0:F0} BPM (confidence {1:F0}%)
@@ -1355,20 +1277,6 @@ f028972c	Couldn't start the web server. Try a different port number (details are
 233ed082	 You can install it with one button from "Safety & backup" in Settings.
 5d6faa41	Open the install screen
 f292e9e8	Press it again after the PawnIO installation has finished.
-302b3d1d	Connecting to Ollama…
-6b275359	No models. Get one by running, for example, "ollama pull qwen2.5:7b" in PowerShell
-8b713e28	The saved model "{0}" wasn't found, so it switched to "{1}"
-5098c728	{0} models found
-e234c1c6	Can't connect (is Ollama running?): {0}
-6ea85f7b	Couldn't read the model list: {0}
-7577135d	{0}: {1} ({2})
-490ac71b	[Content passed to the AI]\n\n
-9c8917d5	Choose a model with "Refresh list" first
-30d9aac4	Too few records. Use the PC for a few minutes and run it again
-3d4f2c52	Done ({0:HH:mm})
-dea2940c	Stopped
-54fa54cb	Model "{0}" isn't in Ollama. Choose again with "Refresh list", or run "ollama pull {1}" in PowerShell
-d7dc8672	Error: {0}
 2ccbef69	A cooling test will run for about {0} minutes.\n\n
 502399da	• During the test the CPU runs at full power, so the fans get loud.\n
 c0d1c3f1	• If the CPU temperature reaches {0:F0}°C, the load stops automatically.\n
@@ -1378,7 +1286,6 @@ e8547f63	Now {0:F0}°C / max {1:F0}°C
 555758d6	Cooling test finished: {0}
 8c1ed861	Save the cooling test report
 73ba74aa	Text (*.txt)|*.txt
-dab5f292	Evaluate the results of the latest cooling test and suggest improvements to the fan settings.
 6451d704	Hardware access: LibreHardwareMonitor + PawnIO\n
 6c7b6a5b	Settings file: {0}
 1ffe58b3	The temperature has reached its limit
@@ -1397,7 +1304,7 @@ b47a04b8	Notice
 d3ec144f	Virtual ({0})
 f45a5a37	The hardware that was detected. Use the image button to replace a picture with your own photo, for example
 31e94c42	Set the relationship between temperature and speed for each fan. Changes are applied and saved immediately
-b5ccd0c3	Automatic diagnosis from the records and checks for dust and wear on the fans (AI advice is optional)
+e60100f1	Automatic diagnosis from the records and checks for dust and wear on the fans
 73339fb8	Up to 24 hours of temperatures and speeds (excluding times the app was closed; before a restart, 1-minute averages)
 389ce2cc	Electricity cost estimate and problem records
 4bd55735	Lights the PC's LEDs to match temperature, rainbow, music and more through OpenRGB
@@ -1455,7 +1362,6 @@ f64f01ee	LED effect
 bc541527	LED link
 555e63bb	Off (keep control)
 16b197c1	Turns all LEDs off. The link stays active, so the devices don't go back to their own effects
-08f31115	Music sync effect
 a673c69a	Show mini widget
 df9fa4f9	Exit (hand back to BIOS)
 bb5165cb	Turn LED link off
@@ -1749,17 +1655,6 @@ d74a156a	Do not control the same fans or LEDs in CAM (devices on an NZXT hub can
 f095a744	This is not a FanControl settings file. Choose a .json in the Configurations folder inside FanControl's folder.
 f94ca8e1	Turn off Aura (lighting) in Armoury Crate's settings, or uninstall Armoury Crate.
 b9b79f98	FanControl ({0})
-1dda0fb4	{0} is analysing… (the first time, loading the model takes a while; it uses the graphics card heavily meanwhile, so the screen may feel a little slow)
-2e1a67a7	  - It has {0} curves; the highest duty of them is used
-427c4cc1	    Over the recorded temperatures ({0:F0}–{1:F0}°C), this curve gives {2:F0}–{3:F0}% duty
-78be23e3	{0}, curve "{1}" ({2}): the maximum {3:F0}°C leaves only {4:F0}°C to the guide limit, so spin up earlier. Move the points below {5:F0}% duty {6:F0}°C to the left → {7} (duty at the maximum temperature {8:F0}% → {9:F0}%)
-a0e14853	## Suggestions calculated by the app (improvements only from these)
-a94350a2	({0} are controlled by the BIOS or the driver and cannot be changed by this app. Do not mention them in suggestions or notes)
-bf70c08b	Summarising the records…
-d69c93be	{0}, curve "{1}" ({2}): the maximum {3:F0}°C leaves {4:F0}°C to the guide limit, so it can be quieter. Move the points below {5:F0}% duty {6:F0}°C to the right → {7} (duty at the maximum temperature {8:F0}% → {9:F0}%)
-e0338723	- None (the current settings are fine)
-f1f22e7a	## Fans controlled by this app: settings and results
-f6280d14	 (guide limit {0:F0}°C, margin to the maximum {1:F0}°C)
 1b4c8ef3	Remember songs already heard
 33f1fdda	Remembers the beats the AI found for each song and matches them from the start the next time that song plays (songs are told apart by a code made from the title in Spotify and similar apps; titles and audio are not saved)
 5ae7b468	Every few seconds the AI (Beat This!) checks the latest audio and fixes the lights if they follow the wrong tempo or the off-beat. Runs only on this PC and uses a little CPU
@@ -1914,13 +1809,6 @@ b6ac496a	Open the user guide
 44b1af0b	Could not open the browser: {0}
 ce000878	Could not open the user guide.
 52b3b243	OpenRGB was not found. Install OpenRGB (free) and start it (if you turn on "Start OpenRGB if it is not running", this app starts the OpenRGB installed in Program Files).
-94a21ec2	Instrument split
-8703d0a3	With the "Parts play their roles" style, which sound or instrument lights a zone whose "Sound to react to" is "Match the part". Sounds you chose for individual zones stay as they are
-876fdd1c	Instruments are guessed from the sound, so some songs get mixed up. Fast sounds (hi-hats, snares) show as small sparks of light. Slow-updating devices such as graphics cards and memory only show the color of the instrument that stands out in each part of the song
-5519f7df	A single color can't tell instruments apart by color. Choose the "Instruments" style to show them by brightness, position and motion instead (the kick lights everything, hi-hats are small sparks, the voice sets the overall brightness, and so on)
-1b6f3970	Recognize instruments with AI
-4e43701b	With the "Parts play their roles" style, which sound lights this zone. "Match the part" follows "Instrument split" (by pitch: fans take the lows, the graphics card the mids, memory and keyboards the highs). If several zones on the same device end up with the same sound (such as fan headers), they are split in turn. You can also pick one instrument, such as kick, snare or vocals
-b555c16c	Instrument AI
 dbb80bf4	Speed needed to hold {0:F0}°C: {1:F0}% or less (the run ended early, so lower speeds were not measured)
 da6452ac	Storage
 bb721e17	Motherboard and others
@@ -1933,35 +1821,11 @@ bb721e17	Motherboard and others
 d71badc6	Switch to a curve based on "{0}"
 d0514409	In profile "{0}", switched to the standard curve based on "{1}".
 dc31499c	Virtual sensor "{0}": the source sensors ({1}) can't be read, so it is calculated from the remaining sensors only.
-a0b3b7dd	Instruments
-139d2c30	The kick lights everything, the snare one side, hi-hats small sparks, the bass the far end, the voice the overall brightness, and guitar or keys a flowing light. You can tell instruments apart even with a single color (Selected color only). Small zones and slow devices show fewer details.
-d3efe37c	By instrument
-e8d8b63a	Drums only
-31b76718	By pitch (lows, mids, highs)
-ce37ccb7	Each part lights for its own instrument: fans for the kick, memory and keyboards for hi-hats, the graphics card for vocals, and so on. With several fan headers, they are split into kick, snare, hi-hat and bass in turn
-c7cc18b1	Lights only for the kick, snare and hi-hats. Guitar and vocals don't light it
-7b659d5a	Splits by pitch: fans for the lows, the graphics card for the mids, memory for the highs (same as before)
-c33f330a	Kick
-8b911b1b	Snare
-7ae7bcde	Hi-hat and cymbals
-f5489867	Bass (instrument)
-412c6fd5	Vocals and lead
-203562ee	Chords (keys, guitar)
-dac2be1c	Pad and synth
 64270fa4	{0}: the run ended before reaching the lowest speed that holds the target, so no curve was made and the current curve stays ({1})
 d5a051f9	Speed needed to hold {0:F0}°C: {1:F0}% or less (lower speeds were not measured)
 0c8c7106	* The lowest speed that holds the target was not measured, so this curve won't be applied even if you press Apply (the current curve stays)
 e2a336cd	The lowest speed that holds the target was not measured, so no curve was applied (the current curve stays).
 90a68504	Below {0:F0}%, the speed barely changes (the fan's own minimum speed).
-f82e6ca4	Reacts to: lights up on kicks (snares lighter, beats without drums stay dark; on the bass when tempo is turned off). The color changes on the kick at the start of a bar and at section changes
-ba3eca1b	Reacts to: the length follows the volume, and it bounces on kicks and snares
-55d26131	Reacts to: the bass end lights on the kick, and the rest up to the highs lights with the strength of each pitch (each pitch has its own color)
-1b304b0e	Reacts to: a ring of light appears on each kick (bass drum), and on big sounds such as explosions. Once the tempo is found, it lights ahead of time for repeating kicks
-06cc66f6	Reacts to: kicks, snares, hi-hats and note attacks such as guitar (once the tempo is locked) each light up in a different way
-4a0ca652	Reacts to: only the sound chosen for each part (zone): lows, mids, highs or an instrument
-3d52d090	Reacts to: each instrument (on graphics cards and memory, it swells on the beat in the color of the instrument that stands out)
-db443d49	Checks the last 2 seconds of sound every second. Colors change over a few seconds and never flash. Colors don't change with the "Selected color only" or "Colors close to the selected color" palettes, or with the VU meter and "Parts play their roles" styles
-419d7bd1	AI (CED-Tiny) recognizes the instrument that stands out in each part of a song (vocals, guitar, piano, brass, synth, strings) and changes the colors slowly (blue for vocals, gold for brass, orange for guitar, and so on). With a single color, it changes how the "Instruments" style moves instead. It runs only on this PC and uses a little CPU and memory
 eb06c11b	Graphics card: direct writes (up to {0} per second{1})
 965f43a6	The app writes to this graphics card directly (over NVIDIA's I2C), not through OpenRGB. A single-color zone is written in one go, so it is fast, and the brightness follows the music too.
 0ac5666c	When the LEDs have different colors, each write takes about 35 ms, so on auto it sends up to 10 times per second (on the beat it sends right away without waiting for the regular send).
@@ -1979,7 +1843,6 @@ bbdc7d0b	Now {0:F0}°C / fan {1:F0}% / expected to settle at {2:F0}°C
 903dee0e	Measuring again gives curves that stay quiet and safe in this season too (about 30–60 min).
 47437bdc	Slowly shifts through the palette colors. It stays on one color for a while, then glides smoothly to the next (does not react to sound, no flashing)
 cb281e71	Rainbow at 1× takes 30 s per cycle (10 s at 3×, 3 s at 10×); breathing at 1× takes 6 s per breath. Mood at 1× moves to the next color every 8 s
-9409032e	For work or night time. Lights up softly and subtly with the instruments
 cba95295	Colors for "Mood" chosen for a device or zone
 3332ccb8	Graphics driver being replaced (GPU temperatures are not being read)
 c4cc7169	Zeph-Iris closed at the same time as a graphics driver update (reinstall), so the watchdog process restarted it automatically. Fan control resumes once the driver change has settled.

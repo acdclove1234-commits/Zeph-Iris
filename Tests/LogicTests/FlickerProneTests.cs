@@ -34,10 +34,9 @@ public static class FlickerProneTests
             && r.ModeFor(RgbModes.Static) == RgbModes.Static, "flowing modes held still on the flicker-prone GPU");
         var mem = new DeviceRenderer(new RgbDevice(2, "ENE DRAM", 8, RgbDevice.TypeDram));
         T.Check(mem.ModeFor(RgbModes.Rainbow) == RgbModes.Rainbow, "other devices keep flowing modes");
-        T.Check(DeviceRenderer.FlickerProneVariant(EffectVariant.MixSlow, "Auto") == EffectVariant.BeatHueSlow
-            && DeviceRenderer.FlickerProneVariant(EffectVariant.Meter, "Auto") == EffectVariant.PulseLoudSlow
-            && DeviceRenderer.FlickerProneVariant(EffectVariant.Spectrum, MusicStyles.Spectrum) == EffectVariant.BeatHueSlow,
-            "music effects mapped to low-write versions");
+        T.Check(EffectCatalog.Resolve(isSlow: true, isFlickerProne: true) == EffectVariant.SparkleStep && EffectCatalog.Resolve(false, true) == EffectVariant.SparkleStep
+            && EffectCatalog.Resolve(true) == EffectVariant.SparkleSlow && EffectCatalog.Resolve(false) == EffectVariant.Sparkle,
+            "music: the low-write version on the flicker-prone GPU, the slow version on other slow devices");
 
         // 固定色: 最初に 1 回送ったら、同じ色のままなら 1 分たっても送り直さない
         var cfg = new RgbConfig { Mode = RgbModes.Static, StaticColor = "#400000" };

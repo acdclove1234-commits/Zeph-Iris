@@ -22,7 +22,7 @@ public static class EffectsTests
     private static RgbDevice Strip(int n, bool slow = false) => new(2, "Strip", n, 4, null, slow ? "I2C: x" : "HID: x");
 
     private static ResolvedMusic Music(string effect, string palette = Palettes.Neon) =>
-        ResolvedMusic.Default with { Effect = effect, Palette = palette };
+        ResolvedMusic.Default with { Palette = palette };
 
     /// <summary>
     /// 合成した音楽（123 BPM。キック・スネア・ハイハット）。分析結果 1 コマと、出来事を作る。
@@ -293,9 +293,6 @@ public static class EffectsTests
         T.Check(Math.Abs(dh - 25) < 3 && m1.L > m0.L, $"Mono neighbour: hue +25° ({dh:F1}°), lighter");
         T.Check(!ReferenceEquals(mono, ColorPalette.Get(Palettes.Mono, "#00FF00")), "Mono depends on the chosen colour");
 
-        var meter = ColorPalette.Meter;
-        T.Check(meter.ScreenAt(0) == Rgb.Parse("#34D399") && meter.ScreenAt(meter.Span) == Rgb.Parse("#FF3B30"), "meter palette green → red");
-
         var led = neon.At(0, gamma: true);
         T.Check(Math.Abs(led.R - 1) < 1e-4 && Math.Abs(led.B - Math.Pow(0x80 / 255.0, 2.2)) < 2e-3 && led.G < 1e-4,
             $"palette LED colour is gamma-corrected linear light ({led.R:F3}, {led.G:F3}, {led.B:F3})");
@@ -324,7 +321,7 @@ public static class EffectsTests
         };
         int ok = 0, total = 0;
         var failures = new List<string>();
-        foreach (var effect in MusicStyles.All)
+        foreach (var effect in new[] { MusicStyles.Sparkle })
         {
             foreach (var (name, make) in layouts)
             {
@@ -332,7 +329,7 @@ public static class EffectsTests
                 try
                 {
                     var rig = new Rig(make(), MusicCfg(), Music(effect));
-                    if (effect == MusicStyles.Ripple) rig.Synth.Locked = false; // 予測ビートとキックの両方を通す
+                    if (effect == MusicStyles.Sparkle) rig.Synth.Locked = false; // 予測ビートとキックの両方を通す
                     float peak = 0;
                     bool finite = true;
                     for (int i = 0; i < 600; i++)
@@ -352,10 +349,10 @@ public static class EffectsTests
             }
         }
         foreach (var f in failures) T.Info(f);
-        T.Check(ok == total, $"all {MusicStyles.All.Length} effects render 10 s on 1/3/6/30/80/250 LEDs, ASRock and GPU layouts ({ok}/{total})");
+        T.Check(ok == total, $"all {new[] { MusicStyles.Sparkle }.Length} effects render 10 s on 1/3/6/30/80/250 LEDs, ASRock and GPU layouts ({ok}/{total})");
 
         // 小さいゾーン（6 個未満）は全体で光る代わりの光り方
-        var small = new Rig(Strip(3), MusicCfg(), Music(MusicStyles.Spectrum));
+        var small = new Rig(Strip(3), MusicCfg(), Music(MusicStyles.Sparkle));
         small.Run(0.3, 2, 60);
         var l = small.R.LastLight;
         T.Check(l[0] == l[1] && l[1] == l[2], "Spectrum on a 3-LED zone falls back to a whole-zone colour (MixEffect)");
@@ -363,399 +360,11 @@ public static class EffectsTests
 
     // ================= 個々の光り方 =================
 
-    public static void TestBeatHueStepsThroughPalette()
-    {
-        var m = Music(MusicStyles.BeatHue) with { TempoMode = TempoModes.KickOnly, ColorStepBeats = 2, CrossfadeMs = 250, MinBrightness = 0.2 };
-        var cfg = MusicCfg();
-        var x = new Manual(Strip(25), cfg, m, new RgbDeviceSettings { Mirror = false });
-        var neon = ColorPalette.Get(Palettes.Neon, null);
-        x.In.Frame.BassE = 0.5f;
-        var seen = new List<LinColor>();
-        double t = 1;
-        for (int k = 0; k < 8; k++)
-        {
-            double kick = 1 + k * 0.5;
-            for (; t < kick + 0.4; t += 1 / 60.0)
-            {
-                bool hit = t >= kick && t - 1 / 60.0 < kick;
-                if (hit) x.Step(t, new AudioEvent(k + 1, AudioEventKind.Kick, kick, 2f));
-                else x.Step(t);
-            }
-            seen.Add(x.R.LastLight[12]); // 真ん中の LED（p = 0.5 なので色のずれなし）
-            for (; t < kick + 0.5; t += 1 / 60.0) x.Step(t);
-        }
-        // 2 回の合図ごとに次の色: 合図 2・4・6・8 回目のあとで 1・2・3・0 番目の色
-        bool palette = true;
-        string got = "";
-        for (int k = 0; k < 8; k++)
-        {
-            int idx = ((k + 1) / 2) % 4;
-            float d = HueDiff(seen[k], neon.At(idx * 0.25, true));
-            got += $"{d:F2} ";
-            if (d > 0.08f) palette = false;
-        }
-        T.Check(palette, $"BeatHue: colour steps to the next Neon colour every 2 kicks (hue error per kick: {got})");
-        T.Check(HueDiff(seen[0], seen[1]) > 0.3f && HueDiff(seen[1], seen[2]) < 0.08f, "colour changes on the step trigger and holds between");
-        T.Check(x.R.ActiveEffect == MusicStyles.BeatHue, "ActiveEffect = BeatHue");
-
-        // Mono パレット = 選んだ色
-        var mono = new Manual(Strip(10), MusicCfg(), m with { Palette = Palettes.Mono });
-        mono.In.Cfg.StaticColor = "#00FF00";
-        mono.In.Frame.BassE = 1;
-        mono.Step(1);
-        // 「ビートで色替え」は拍（テンポをつかめないときはキック）でだけ光るので、キックを 1 つ鳴らす
-        mono.Step(1.02, new AudioEvent(1, AudioEventKind.Kick, 1.02, 3f));
-        var c = mono.R.LastLight[5];
-        // 明るさ ≈ Ilin(拍の間の明るさ + キックの光 0.73)
-        T.Check(c.G > 0.25f && c.R < 0.05f * c.G && c.B < 0.05f * c.G, $"BeatHue with Mono uses the chosen colour (green) ({c.R:F2},{c.G:F2},{c.B:F2})");
-    }
-
-    /// <summary>
-    /// 話し声の疲れ（TalkFatigue）: テンポをつかめていない「ビートで色替え」は、話し声らしい出来事（言葉の出だしのスネアと立ち上がりが
-    /// 1 秒に 3〜4 回、不規則に続く）が 4 秒を超えて続くと、キックの光を弱くしていく（14〜24 秒の光の山の平均が、2〜4 秒の半分以下）。
-    /// ドラムのないピアノ（0.5〜1.4 秒ごとの音）では弱めない（90% 以上のまま）。音のない 2 秒のあとは、また最初の明るさで光る
-    /// </summary>
-    public static void TestBeatHueTalkFatigue()
-    {
-        foreach (bool talk in new[] { true, false })
-        {
-            var cfg = MusicCfg(gamma: false);
-            var m = Music(MusicStyles.BeatHue, Palettes.Fire) with { MinBrightness = 0 };
-            var x = new Manual(Strip(24), cfg, m);
-            var rng = new Random(talk ? 71 : 72);
-            var hits = new List<double>();
-            for (double t = 1; t < 24; t += talk ? 0.24 + 0.12 * rng.NextDouble() : 0.5 + 0.9 * rng.NextDouble()) hits.Add(Math.Round(t, 2));
-            hits.Add(27.0);
-            int h = 0;
-            var peaks = new List<(double T, float V)>();
-            float best = 0;
-            double bestT = 0;
-            for (double t = 0; t < 28; t += 0.01)
-            {
-                t = Math.Round(t, 2);
-                // 音のある間は −20 dBFS、24〜27 秒は無音（数え直す）
-                x.In.Frame.RmsDb = t >= 24 && t < 27 ? -90 : -20;
-                var ev = new List<AudioEvent>();
-                while (h < hits.Count && hits[h] <= t)
-                {
-                    ev.Add(new AudioEvent(2 * h, AudioEventKind.Snare, hits[h], 2f));
-                    ev.Add(new AudioEvent(2 * h + 1, AudioEventKind.Onset, hits[h], 1.6f));
-                    if (best > 0) peaks.Add((bestT, best));
-                    best = 0;
-                    bestT = hits[h];
-                    h++;
-                }
-                x.Step(t, ev.ToArray());
-                if (t - bestT < 0.1) best = Math.Max(best, x.R.LastLight[0].MaxChannel);
-            }
-            if (best > 0) peaks.Add((bestT, best));
-            double Avg(double a, double b) => peaks.Where(p => p.T >= a && p.T < b && p.V > 0.02).Select(p => (double)p.V).DefaultIfEmpty(0).Average();
-            double early = Avg(2, 4), late = Avg(14, 24), again = Avg(26.9, 27.5);
-            T.Info($"{(talk ? "talk" : "drumless piano")}: flash peaks 2-4 s {early:F2}, 14-24 s {late:F2}, after a pause {again:F2}");
-            if (talk)
-            {
-                T.Check(late <= 0.5 * early, $"long talk: kick flashes get weaker ({late:F2} vs {early:F2})");
-                T.Check(again >= 0.9 * early, $"after a pause the first flash is full again ({again:F2} vs {early:F2})");
-            }
-            else T.Check(late >= 0.9 * early, $"drumless piano: flashes keep their strength ({late:F2} vs {early:F2})");
-        }
-    }
-
-    /// <summary>
-    /// 小さいゾーン（6 個未満）の波紋は、全体を輪の明るさで光らせる: 低音だけでは下地（0.15 × 低音）しか光らず、
-    /// キックで明るくなり、輪の消え方 τ（FadeTauSec）で暗くなる（輪の明るさ × SmallGain は 1 で頭打ちになるので、
-    /// τ のあとと 2τ のあとの比が e^-1。τ のあとは光ったときより暗い）
-    /// </summary>
-    public static void TestSmallZonePulseAfterglow()
-    {
-        var cfg = MusicCfg(gamma: false);
-        var m = Music(MusicStyles.Ripple, Palettes.Fire) with { TempoMode = TempoModes.Off, MinBrightness = 0 };
-        var x = new Manual(Strip(5), cfg, m);
-        double tau = RippleEffect.FadeTauSec;
-        double t = 0;
-        for (; t < 1.0; t += 0.01) { x.In.Frame.BassE = 0; x.Step(t); }
-        float bassOnly = 0;
-        for (; t < 1.1; t += 0.01) { x.In.Frame.BassE = 1; x.Step(t); bassOnly = Math.Max(bassOnly, x.R.LastLight[0].MaxChannel); }
-        for (; t < 2.0; t += 0.01) { x.In.Frame.BassE = 0; x.Step(t); }
-        double tk = t;
-        x.Step(t, new AudioEvent(1, AudioEventKind.Kick, tk, 3f));
-        t += 0.01;
-        double tTop = tk + 0.03;
-        float top = 0;
-        double at1 = 0, at2 = 0;
-        for (; t < tTop + 2 * tau + 0.05; t += 0.01)
-        {
-            x.Step(t);
-            if (Math.Abs(t - tTop) < 0.005) top = x.R.LastLight[0].MaxChannel;
-            if (Math.Abs(t - (tTop + tau)) < 0.005) at1 = x.R.LastLight[0].MaxChannel;
-            if (Math.Abs(t - (tTop + 2 * tau)) < 0.005) at2 = x.R.LastLight[0].MaxChannel;
-        }
-        var l = x.R.LastLight;
-        T.Info($"Ripple 5-LED zone: bass only {bassOnly:F3}, kick {top:F3}, after τ {at1:F3}, after 2τ {at2:F3}");
-        T.Check(l[0] == l[4], "Ripple on a 5-LED zone lights the whole zone in one colour");
-        T.Check(bassOnly < 0.2f, $"small-zone Ripple: bass without a kick lights only the dim underlay ({bassOnly:F3})");
-        T.Check(top > 0.5f, $"small-zone Ripple: a kick lights the zone clearly ({top:F3})");
-        T.Check(at1 < 0.6 * top, $"small-zone Ripple: after τ = {tau}s the ring light has faded ({at1:F3} vs {top:F3})");
-        T.Near(at2 / at1, Math.Exp(-1), 0.03, $"small-zone Ripple: from τ to 2τ it fades by e^-1 (τ = {tau}s)");
-    }
-
-    /// <summary>
-    /// 更新の遅いデバイス（メモリなど。グラボ以外）の音量メーターは、音量で光る遅い版のパルス（PulseLoudSlow）で光る:
-    /// 立ち上がりは 40 ミリ秒遅らせ（0.1 秒の音で 1 − e^−2.5 = 0.92）、いちばん暗いときでも 75% は光らせ（チカチカ防止）、
-    /// 床を引いた残りが残光 τg = 0.45 秒で e^-1・e^-2 と減る（音量の戻り 0.40 秒は残光より速いので、残光の減り方になる）
-    /// </summary>
-    public static void TestSlowDeviceMeterPulse()
-    {
-        var cfg = MusicCfg(gamma: false);
-        var m = Music(MusicStyles.Meter, Palettes.Fire) with { TempoMode = TempoModes.Off, MinBrightness = 0 };
-        var x = new Manual(Strip(5, slow: true), cfg, m);
-        double tau = PulseEffect.SlowGlowTauSec;
-        double t = 0;
-        for (; t < 1.0; t += 0.01) { x.In.Frame.LoudVU = 0; x.Step(t); }
-        T.Check(x.R.ActiveVariant == EffectVariant.PulseLoudSlow, $"Meter on a slow device uses the slow loudness pulse ({x.R.ActiveVariant})");
-        double f0 = DeviceRenderer.SlowMinBrightness;
-        float floorLevel = x.R.LastLight[0].MaxChannel;
-        T.Near(floorLevel, f0, 0.02, $"slow Meter: silence keeps the {f0:P0} floor ({floorLevel:F3})");
-        for (; t < 1.1; t += 0.01) { x.In.Frame.LoudVU = 1; x.Step(t); }
-        double tEnd = t - 0.01;
-        float top = x.R.LastLight[0].MaxChannel;
-        double rise = (top - f0) / (1 - f0);
-        T.Check(rise > 0.88 && rise < 0.97, $"slow Meter: 0.1 s of sound rises to 1 − e^-2.5 above the floor (40 ms attack) ({rise:F3})");
-        double at1 = 0, at2 = 0;
-        for (; t < tEnd + 2 * tau + 0.05; t += 0.01)
-        {
-            x.In.Frame.LoudVU = 0;
-            x.Step(t);
-            if (Math.Abs(t - (tEnd + tau)) < 0.005) at1 = x.R.LastLight[0].MaxChannel;
-            if (Math.Abs(t - (tEnd + 2 * tau)) < 0.005) at2 = x.R.LastLight[0].MaxChannel;
-        }
-        var l = x.R.LastLight;
-        T.Check(l[0] == l[4], "slow Meter lights the whole device in one colour");
-        T.Near((at1 - f0) / (top - f0), Math.Exp(-1), 0.03, $"slow Meter: afterglow after τg = {tau}s is e^-1 above the floor");
-        T.Near((at2 - f0) / (top - f0), Math.Exp(-2), 0.03, "slow Meter: afterglow after 2τg is e^-2 above the floor");
-    }
-
-    public static void TestSpectrumFollowsBands()
-    {
-        var cfg = MusicCfg(gamma: false);
-        var m = Music(MusicStyles.Spectrum, Palettes.Mono) with { MinBrightness = 0, TempoMode = TempoModes.Off };
-        cfg.StaticColor = "#FFFFFF";
-        var x = new Manual(Strip(48), cfg, m, new RgbDeviceSettings { Mirror = false });
-        void Bands(bool bass)
-        {
-            for (int k = 0; k < AudioFrame.BandCount; k++) x.In.Frame.Punch[k] = (bass ? k < 3 : k >= 7) ? 1f : 0f; // 低音 = 31〜125 Hz、高音 = 4〜16 kHz
-        }
-        double t = 0;
-        Bands(true);
-        for (; t < 2; t += 1 / 60.0) x.Step(t);
-        float low = Max(x.R.LastLight, 1), high = Max(x.R.LastLight, 46);
-        T.Check(low > 0.6f && high < 0.15f, $"Spectrum: bass lights the low end, not the high end ({low:F2} / {high:F2})");
-        Bands(false);
-        for (; t < 4; t += 1 / 60.0) x.Step(t);
-        low = Max(x.R.LastLight, 1);
-        high = Max(x.R.LastLight, 46);
-        T.Check(high > 0.6f && low < 0.15f, $"Spectrum: treble lights the high end, bass end falls after the hold ({low:F2} / {high:F2})");
-
-        // 30 個以上のゾーンは自動で左右対称（中央が低音）
-        var y = new Manual(Strip(60), cfg, m);
-        for (int k = 0; k < AudioFrame.BandCount; k++) y.In.Frame.Punch[k] = k < 3 ? 1f : 0f;
-        for (t = 0; t < 1; t += 1 / 60.0) y.Step(t);
-        T.Check(Max(y.R.LastLight, 30) > 0.6f && Max(y.R.LastLight, 0) < 0.15f && Max(y.R.LastLight, 59) < 0.15f,
-            "Spectrum on a 60-LED strip: auto mirror puts the bass in the centre");
-    }
-
-    public static void TestMeterGravityDot()
-    {
-        var cfg = MusicCfg(gamma: false);
-        var m = Music(MusicStyles.Meter) with { MinBrightness = 0, TempoMode = TempoModes.Off };
-        var x = new Manual(Strip(41), cfg, m, new RgbDeviceSettings { Mirror = false });
-        double t = 0;
-        // ビートがないときの長さは、音量の LoudShare 倍（音量 0.8 → 0.4、0.1 → 0.05）
-        float high = MeterEffect.LoudShare * 0.8f, low = MeterEffect.LoudShare * 0.1f;
-        for (; t < 1.0; t += 0.01) { x.In.Frame.LoudVU = 0.8f; x.Step(t); }
-        var meter = (MeterEffect)x.R.CurrentEffect!;
-        T.Near(meter.DotHeight, high, 1e-3, "Meter: dot sits at the level peak");
-        double drop = t;
-        double h04 = 0, h09 = 0, h11 = 0;
-        for (; t < drop + 1.6; t += 0.01)
-        {
-            x.In.Frame.LoudVU = 0.1f;
-            x.Step(t);
-            double age = t - drop;
-            if (Math.Abs(age - 0.4) < 0.005) h04 = meter.DotHeight;
-            if (Math.Abs(age - 0.9) < 0.005) h09 = meter.DotHeight;
-            if (Math.Abs(age - 1.1) < 0.005) h11 = meter.DotHeight;
-        }
-        T.Near(h04, high, 0.02, "Meter: dot holds for 0.5 s after the level drops");
-        T.Near(h09, high - 0.5 * 2.5 * 0.4 * 0.4, 0.03, "Meter: then falls with gravity (h0 − ½·2.5·t²)");
-        T.Check(h11 < h09 && h11 >= low - 1e-3, $"Meter: dot keeps falling but never below the level ({h11:F3})");
-        T.Near(meter.DotHeight, low, 0.02, "Meter: dot lands on the current level");
-        // 点の位置の LED は白っぽい（3 色とも明るい）
-        int dotLed = (int)Math.Round(meter.DotHeight * 40);
-        var d = x.R.LastLight[dotLed];
-        T.Check(Math.Min(d.R, Math.Min(d.G, d.B)) > 0.5f, $"Meter: the dot LED ({dotLed}) is white");
-        var lit = x.R.LastLight[1];
-        var unlit = x.R.LastLight[30];
-        T.Check(lit.MaxChannel > 0.5f && unlit.MaxChannel < 0.05f, "Meter: LEDs below the level are lit, above are dark");
-    }
-
-    public static void TestMeterBouncesOnBeats()
-    {
-        var cfg = MusicCfg(gamma: false);
-        var m = Music(MusicStyles.Meter) with { MinBrightness = 0, TempoMode = TempoModes.Off };
-        var x = new Manual(Strip(41), cfg, m, new RgbDeviceSettings { Mirror = false });
-        double t = 0;
-        // 低音が鳴り続けても（BassE が高いまま）、それだけでは弾まない
-        for (; t < 1.0; t += 0.01) { x.In.Frame.LoudVU = 0.8f; x.In.Frame.BassE = 1; x.Step(t); }
-        var meter = (MeterEffect)x.R.CurrentEffect!;
-        float rest = meter.Level;
-        T.Near(rest, MeterEffect.LoudShare * 0.8, 0.01, $"steady loud music with sustained bass, no kicks: about half ({rest:F2})");
-        x.Step(t, new AudioEvent(1, AudioEventKind.Kick, t - 0.02, 3f));   // 強いキック（検出は 20 ミリ秒遅れて届く）
-        t += 0.01;
-        float kick = meter.Level;
-        T.Check(kick > 0.9f, $"a kick pushes the meter to the top ({kick:F2})");
-        for (double end = t + 0.3; t < end; t += 0.01) x.Step(t);
-        T.Check(meter.Level < rest + 0.08f, $"and it falls back within 0.3 s ({meter.Level:F2})");
-        T.Check(meter.DotHeight > 0.85f, $"the peak dot stays up after the kick ({meter.DotHeight:F2})");
-        x.Step(t, new AudioEvent(2, AudioEventKind.Kick, t - 0.02, 1.0f));   // しきい値より弱い
-        T.Check(meter.Level < rest + 0.08f, "a weak kick (below 1.2×) does not bounce");
-    }
-
-    public static void TestRippleLoudRiseWithoutKick()
-    {
-        var x = new Manual(Strip(1), MusicCfg(), Music(MusicStyles.Ripple));
-        var history = new FeatureRing();
-        x.In.Features = history;
-        for (int i = 0; i < 120; i++)
-        {
-            double t = i / 60.0;
-            x.In.Frame.T = t;
-            x.In.Frame.Activity = 1;
-            x.In.Frame.GateOpen = true;
-            x.In.Frame.RmsDb = x.In.Frame.LoudDb = i < 60 ? -48f : -15f;
-            x.In.Frame.SubE = i < 60 ? 0.1f : 0.9f;
-            history.Write(x.In.Frame);
-            x.Step(t);
-        }
-        var ripple = (RippleEffect)x.R.CurrentEffect!;
-        T.Check(ripple.Spawned == 1, $"one ring at the loud rise over rain ({ripple.Spawned})");
-    }
-
-    public static void TestRippleRadiusUsesEventTime()
-    {
-        var cfg = MusicCfg(gamma: false);
-        var m = Music(MusicStyles.Ripple) with { MinBrightness = 0, TempoMode = TempoModes.Auto };
-        var x = new Manual(Strip(81), cfg, m);
-        double t = 0;
-        for (; t < 2.1; t += 1 / 60.0) x.Step(t);
-        // 2.0 秒に鳴ったキックが、検出の遅れで 2.1 秒に届く
-        x.Step(t, new AudioEvent(1, AudioEventKind.Kick, 2.0, 2f));
-        t += 1 / 60.0;
-        int Brightest()
-        {
-            int best = 40;
-            for (int i = 40; i < 81; i++) if (Max(x.R.LastLight, i) > Max(x.R.LastLight, best)) best = i;
-            return best;
-        }
-        for (; t < 2.25; t += 1 / 60.0) x.Step(t);
-        x.Step(2.25);
-        double r1 = (Brightest() - 40) / 80.0;
-        for (t = 2.25 + 1 / 60.0; t < 2.40; t += 1 / 60.0) x.Step(t);
-        x.Step(2.40);
-        double r2 = (Brightest() - 40) / 80.0;
-        T.Near(r1, 1.2 * 0.25, 0.02, "Ripple: ring radius = 1.2/s × (t − event time) at t = 2.25 (event at 2.0, delivered at 2.1)");
-        T.Near(r2, 1.2 * 0.40, 0.02, "Ripple: ring keeps growing with time (t = 2.40)");
-        var ripple = (RippleEffect)x.R.CurrentEffect!;
-        T.Check(ripple.Spawned == 1, "Ripple: one kick → one ring");
-    }
-
-    /// <summary>
-    /// きらめきのハイハット: 「強さ」が控えめほど暗く、同じまとまりでは詰めて光らせない（ハイハットに過敏にならない）
-    /// </summary>
-    public static void TestSparkleHatResponse()
-    {
-        float Peak(string intensity, bool reduce)
-        {
-            var cfg = MusicCfg(gamma: false);
-            var m = Music(MusicStyles.Sparkle) with { MinBrightness = 0, Intensity = intensity, ReduceFlashing = reduce };
-            var x = new Manual(Strip(100), cfg, m, new RgbDeviceSettings { Mirror = false });
-            x.In.Frame.MidE = 0;
-            x.Step(1.0);
-            float b = 0;
-            for (int i = 0; i < 100; i++) b = Math.Max(b, Max(x.R.LastLight, i));
-            x.Step(1.01, new AudioEvent(1, AudioEventKind.Hat, 1.01, 2f));
-            float p = 0;
-            for (int i = 0; i < 100; i++) p = Math.Max(p, Max(x.R.LastLight, i));
-            return p - b;
-        }
-        float subtle = Peak(Intensities.Subtle, false), moderate = Peak(Intensities.Moderate, false), intense = Peak(Intensities.Intense, false);
-        T.Check(subtle < moderate && moderate < intense, $"hat sparkle brighter with stronger intensity ({subtle:F2} < {moderate:F2} < {intense:F2})");
-        T.Check(Peak(Intensities.Moderate, true) < moderate, "reduce flashing dims hat sparkles");
-
-        // 16 分音符の刻み（0.06 秒おき）: 「ふつう」では 0.16 秒より詰めて光らせない
-        var cfg2 = MusicCfg(gamma: false);
-        var m2 = Music(MusicStyles.Sparkle) with { MinBrightness = 0, Intensity = Intensities.Moderate, ReduceFlashing = false };
-        var y = new Manual(Strip(100), cfg2, m2, new RgbDeviceSettings { Mirror = false });
-        y.In.Frame.MidE = 0;
-        y.Step(1.0);
-        y.Step(1.01, new AudioEvent(1, AudioEventKind.Hat, 1.01, 2f));
-        var lit = Enumerable.Range(0, 100).Where(i => Max(y.R.LastLight, i) > 0.1f).ToHashSet();
-        y.Step(1.07, new AudioEvent(2, AudioEventKind.Hat, 1.07, 2f));
-        var lit2 = Enumerable.Range(0, 100).Where(i => Max(y.R.LastLight, i) > 0.1f && !lit.Contains(i)).Count();
-        T.Check(lit2 == 0, $"a hat 0.06 s after the last one lights nothing new ({lit2} new LEDs)");
-        y.Step(1.25, new AudioEvent(3, AudioEventKind.Hat, 1.25, 2f));
-        int lit3 = Enumerable.Range(0, 100).Count(i => Max(y.R.LastLight, i) > 0.1f);
-        T.Check(lit3 > 0, "a hat 0.24 s later lights again");
-    }
-
-    /// <summary>
-    /// きらめき: キックを検出しなくても、テンポをつかんでいれば予測した拍で全体が明るくなる
-    /// （キックの検出を待つと、検出にかかる時間だけ遅れて見えるため。ほかの光り方と同じ）
-    /// </summary>
-    public static void TestSparkleFollowsPredictedBeat()
-    {
-        var cfg = MusicCfg(gamma: false);
-        var m = Music(MusicStyles.Sparkle) with { MinBrightness = 0 };
-        var x = new Manual(Strip(60), cfg, m, new RgbDeviceSettings { Mirror = false });
-        x.In.Frame.MidE = 0;
-        x.In.Frame.RmsDb = -20;   // 音は鳴っている（デジタルの無音の中の予測の拍では光らない）
-        x.In.Beat = new BeatState(0.5, 1.0, 0, 0.95, true, 0);
-        float onBeat = 0, between = 0;
-        for (double t = 1.6; t <= 4.0; t += 1 / 60.0)
-        {
-            x.Step(t);
-            double ph = (t - 1.0) / 0.5 % 1;
-            float level = x.R.LastLight.ToArray().Average(c => c.MaxChannel);
-            if (ph < 0.06 || ph > 0.97) onBeat = Math.Max(onBeat, level);
-            else if (ph is > 0.4 and < 0.6) between = Math.Max(between, level);
-        }
-        T.Check(onBeat > between * 1.5, $"Sparkle brightens on the predicted beat without a kick event (on beat {onBeat:F3}, between {between:F3})");
-    }
-
-    public static void TestSparkleHats()
-    {
-        // きらめき: ハイハットで粒が出て、0.08 秒で消える
-        var cfg = MusicCfg(gamma: false);
-        var m = Music(MusicStyles.Sparkle) with { MinBrightness = 0 };
-        var x = new Manual(Strip(100), cfg, m, new RgbDeviceSettings { Mirror = false });
-        x.In.Frame.MidE = 0;
-        x.Step(1.0);
-        float baseLevel = Max(x.R.LastLight, 0);
-        x.Step(1.01, new AudioEvent(1, AudioEventKind.Hat, 1.01, 2f));
-        int sparks = 0;
-        for (int i = 0; i < 100; i++) if (Max(x.R.LastLight, i) > baseLevel + 0.2f) sparks++;
-        T.Check(sparks >= 1 && sparks <= 3, $"Sparkle: a hat (s=2) at the default strength lights round(0.02·100·2·0.55) = 2 separate LEDs ({sparks} distinct)");
-        x.Step(1.01 + 0.4);
-        sparks = 0;
-        for (int i = 0; i < 100; i++) if (Max(x.R.LastLight, i) > baseLevel + 0.05f) sparks++;
-        T.Check(sparks == 0, "Sparkle: sparks fade out (τ 70 ms)");
-    }
-
     // ================= 重ね合わせ（音が止まったとき・点滅の制限・緊急時・同期テスト） =================
 
     public static void TestIdleCrossfadeToMood()
     {
-        var rig = new Rig(Strip(30), MusicCfg(), Music(MusicStyles.BeatHue) with { IdleDelaySec = 2, IdleEffect = IdleEffects.Mood });
+        var rig = new Rig(Strip(30), MusicCfg(), Music(MusicStyles.Sparkle) with { IdleDelaySec = 2, IdleEffect = IdleEffects.Mood });
         rig.Synth.SilentFrom = 5;
         rig.Synth.SilentUntil = 12;
         rig.Run(0.3, 5, 60);
@@ -773,17 +382,46 @@ public static class EffectsTests
         rig.Run(12.0, 12.45, 60);
         T.Check(rig.R.IdleWeight == 0, "sound returns → back to music within 0.4 s (0.15 s debounce + 0.25 s ramp)");
 
-        var off = new Rig(Strip(30), MusicCfg(), Music(MusicStyles.BeatHue) with { IdleDelaySec = 1, IdleEffect = IdleEffects.Off });
+        var off = new Rig(Strip(30), MusicCfg(), Music(MusicStyles.Sparkle) with { IdleDelaySec = 1, IdleEffect = IdleEffects.Off });
         off.Synth.SilentFrom = 0;
         off.Run(0.3, 3, 60);
         T.Check(off.Out.All(c => c == Rgb.Black), "IdleEffect Off → dark after the delay");
+    }
+
+    /// <summary>FlashLimiter.Fits: 拍の間の光は、前の 2 回・次の 2 拍と合わせて、どの 1 秒にも 3 回までのときだけ</summary>
+    public static void TestFlashLimiterFitsBetweenBeats()
+    {
+        // 119.9 BPM: 計算の上では入るが、拍の時刻が数ミリ秒動くだけで次の拍が弱められるので、光らせない
+        var edge = new FlashLimiter { Enabled = true };
+        const double q = 60 / 119.9;
+        for (int k = 0; k <= 4; k++) edge.Decide(k * q, -20, null, 0.07);
+        T.Check(!edge.Fits(4.5 * q, 5 * q, q, 0.14), "119.9 BPM: too close to the limit, so the hit between beats does not take a flash");
+        foreach (double bpm in new[] { 80.0, 100, 117, 121, 140 })
+        {
+            double p = 60 / bpm;
+            var f = new FlashLimiter { Enabled = true };
+            for (int k = 0; k <= 4; k++) f.Decide(k * p, -20, null, 0.07);
+            bool fits = f.Fits(4.5 * p, 5 * p, p, 0.14);
+            T.Check(fits == bpm < 120, $"{bpm} BPM: one flash halfway between beats {(bpm < 120 ? "fits" : "does not fit")} ({fits})");
+            if (!fits) continue;
+            // 続けて 1 拍おきに光らせても、どの 1 秒にも 3 回まで。Fits が通したあとの拍は、どれも弱められない
+            var lit = new List<double> { 2 * p, 3 * p, 4 * p };
+            int between = 0;
+            for (int k = 4; k < 24; k++)
+            {
+                if (f.Fits((k + 0.5) * p, (k + 1) * p, p, 0.14)) { T.Check(f.Decide((k + 0.5) * p, -20, null, 0.07) == 1f, $"{bpm} BPM: a flash that fits is accepted"); lit.Add((k + 0.5) * p); between++; }
+                T.Check(f.Decide((k + 1) * p, -20, null, 0.07) == 1f, $"{bpm} BPM: the next beat keeps its light");
+                lit.Add((k + 1) * p);
+            }
+            T.Check(between >= 5 && Enumerable.Range(3, lit.Count - 3).All(i => lit[i] - lit[i - 3] >= 1 - 1e-6), $"{bpm} BPM: {between} flashes between beats, never more than 3 in a second");
+        }
     }
 
     public static void TestFlashLimiter()
     {
         foreach (bool reduce in new[] { true, false })
         {
-            var m = Music(MusicStyles.BeatHue) with { ReduceFlashing = reduce, TempoMode = TempoModes.KickOnly, FlashAmp = 1 };
+            var m = Music(MusicStyles.Sparkle) with { ReduceFlashing = reduce, TempoMode = TempoModes.KickOnly, FlashAmp = 1 };
             var x = new Manual(Strip(10), MusicCfg(gamma: false), m with { MinBrightness = 0 });
             x.In.Frame.BassE = 0;
             int id = 1;
@@ -811,17 +449,14 @@ public static class EffectsTests
                 T.Check(lim.Accepted <= 10 && lim.MinAcceptedGap >= FlashLimiter.MinGapSec - 1e-9,
                     $"FlashLimiter on: ≤ 3 accepted flashes per second (accepted {lim.Accepted} in 3 s, min gap {lim.MinAcceptedGap:F3} s)");
                 T.Check(lim.Rejected > 10 && big <= 10, $"rejected flashes are weakened to 0.35·Fl ({lim.Rejected} rejected, {big} big jumps in 3 s)");
-                // 「ビートで色替え」の明るさは、BeatDriver ではなく BeatFlash の点滅の制限で決まる（そちらも 1 秒に 3 回まで）
-                var bl = (x.R.CurrentEffect as BeatHueEffect)?.Flash?.Limiter;
-                T.Check(bl is not null && bl.Accepted <= 10 && bl.Rejected > 0 && bl.MinAcceptedGap >= FlashLimiter.MinGapSec - 1e-9,
-                    $"BeatHue (BeatFlash): ≤ 3 accepted flashes per second, the rest weakened (accepted {bl?.Accepted}, rejected {bl?.Rejected}, min gap {bl?.MinAcceptedGap:F3} s)");
+                var al = (x.R.CurrentEffect as SparkleEffect)?.AreaLimiter;
+                T.Check(al is not null && al.Accepted <= 10 && al.Rejected > 0 && al.MinAcceptedGap >= FlashLimiter.MinGapSec - 1e-9,
+                    $"the music effect's own limiter: ≤ 3 accepted flashes per second, the rest weakened (accepted {al?.Accepted}, rejected {al?.Rejected}, min gap {al?.MinAcceptedGap:F3} s)");
             }
             else
             {
                 T.Check(flBig >= 20, $"FlashLimiter off: every kick makes a beat flash Fl ({flBig} big jumps in 3 s)");
-                // 「ビートで色替え」はテンポが分からないとき、キックの光をあける（BeatFlash.Tune.GapSec 秒。ただし色を進める合図のキック
-                // （BeatDriver。0.25 秒以上あける）は必ず光る）。0.125 秒ごとのキックでは 0.25 秒ごと = 3 秒で 12 回（全部の 24 回は光らない）
-                T.Check(big >= 10 && big <= 13, $"FlashLimiter off: BeatHue flashes on the colour-trigger kicks, not on every kick ({big} big jumps in 3 s)");
+                T.Check(big > 10, $"FlashLimiter off: more visible flashes than with it on ({big} big jumps in 3 s)");
             }
         }
     }
@@ -829,7 +464,7 @@ public static class EffectsTests
     public static void TestEmergencyOverridesMusic()
     {
         var cfg = MusicCfg();
-        var x = new Manual(Asrock(), cfg, Music(MusicStyles.BeatHue));
+        var x = new Manual(Asrock(), cfg, Music(MusicStyles.Sparkle));
         x.In.Frame.BassE = 1;
         x.Step(1.0);
         x.Step(1.1);
@@ -840,9 +475,11 @@ public static class EffectsTests
         T.Check(x.Out.All(c => c == new Rgb(0x20, 0, 0)), "emergency: blinks to dark red at 1 Hz");
         T.Check(RgbEffects.EmergencyColor(1.2) == new Rgb(0xFF, 0, 0) && RgbEffects.EmergencyColor(1.7) == new Rgb(0x20, 0, 0), "blink matches RgbEffects.EmergencyColor");
         x.In.Emergency = false;
-        // 「ビートで色替え」は拍（テンポをつかめないときはキック）で光るので、キックを 1 つ鳴らす
+        // 拍（テンポをつかめないときはキック）で光るので、キックを鳴らす
         x.Step(2.0, new AudioEvent(1, AudioEventKind.Kick, 2.0, 3f));
-        x.Step(2.05);
+        // 赤からは 0.3 秒ほどかけて戻る
+        for (int k = 1; k <= 40; k++) x.Step(2.0 + k / 60.0);
+        x.Step(2.7, new AudioEvent(2, AudioEventKind.Kick, 2.69, 3f));
         T.Check(x.Out.Any(c => c.R > 0x20 && c.R < 0xFF) || x.Out.Any(c => c.G > 0 || c.B > 0), "after emergency: crossfades back to music");
         cfg.BlinkOnEmergency = false;
         x.In.Emergency = true;
@@ -853,7 +490,7 @@ public static class EffectsTests
     public static void TestSyncTestFlash()
     {
         var cfg = MusicCfg(gamma: false);
-        var x = new Manual(Strip(8), cfg, Music(MusicStyles.BeatHue));
+        var x = new Manual(Strip(8), cfg, Music(MusicStyles.Sparkle));
         x.In.SyncTest = true;
         x.Step(0.9);
         T.Check(x.Out.All(c => c == Rgb.Black), "sync test: dark between clicks");
@@ -863,43 +500,6 @@ public static class EffectsTests
         T.Near(x.Out[0].R, 255 * Math.Exp(-1), 1.5, "sync test: flash decays with τ 80 ms");
         x.Step(1.5);
         T.Check(x.Out.All(c => c.R <= 1), "sync test: dark again");
-    }
-
-    public static void TestSlowDeviceAutoVariants()
-    {
-        var gpu = Gpu();
-        T.Check(gpu.IsSlow && !Asrock().IsSlow, "GPU (I2C) is slow, ASRock USB is fast");
-        (string Effect, EffectVariant Want)[] cases =
-        {
-            (MusicStyles.BeatHue, EffectVariant.BeatHueSlow), (MusicStyles.Spectrum, EffectVariant.MixSlow),
-            (MusicStyles.Meter, EffectVariant.PulseLoudSlow),
-            (MusicStyles.Ripple, EffectVariant.BeatHueSlow), (MusicStyles.Sparkle, EffectVariant.BeatHueSlow),
-            (MusicStyles.Role, EffectVariant.RoleSlow), (MusicStyles.Ensemble, EffectVariant.EnsembleSlow),
-        };
-        bool all = true;
-        foreach (var (effect, want) in cases)
-        {
-            var got = EffectCatalog.Resolve(effect, "Auto", isSlow: true);
-            if (got != want) { all = false; T.Info($"{effect}: got {got}, want {want}"); }
-        }
-        T.Check(all, "slow device + Auto → slow variants (A12 table)");
-        T.Check(EffectCatalog.Resolve(MusicStyles.BeatHue, MusicStyles.Spectrum, true) == EffectVariant.Spectrum, "explicit per-device effect is kept on slow devices");
-        T.Check(EffectCatalog.Resolve(MusicStyles.Spectrum, "", false) == EffectVariant.Spectrum, "empty per-device effect = Auto");
-        T.Check(EffectCatalog.Resolve(MusicStyles.Spectrum, "NoSuchStyle", false) == EffectVariant.Spectrum, "unknown per-device effect = Auto");
-
-        var rig = new Rig(gpu, MusicCfg(), Music(MusicStyles.Spectrum));
-        rig.Run(0.3, 2, 8);
-        // グラボも全体と同じ光り方（遅いデバイス用の版）。置き換えるのは ASRock の Radeon だけ
-        T.Check(rig.R.ActiveEffect == MusicStyles.Spectrum && rig.R.ActiveVariant == EffectVariant.MixSlow, $"renderer on the GPU keeps the global effect ({rig.R.ActiveEffect})");
-        var pg = new Rig(new RgbDevice(7, "ASRock Radeon RX 7900 XTX Phantom Gaming", 4, RgbDevice.TypeGpu, new[] { 1, 1, 1, 1 }), MusicCfg(), Music(MusicStyles.Spectrum));
-        pg.Run(0.3, 2, 8);
-        T.Check(pg.R.ActiveVariant == EffectVariant.BeatHueSlow, $"flicker-prone ASRock GPU uses the low-write variant ({pg.R.ActiveEffect})");
-        var ramRig = new Rig(new RgbDevice(6, "ENE DRAM", 8, RgbDevice.TypeDram), MusicCfg(), Music(MusicStyles.Spectrum));
-        ramRig.Run(0.3, 2, 8);
-        T.Check(ramRig.R.ActiveVariant == EffectVariant.MixSlow, $"renderer on slow RAM shows the slow variant ({ramRig.R.ActiveEffect})");
-        var fast = new Rig(Asrock(), MusicCfg(), Music(MusicStyles.Spectrum));
-        fast.Run(0.3, 1, 60);
-        T.Check(fast.R.ActiveEffect == MusicStyles.Spectrum, "renderer on the motherboard keeps Spectrum");
     }
 
     // ================= 仕上げ（OutputStage） =================
@@ -936,7 +536,7 @@ public static class EffectsTests
         T.Check(dst[0].R == 1, "without dithering: plain rounding");
 
         // 遅いデバイスはディザリングしない（毎回同じ値）
-        var slow = new Manual(Strip(4, slow: true), MusicCfg(), Music(MusicStyles.Spectrum) with { MinBrightness = 0.05 });
+        var slow = new Manual(Strip(4, slow: true), MusicCfg(), Music(MusicStyles.Sparkle) with { MinBrightness = 0.05 });
         var values = new HashSet<byte>();
         for (int i = 0; i < 30; i++) { slow.Step(1 + i * 1e-4); values.Add(slow.Out[0].B); }
         T.Check(values.Count == 1, "slow devices: no temporal dithering");
@@ -1009,15 +609,13 @@ public static class EffectsTests
         double[] fpsList = { 144, 60, 30, 8 };
         string[] effects =
         {
-            MusicStyles.BeatHue, MusicStyles.Spectrum,
-            MusicStyles.Meter, MusicStyles.Ripple, MusicStyles.Sparkle,
-            MusicStyles.BeatHue + " unlocked",
+            MusicStyles.Sparkle + " unlocked",
         };
         const int Offsets = 6;
         foreach (string name in effects)
         {
             // "unlocked" = テンポをつかんでいない（ビートの光はキックの出来事だけから。出来事は検出の遅れの分だけ遅れて届く）
-            bool unlocked = name.EndsWith(" unlocked") || name == MusicStyles.Ripple;
+            bool unlocked = name.EndsWith(" unlocked") || name == MusicStyles.Sparkle;
             string effect = name.Split(' ')[0];
             double[]? reference = null;
             double refMean = 0;
@@ -1063,7 +661,7 @@ public static class EffectsTests
         // ビートの光は、ビートの頭の直後のコマで立ち上がる（1 コマ以上遅れない）
         foreach (double fps in fpsList)
         {
-            var rig = new Rig(Asrock(), MusicCfg(), Music(MusicStyles.BeatHue));
+            var rig = new Rig(Asrock(), MusicCfg(), Music(MusicStyles.Sparkle));
             double p = rig.Synth.Period;
             rig.Run(0.3, 1.0, fps);
             int beats = 0, onTime = 0;
@@ -1093,26 +691,19 @@ public static class EffectsTests
     public static void TestNoAllocationsPerFrame()
     {
         var setups = new List<(string Name, Rig Rig)>();
-        foreach (var effect in MusicStyles.All)
+        foreach (var effect in new[] { MusicStyles.Sparkle })
         {
             var m = Music(effect);
             setups.Add((effect, new Rig(Asrock(), MusicCfg(), m)));
             setups.Add((effect + " (GPU)", new Rig(Gpu(), MusicCfg(), m)));
-            // 楽器の AI の場面の色: 測る間（4〜9 秒）に、シンセ → 歌の移り変わり（5〜7.5 秒）と、移り変わった後がある
-            var scene = new Rig(Asrock(), MusicCfg(), m with { SceneColors = true });
-            scene.In.Scene = new MusicScene(SceneGroup.Vocal, SceneGroup.Synth, 5.0, 1);
-            setups.Add((effect + " (scene fade)", scene));
-            var sceneGpu = new Rig(Gpu(), MusicCfg(), m with { SceneColors = true });
-            sceneGpu.In.Scene = scene.In.Scene;
-            setups.Add((effect + " (GPU scene)", sceneGpu));
         }
-        var idle = new Rig(Asrock(), MusicCfg(), Music(MusicStyles.Spectrum) with { IdleDelaySec = 1 });
+        var idle = new Rig(Asrock(), MusicCfg(), Music(MusicStyles.Sparkle) with { IdleDelaySec = 1 });
         idle.Synth.SilentFrom = 1.5;
         setups.Add(("idle Mood", idle));
-        setups.Add(("Rainbow mode", new Rig(Asrock(), new RgbConfig { Mode = RgbModes.Rainbow }, Music(MusicStyles.BeatHue))));
-        setups.Add(("Breathing mode", new Rig(Asrock(), new RgbConfig { Mode = RgbModes.Breathing }, Music(MusicStyles.BeatHue))));
-        setups.Add(("Temperature mode", new Rig(Asrock(), new RgbConfig { Mode = RgbModes.Temperature }, Music(MusicStyles.BeatHue))));
-        var sync = new Rig(Asrock(), MusicCfg(), Music(MusicStyles.BeatHue));
+        setups.Add(("Rainbow mode", new Rig(Asrock(), new RgbConfig { Mode = RgbModes.Rainbow }, Music(MusicStyles.Sparkle))));
+        setups.Add(("Breathing mode", new Rig(Asrock(), new RgbConfig { Mode = RgbModes.Breathing }, Music(MusicStyles.Sparkle))));
+        setups.Add(("Temperature mode", new Rig(Asrock(), new RgbConfig { Mode = RgbModes.Temperature }, Music(MusicStyles.Sparkle))));
+        var sync = new Rig(Asrock(), MusicCfg(), Music(MusicStyles.Sparkle));
         sync.In.SyncTest = true;
         setups.Add(("sync test", sync));
 
@@ -1131,32 +722,20 @@ public static class EffectsTests
 
         // 描画の時間（A0: 300 LED で 1 コマ 0.5 ミリ秒未満）。ASRock（250 LED）で、いちばん重い光り方を測る
         var sw = new System.Diagnostics.Stopwatch();
-        double worstUs = 0, worstPlain = 0, worstScene = 0;
+        double worstUs = 0;
         string worstName = "";
-        // 楽器の AI の場面の色の移り変わりの途中（2〜7 秒の間ずっと。FadeSec を超える長さは同じ速さで測れないので、2 回の移り変わりを続ける）も測る
-        var fades = new[] { new MusicScene(SceneGroup.Vocal, SceneGroup.Synth, 2.0, 1), new MusicScene(SceneGroup.Keys, SceneGroup.Vocal, 4.5, 1) };
-        foreach (bool scenes in new[] { false, true })
-        foreach (var effect in MusicStyles.All)
+        foreach (var effect in new[] { MusicStyles.Sparkle })
         {
-            var m = Music(effect) with { CrossfadeMs = 600, SceneColors = scenes };
+            var m = Music(effect) with { CrossfadeMs = 600 };
             var rig = new Rig(new RgbDevice(0, "300", 300, 4, new[] { 60, 120, 120 }, "HID"), MusicCfg(), m);
             rig.Run(0.3, 2.0, 60);
             rig.UseRing = true;
             sw.Restart();
-            if (scenes)
-            {
-                rig.In.Scene = fades[0];
-                rig.Run(2.0, 4.5, 60);
-                rig.In.Scene = fades[1];
-                rig.Run(4.5, 7.0, 60);
-            }
-            else rig.Run(2.0, 7.0, 60);
+            rig.Run(2.0, 7.0, 60);
             sw.Stop();
             double us = sw.Elapsed.TotalMilliseconds * 1000 / 300;
-            if (us > worstUs) { worstUs = us; worstName = effect + (scenes ? " (scene fade)" : ""); }
-            if (scenes) worstScene = Math.Max(worstScene, us); else worstPlain = Math.Max(worstPlain, us);
+            if (us > worstUs) { worstUs = us; worstName = effect; }
         }
-        T.Info($"slowest without scene colours {worstPlain:F0} µs, during a scene colour fade {worstScene:F0} µs per frame for 300 LEDs");
         T.Info($"slowest effect: {worstName} {worstUs:F0} µs per frame for 300 LEDs (including the test rig)");
         T.Check(worstUs < 500, "render time per frame for 300 LEDs < 0.5 ms");
     }

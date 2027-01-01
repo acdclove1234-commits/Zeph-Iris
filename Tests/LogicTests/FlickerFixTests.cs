@@ -130,22 +130,6 @@ public static class FlickerFixTests
         T.Check(worst <= Math.Max(Y(blue), Y(new LinColor(0, 0.1f, 0))) * 1.001f + 1e-6f,
             $"bright blue then a dim green background: no frame is brighter than both (worst Y {worst:F3}, blue {Y(blue):F3}, green {Y(new LinColor(0, 0.1f, 0)):F3})");
 
-        // 外した LED（ゾーンだけムード）はそのまま。光が動く光り方の LED は、明るくなった直後でも暗くし始める（尾を引かない）。
-        // 暗くなる速さの上限はどちらにも使う
-        var st = new LedSteady();
-        var px = new[] { new LinColor(0.1f, 0, 0), new LinColor(0.1f, 0, 0), new LinColor(0.1f, 0, 0) };
-        var kinds = new[] { LedSteady.Kind.Full, LedSteady.Kind.Skip, LedSteady.Kind.Moving };
-        st.Apply(px, 3, Dt, kinds);
-        px[0] = px[1] = px[2] = new LinColor(0.9f, 0, 0);
-        st.Apply(px, 3, Dt, kinds);
-        px[0] = px[1] = px[2] = new LinColor(0.1f, 0, 0);
-        st.Apply(px, 3, Dt, kinds);
-        float k = EffectContext.Decay(Dt, LedSteady.MovingReleaseTauSec);
-        T.Check(Math.Abs(px[0].R - 0.9f) < 1e-5 && Math.Abs(px[1].R - 0.1f) < 1e-6 && Math.Abs(px[2].R - 0.9f * k) < 1e-4,
-            $"full: held ({px[0].R:F2}); skipped: unchanged ({px[1].R:F2}); moving light: starts fading at once ({px[2].R:F2})");
-        T.Check(Enum.GetValues<EffectVariant>().All(LedSteady.Applies) && LedSteady.KindOf(EffectVariant.Spectrum) == LedSteady.Kind.Full
-            && LedSteady.KindOf(EffectVariant.Ripple) == LedSteady.Kind.Moving,
-            "used for every music style; Ripple as moving light");
     }
 
     /// <summary>
@@ -160,7 +144,7 @@ public static class FlickerFixTests
         {
             Cfg = new RgbConfig { Mode = RgbModes.Music, Brightness = 100, Gamma = true, StaticColor = "#6A00FF" },
             // 4 個の LED の音量メーターは、全体で光るパルス（音量で光る）になる
-            Music = ResolvedMusic.Default with { Effect = MusicStyles.Meter, MinBrightness = 0, TempoMode = TempoModes.Off },
+            Music = ResolvedMusic.Default with { MinBrightness = 0, TempoMode = TempoModes.Off },
             Device = new RgbDeviceSettings { Name = "Strip" },
         };
         input.Frame.GateOpen = true;
@@ -211,96 +195,4 @@ public static class FlickerFixTests
         T.Check(lo > 0.1 && code >= RgbEffects.BreathMinCode - 0.01, $"at 30% the darkest point is raised so the brightest channel stays lit ({lo:F3} → {code:F2} codes)");
     }
 
-    /// <summary>
-    /// きらめき: ハイハットが 1 秒に何回鳴っても、同じ LED の粒は 1 秒に 3 回まで（0.333 秒あける）。
-    /// 粒の数そのものは減らしすぎない（別の LED を選ぶ）。小さいゾーン（全体が光る）も同じ
-    /// </summary>
-    public static void TestSparkleParticlesHaveAPerLedBudget()
-    {
-        foreach (int n in new[] { 24, 4 })
-        {
-            var dev = new RgbDevice(3, "Strip", n, 4, null, "HID: x");
-            var r = new DeviceRenderer(dev);
-            var input = new RenderInput
-            {
-                Cfg = new RgbConfig { Mode = RgbModes.Music, Brightness = 100, Gamma = false },
-                Music = ResolvedMusic.Default with { Effect = MusicStyles.Sparkle, Intensity = Intensities.Intense, ReduceFlashing = false, TempoMode = TempoModes.Off, MinBrightness = 0 },
-                Device = new RgbDeviceSettings { Name = "Strip", Mirror = false },
-            };
-            input.Frame.GateOpen = true;
-            input.Frame.Activity = 1;
-            var o = new Rgb[n];
-            var prev = new float[n];
-            var lastRise = Enumerable.Repeat(double.NegativeInfinity, n).ToArray();
-            double minGap = double.PositiveInfinity, last = double.NaN;
-            int rises = 0;
-            long id = 0;
-            for (int i = 0; i < 300; i++)
-            {
-                double t = 1 + i / 60.0;
-                input.Events.Clear();
-                // 16 分より細かいハイハット（0.067 秒おき）
-                if (i % 4 == 0) input.Events.Add(new AudioEvent(++id, AudioEventKind.Hat, t, 2.5f));
-                input.T = input.TEval = input.Frame.T = t;
-                input.TPrevEval = double.IsNaN(last) ? t : last;
-                input.Dt = double.IsNaN(last) ? 0 : t - last;
-                r.Render(input, o);
-                last = t;
-                for (int j = 0; j < n; j++)
-                {
-                    float v = r.LastLight[j].MaxChannel;
-                    if (v - prev[j] > 0.1f)
-                    {
-                        if (!double.IsInfinity(lastRise[j])) minGap = Math.Min(minGap, t - lastRise[j]);
-                        lastRise[j] = t;
-                        rises++;
-                    }
-                    prev[j] = v;
-                }
-            }
-            T.Check(minGap >= SparkleEffect.ParticleGapSec - 0.5 / 60, $"{n} LEDs: no LED sparkles again within {SparkleEffect.ParticleGapSec:F3} s (shortest {minGap:F3} s)");
-            T.Check(rises >= (n < EffectContext.SmallZoneLeds ? 10 : 30), $"{n} LEDs: still sparkles ({rises} sparks in 5 s)");
-        }
-    }
-
-    /// <summary>
-    /// スペクトラム: 16 分のハイハット（0.117 秒おき）で高音側の LED が上下しない（保つ間に次の音が来るので明るいまま）。
-    /// 音が止まったら 1 秒以内に暗くなる
-    /// </summary>
-    public static void TestSpectrumIsSmoothedOverTime()
-    {
-        var dev = new RgbDevice(3, "Strip", 24, 4, null, "HID: x");
-        var r = new DeviceRenderer(dev);
-        var input = new RenderInput
-        {
-            Cfg = new RgbConfig { Mode = RgbModes.Music, Brightness = 100, Gamma = false },
-            Music = ResolvedMusic.Default with { Effect = MusicStyles.Spectrum, TempoMode = TempoModes.Off, MinBrightness = 0 },
-            Device = new RgbDeviceSettings { Name = "Strip", Mirror = false },
-        };
-        input.Frame.GateOpen = true;
-        input.Frame.Activity = 1;
-        var o = new Rgb[24];
-        double last = double.NaN;
-        var during = new List<float>();
-        float after = 0;
-        for (int i = 0; i < 240; i++)
-        {
-            double t = 1 + i / 60.0;
-            bool playing = t < 3;
-            // 高音の帯が 0.117 秒おきに一瞬だけ強くなる（7 コマに 1 回）
-            float p = playing && i % 7 == 0 ? 0.8f : 0f;
-            input.Frame.Punch[8] = input.Frame.Punch[9] = p;
-            input.T = input.TEval = input.Frame.T = t;
-            input.TPrevEval = double.IsNaN(last) ? t : last;
-            input.Dt = double.IsNaN(last) ? 0 : t - last;
-            r.Render(input, o);
-            last = t;
-            float v = r.LastLight[23].MaxChannel;
-            if (t > 1.5 && playing) during.Add(v);
-            if (t > 3.9) after = v;
-        }
-        float hi = during.Max(), lowest = during.Min();
-        T.Check(lowest >= 0.9f * hi, $"treble LED stays lit between 16th-note hats ({lowest:F2} .. {hi:F2})");
-        T.Check(after < 0.25f * hi, $"and goes dark within a second after the sound stops ({after:F2})");
-    }
 }
