@@ -1541,8 +1541,8 @@ eb409a51	{0} ventoinhas
 750a4eb3	Um céu escuro de tempestade com um raio branco de vez em quando. Cada raio pisca 2–3 vezes e se espalha a partir de onde cai antes de sumir (todos os dispositivos piscam juntos)
 8b898d11	Fogo
 9afce40d	Estrela cadente
-a8481ef8	Ondulações de luz vão e vêm sobre um mar da cor escolhida. As cristas espumam em branco
-c3299008	Pequenas luzes piam 2–4 vezes como pássaros sobre um verde-folha suave
+c93f8e8f	As ondas chegam à praia e recuam, de um tom escuro em alto-mar a um tom claro e à espuma branca. Em "Cor" você escolhe a cor do mar (azul-claro ou azul para um mar azul)
+edad9dd3	Luzes coloridas saltitam 2–4 vezes como passarinhos piando sobre um verde-folha suave
 ce20ec89	Aurora
 f00ee174	Canto de pássaros
 f16a0b90	Luz vermelha, laranja e amarela tremula como chamas em cada LED

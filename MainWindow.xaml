@@ -1843,10 +1843,10 @@
                                              ToolTip="暗い嵐の空に、ときどき白い稲光が走ります。1 回の雷は 2〜3 回またたき、落ちた場所から広がって消えます（全部のデバイスで同時に光ります）"
                                              IsChecked="{Binding Rgb.Mode, Converter={StaticResource Equals}, ConverterParameter=Lightning}"/>
                                 <RadioButton Style="{StaticResource Segment}" GroupName="RgbMode" Content="波" Margin="0,0,6,6"
-                                             ToolTip="選んだ色の海に、明るさのうねりが寄せては返します。波の頭は白く泡立ちます"
+                                             ToolTip="波が浜辺に寄せては返します。沖の濃い色から淡い色、白い泡へと変わります。「色」で海の色を選べます（水色や青なら、青い海）"
                                              IsChecked="{Binding Rgb.Mode, Converter={StaticResource Equals}, ConverterParameter=Wave}"/>
                                 <RadioButton Style="{StaticResource Segment}" GroupName="RgbMode" Content="さえずり" Margin="0,0,6,6"
-                                             ToolTip="やわらかい若葉色の上に、小鳥の声のような小さな光が「ちちっ」と 2〜4 回跳ねます"
+                                             ToolTip="やわらかい若葉色の上を、小鳥のような色とりどりの光が「ちちっ」と 2〜4 回跳ねて移ります"
                                              IsChecked="{Binding Rgb.Mode, Converter={StaticResource Equals}, ConverterParameter=Birdsong}"/>
                                 <RadioButton Style="{StaticResource Segment}" GroupName="RgbMode" Content="炎" Margin="0,0,6,6"
                                              ToolTip="赤〜橙〜黄の光が、LED ごとにゆらゆらと揺らめきます"

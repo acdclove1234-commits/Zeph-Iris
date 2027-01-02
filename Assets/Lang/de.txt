@@ -1541,8 +1541,8 @@ eb409a51	{0} Lüfter
 750a4eb3	Ein dunkler Gewitterhimmel mit gelegentlichen weißen Blitzen. Jeder Blitz flackert 2–3-mal und breitet sich vom Einschlag aus, bevor er verblasst (alle Geräte blitzen gleichzeitig)
 8b898d11	Feuer
 9afce40d	Sternschnuppe
-a8481ef8	Wellen aus Licht rollen über ein Meer in der gewählten Farbe hin und her. Die Wellenkämme schäumen weiß
-c3299008	Kleine Lichter zwitschern 2–4-mal wie Vogelgesang über einem sanften Blattgrün
+c93f8e8f	Wellen rollen ans Ufer und ziehen sich zurück. Auf See dunkel, dann immer heller bis zum weißen Schaum. Mit „Farbe“ wählen Sie die Farbe des Meeres (Hellblau oder Blau für ein blaues Meer)
+edad9dd3	Bunte Lichter hüpfen wie kleine Vögel 2–4-mal zwitschernd über ein sanftes Blattgrün
 ce20ec89	Polarlicht
 f00ee174	Vogelgesang
 f16a0b90	Rotes, orangefarbenes und gelbes Licht flackert wie Flammen auf jeder LED

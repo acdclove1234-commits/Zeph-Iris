@@ -246,9 +246,9 @@ afb96a15	選んだ 1 色で光り続けます	MainWindow.xaml:1840
 71259fb6	雷	MainWindow.xaml:1842
 750a4eb3	暗い嵐の空に、ときどき白い稲光が走ります。1 回の雷は 2〜3 回またたき、落ちた場所から広がって消えます（全部のデバイスで同時に光ります）	MainWindow.xaml:1843
 678fa065	波	MainWindow.xaml:1845
-a8481ef8	選んだ色の海に、明るさのうねりが寄せては返します。波の頭は白く泡立ちます	MainWindow.xaml:1846
+c93f8e8f	波が浜辺に寄せては返します。沖の濃い色から淡い色、白い泡へと変わります。「色」で海の色を選べます（水色や青なら、青い海）	MainWindow.xaml:1846
 f00ee174	さえずり	MainWindow.xaml:1848
-c3299008	やわらかい若葉色の上に、小鳥の声のような小さな光が「ちちっ」と 2〜4 回跳ねます	MainWindow.xaml:1849
+edad9dd3	やわらかい若葉色の上を、小鳥のような色とりどりの光が「ちちっ」と 2〜4 回跳ねて移ります	MainWindow.xaml:1849
 8b898d11	炎	MainWindow.xaml:1851
 f16a0b90	赤〜橙〜黄の光が、LED ごとにゆらゆらと揺らめきます	MainWindow.xaml:1852
 ce20ec89	オーロラ	MainWindow.xaml:1854
@@ -1203,7 +1203,7 @@ a2b18858	テープ	Core/Rgb/CaseLayout.cs:74
 cb71e013	前面の縦のテープ（下から上へ）	Core/Rgb/CaseLayout.cs:75
 face4d45	天面の縁のテープ（前から後ろへ）	Core/Rgb/CaseLayout.cs:76
 a1303c99	底面の縁のテープ（前から後ろへ）	Core/Rgb/CaseLayout.cs:77
-f18c7cb3	ほかのデバイスの色	Core/Rgb/DeviceRenderer.cs:261
+f18c7cb3	ほかのデバイスの色	Core/Rgb/DeviceRenderer.cs:264
 1ad230d1	控えめ	Core/Rgb/MusicTuning.cs:19
 7c96252e	ふつう	Core/Rgb/MusicTuning.cs:20
 9c7d5155	強め	Core/Rgb/MusicTuning.cs:21

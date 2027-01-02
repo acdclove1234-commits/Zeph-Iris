@@ -1541,8 +1541,8 @@ eb409a51	{0} ventilateurs
 750a4eb3	Un ciel d'orage sombre traversé de temps en temps par un éclair blanc. Chaque éclair scintille 2 à 3 fois et s'étend depuis son point d'impact avant de s'éteindre (tous les appareils s'illuminent ensemble)
 8b898d11	Feu
 9afce40d	Étoile filante
-a8481ef8	Des houles de lumière vont et viennent sur une mer de la couleur choisie. Les crêtes moussent en blanc
-c3299008	De petites lumières gazouillent 2 à 4 fois comme des oiseaux sur un vert feuille doux
+c93f8e8f	Les vagues viennent sur le rivage puis se retirent : d’un ton foncé au large à un ton clair, puis à l’écume blanche. « Couleur » permet de choisir la couleur de la mer (bleu clair ou bleu pour une mer bleue)
+edad9dd3	Des lumières colorées sautillent 2 à 4 fois comme de petits oiseaux qui gazouillent sur un vert feuille doux
 ce20ec89	Aurore boréale
 f00ee174	Chant d'oiseaux
 f16a0b90	Une lumière rouge, orange et jaune vacille comme des flammes sur chaque LED

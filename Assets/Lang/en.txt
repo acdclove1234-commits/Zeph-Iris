@@ -1541,8 +1541,8 @@ eb409a51	{0} fans
 750a4eb3	A dark stormy sky with the occasional white bolt. Each strike flickers 2–3 times and spreads out from where it hits before fading (all devices flash together)
 8b898d11	Fire
 9afce40d	Meteor
-a8481ef8	Swells of light roll back and forth over a sea of the chosen colour. The crests foam white
-c3299008	Small lights chirp 2–4 times like birdsong over a soft leaf green
+c93f8e8f	Waves roll in to the shore and back, going from a dark tone out at sea to a pale one and white foam. Choose the color of the sea with "Color" (light blue or blue for a blue sea)
+edad9dd3	Colourful lights hop along 2–4 times like chirping little birds over a soft leaf green
 ce20ec89	Aurora
 f00ee174	Birdsong
 f16a0b90	Red, orange and yellow light flickers like flames on each LED

@@ -1541,8 +1541,8 @@ eb409a51	{0} kipas
 750a4eb3	Langit badai yang gelap dengan kilat putih sesekali. Setiap sambaran berkedip 2–3 kali dan menyebar dari titik jatuhnya sebelum memudar (semua perangkat berkilat bersamaan)
 8b898d11	Api
 9afce40d	Bintang jatuh
-a8481ef8	Gelombang cahaya bergulung maju mundur di atas lautan berwarna pilihan Anda. Puncaknya berbuih putih
-c3299008	Cahaya kecil berkicau 2–4 kali seperti burung di atas hijau daun yang lembut
+c93f8e8f	Ombak datang ke pantai lalu surut, dari warna gelap di laut lepas menjadi warna muda dan buih putih. Pilih warna laut dengan "Warna" (biru muda atau biru untuk laut biru)
+edad9dd3	Cahaya warna-warni melompat 2–4 kali seperti burung kecil yang berkicau di atas hijau daun yang lembut
 ce20ec89	Aurora
 f00ee174	Kicau burung
 f16a0b90	Cahaya merah, oranye, dan kuning berkedip seperti nyala api di setiap LED

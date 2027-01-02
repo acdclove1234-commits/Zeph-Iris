@@ -130,8 +130,9 @@ public sealed class DeviceRenderer
     private string _layoutKey = "";
     private string _caseKey = "";
     private double[] _pos = Array.Empty<double>();
-    // レインボー（流れる・固定）の位置。LED の本当の数が分からないゾーンだけ、_pos と違う（RainbowPositions）
-    private double[] _rainbowPos = Array.Empty<double>();
+    // LED の本当の数が分からないゾーンで、短い長さごとに光をくり返す位置（RepeatPositions。ほかのゾーンは _pos と同じ）。
+    // _loopPos は 0→1 をくり返し、_foldPos は 0→1→0 と折り返す。_ledWidth は LED の間隔（ケースの配置で場所を決めたゾーンは 0 = 決めない）
+    private double[] _loopPos = Array.Empty<double>(), _foldPos = Array.Empty<double>(), _ledWidth = Array.Empty<double>();
     // 色合わせ（LED ごとの赤・緑・青の倍率。デバイスとゾーンの色合わせ・明るさを掛けたもの）
     private LinColor[] _gain = Array.Empty<LinColor>();
     private bool _hasGain;
@@ -396,7 +397,7 @@ public sealed class DeviceRenderer
                 ActiveEffect = "";
                 break;
             default:
-                RgbEffects.FillLinear(ModeFor(cfg.Mode, settings), cfg, _staticRgb, TimeFor(cfg.Mode, settings, input.T), SmoothTemperature(cfg, input), PosFor(cfg.Mode), _main);
+                RgbEffects.FillLinear(ModeFor(cfg.Mode, settings), cfg, _staticRgb, TimeFor(cfg.Mode, settings, input.T), SmoothTemperature(cfg, input), PosFor(cfg.Mode), _main, _ledWidth);
                 ActiveEffect = "";
                 break;
         }
@@ -568,15 +569,22 @@ public sealed class DeviceRenderer
                 c.Jx[start + j] = x * Math.Max(0f, ne - 1);
             }
         }
-        _rainbowPos = Device.LooseZones is null ? _pos : RainbowPositions(c);
+        RepeatPositions(c);
         if (Device.LooseZones is not null) SplitLoose(c, zoneSet, settings);
         c.LedCount = n;
         c.LayoutVersion++;
         _layoutN = n;
     }
 
-    /// <summary>光り方 mode で使う、LED ごとの位置</summary>
-    private double[] PosFor(string mode) => mode is RgbModes.Rainbow or RgbModes.RainbowStatic ? _rainbowPos : _pos;
+    /// <summary>
+    /// 光り方 mode で使う、LED ごとの位置。1 周でつながる虹と、流れる向きをそろえたい流れ星はくり返し、
+    /// ほかの光り方は、境目で光が切れたり色が跳んだりしないように折り返し
+    /// </summary>
+    private double[] PosFor(string mode) => mode switch
+    {
+        RgbModes.Rainbow or RgbModes.RainbowStatic or RgbModes.Meteor => _loopPos,
+        _ => _foldPos,
+    };
 
     /// <summary>いくつに分けるか（LED の本当の数が分からないゾーンだけ 2 以上。1 つ TileLeds 個ほど）</summary>
     private int TilesOf(int k, int count)
@@ -586,21 +594,40 @@ public sealed class DeviceRenderer
     }
 
     /// <summary>
-    /// レインボーの LED ごとの位置。LED の本当の数が分からないゾーンは、TileLeds 個ほどごとに虹 1 周をくり返す
-    /// （上限の 100 個で 1 周にすると、付いている前の何個かには虹の一部しか出ず、ほとんど 1 色に見える）。
-    /// 虹は 1 周でつながるので、継ぎ目は見えない。ケースの配置で場所を決めたゾーンは、ケース全体の虹の一部なのでそのまま
+    /// 音に反応しない光り方の LED ごとの位置（_loopPos・_foldPos・_ledWidth）。LED の本当の数が分からないゾーンは、TileLeds 個ほどごとにくり返す
+    /// （上限の 100 個に広げると、付いている前の何個かには光の一部しか出ない。虹はほとんど 1 色に見え、さえずりはめったに当たらず、流れ星は一瞬で通り過ぎる）。
+    /// ケースの配置で場所を決めたゾーンは、ケース全体の光の一部なのでそのまま
     /// </summary>
-    private double[] RainbowPositions(EffectContext c)
+    private void RepeatPositions(EffectContext c)
     {
-        var pos = (double[])_pos.Clone();
+        _loopPos = _foldPos = _pos;
+        _ledWidth = new double[_pos.Length];
         for (int k = 0; k < c.SegmentCount; k++)
         {
             var s = c.Segments[k];
             int tiles = TilesOf(k, s.Count);
-            if (tiles < 2 || s.Placed) continue;
-            for (int j = 0; j < s.Count; j++) pos[s.Start + j] = (double)j * tiles / s.Count % 1;
+            if (s.Placed) continue;
+            if (tiles < 2)
+            {
+                double gap = s.Count > 1 ? Math.Abs(_pos[s.Start + s.Count - 1] - _pos[s.Start]) / (s.Count - 1) : 1;
+                for (int j = 0; j < s.Count; j++) _ledWidth[s.Start + j] = gap;
+                continue;
+            }
+            if (ReferenceEquals(_loopPos, _pos))
+            {
+                _loopPos = (double[])_pos.Clone();
+                _foldPos = (double[])_pos.Clone();
+            }
+            for (int j = 0; j < s.Count; j++)
+            {
+                // j × tiles ÷ 個数 の整数の部分が何番目のくり返しか、余りがその中の位置
+                int at = j * tiles, q = at / s.Count;
+                double f = (double)(at % s.Count) / s.Count;
+                _loopPos[s.Start + j] = f;
+                _foldPos[s.Start + j] = q % 2 == 0 ? f : 1 - f;
+                _ledWidth[s.Start + j] = (double)tiles / s.Count;
+            }
         }
-        return pos;
     }
 
     /// <summary>LED の本当の数が分からないゾーン（RgbDevice.LooseZones）を、TileLeds 個ほどずつに分ける（LED ごとの位置 P・X はそのまま）</summary>
@@ -924,7 +951,8 @@ public sealed class DeviceRenderer
             // 温度は、全体が温度モードならならした値、そうでなければ段にした値（RgbTemperatureFilter）をそのまま使う
             double? temp = s.Mode == RgbModes.Temperature ? (cfg.Mode == RgbModes.Temperature ? _tempSmooth : input.Temperature) : null;
             if (temp is double tv && double.IsNaN(tv)) temp = input.Temperature;
-            RgbEffects.FillLinear(ModeFor(s.Mode, settings), cfg, _planColor[k] ?? _staticRgb, TimeFor(s.Mode, settings, input.T), temp, PosFor(s.Mode).AsSpan(start, len), dst);
+            RgbEffects.FillLinear(ModeFor(s.Mode, settings), cfg, _planColor[k] ?? _staticRgb, TimeFor(s.Mode, settings, input.T), temp, PosFor(s.Mode).AsSpan(start, len), dst,
+                _ledWidth.Length == 0 ? default : _ledWidth.AsSpan(start, len));
         }
     }
 

@@ -598,6 +598,78 @@ public static class EffectsTests
         T.Check(Math.Abs(move - 12) < 2, $"the rainbow flows at the same speed ({move:F1} degrees per second)");
     }
 
+    /// <summary>
+    /// LED の本当の数が分からない端子（上限の 100 個のまま）でも、音に反応しない光り方（雷・波・さえずり・炎・オーロラ・流れ星・ムード）が、
+    /// 付いている前の何個かの LED に、LED が 10 個の端子と同じように出る。数を決めた端子・固定のゾーンは変わらない
+    /// </summary>
+    public static void TestAmbientModesShowOnUnsetHeaders()
+    {
+        static Rgb[] Draw(string mode, int header, bool loose, double t)
+        {
+            var dev = new RgbDevice(0, "Board", header + 9, 0, new[] { header, 9 }, "HID: x") { ZoneNames = new[] { "Addressable Header 1", "PCB" }, LooseZones = new[] { loose, false } };
+            var cfg = new RgbConfig { Mode = mode, Gamma = false, Speed = 1, StaticColor = "#2060FF" };
+            var o = new Rgb[header + 9];
+            new DeviceRenderer(dev).Render(new RenderInput { Cfg = cfg, T = t, TEval = t }, o);
+            return o;
+        }
+        static int Gap(Rgb a, Rgb b) => Math.Max(Math.Abs(a.R - b.R), Math.Max(Math.Abs(a.G - b.G), Math.Abs(a.B - b.B)));
+        static int Level(Rgb c) => Math.Max(c.R, Math.Max(c.G, c.B));
+        var times = Enumerable.Range(0, 1200).Select(i => 5 + i * 0.05).ToArray();   // 60 秒
+
+        // 流れ星のほかは折り返す: 前の 10 個は 10 個の端子とまったく同じで、くり返しの境目でも色が跳ばない
+        foreach (string mode in new[] { RgbModes.Lightning, RgbModes.Wave, RgbModes.Birdsong, RgbModes.Fire, RgbModes.Aurora, RgbModes.Mood })
+        {
+            bool same = true, mirror = true;
+            int inside = 0, seam = 0;
+            foreach (double t in times)
+            {
+                var unset = Draw(mode, 100, true, t);
+                same &= unset.Take(10).SequenceEqual(Draw(mode, 10, false, t).Take(10));
+                for (int i = 1; i < 10; i++) mirror &= Gap(unset[10 + i], unset[10 - i]) <= 1 && Gap(unset[20 + i], unset[20 - i]) <= 1;
+                for (int i = 1; i < 100; i++)
+                {
+                    int g = Gap(unset[i], unset[i - 1]);
+                    if (i % 10 == 0) seam = Math.Max(seam, g); else inside = Math.Max(inside, g);
+                }
+            }
+            T.Check(same, $"{mode}: the first 10 LEDs of an unset header look like a header of 10 LEDs");
+            T.Check(mirror && seam <= inside * 1.25 + 2, $"{mode}: the light folds back, so there is no jump where it repeats ({seam}, between other LEDs {inside}, mirrored {mirror})");
+        }
+
+        // 小さな光が動く・跳ねる光り方: 前の 8 個の LED だけを見ても、光の形（明るい LED と暗い LED の差）が見えている
+        // （上限の 100 個に広げると、さえずりはめったに当たらず、流れ星は一瞬で通り過ぎて、8 個が一斉に光って消えるだけに見える）
+        foreach (string mode in new[] { RgbModes.Birdsong, RgbModes.Meteor })
+        {
+            double Seconds(int header, bool loose) => 0.05 * times.Count(t =>
+            {
+                var leds = Draw(mode, header, loose, t).Take(8).Select(Level).ToList();
+                return leds.Max() - leds.Min() >= 90;
+            });
+            double whole = Seconds(100, false), tiled = Seconds(100, true), ten = Seconds(10, false);
+            string line = $"{tiled:0.0} s of 60, stretched over the header {whole:0.0} s, header of 10 LEDs {ten:0.0} s";
+            T.Info($"{mode}: a light with a shape on the first 8 LEDs: {line}");
+            T.Check(tiled >= 2.5 * whole && tiled >= 0.8 * ten, $"{mode}: the moving lights show on the first 8 LEDs ({line})");
+        }
+
+        // 流れ星は、くり返しのどれでも同じ向きに同時に流れる（折り返すと、隣どうしで向きが逆になる）
+        T.Check(times.All(t => { var o = Draw(RgbModes.Meteor, 100, true, t); return Enumerable.Range(0, 90).All(i => o[i] == o[i + 10]); }),
+            "Meteor: every repeat flows the same way at the same time");
+
+        // 数を決めた端子・固定のゾーンは、これまでと同じ（さえずりの光の大きさは、ゾーンの LED の間隔で決まるので比べない）
+        foreach (string mode in RgbModes.Ambient.Where(m => m != RgbModes.Birdsong))
+        {
+            bool set = true, board = true;
+            foreach (double t in times.Where((_, i) => i % 20 == 0))
+            {
+                var cfg = new RgbConfig { Mode = mode, Gamma = false, Speed = 1, StaticColor = "#2060FF" };
+                var legacy = RgbEffects.Frame(cfg, t, 109, null, false, new[] { 100, 9 });
+                set &= Draw(mode, 100, false, t).SequenceEqual(legacy);
+                board &= Draw(mode, 100, true, t).Skip(100).SequenceEqual(legacy.Skip(100));
+            }
+            T.Check(set && board, $"{mode}: headers with a set count and fixed zones are unchanged");
+        }
+    }
+
     public static void TestNonMusicModesKeepTheirLook()
     {
         string[] modes = { RgbModes.Static, RgbModes.RainbowStatic, RgbModes.Temperature, RgbModes.Rainbow, RgbModes.Breathing };

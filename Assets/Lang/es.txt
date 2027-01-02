@@ -1541,8 +1541,8 @@ eb409a51	{0} ventiladores
 750a4eb3	Un cielo oscuro de tormenta con algún rayo blanco. Cada rayo parpadea 2–3 veces y se extiende desde donde cae antes de apagarse (todos los dispositivos destellan a la vez)
 8b898d11	Fuego
 9afce40d	Estrella fugaz
-a8481ef8	Oleadas de luz van y vienen sobre un mar del color elegido. Las crestas hacen espuma blanca
-c3299008	Pequeñas luces pían 2–4 veces como pájaros sobre un verde hoja suave
+c93f8e8f	Las olas llegan a la orilla y se retiran: de un tono oscuro en alta mar a uno claro y a la espuma blanca. Con «Color» eliges el color del mar (celeste o azul para un mar azul)
+edad9dd3	Luces de colores saltan 2–4 veces como pajarillos que pían sobre un verde hoja suave
 ce20ec89	Aurora
 f00ee174	Canto de pájaros
 f16a0b90	Luz roja, naranja y amarilla parpadea como llamas en cada LED

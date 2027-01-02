@@ -1541,8 +1541,8 @@ eb409a51	{0} ventilatoren
 750a4eb3	Een donkere onweerslucht met af en toe een witte bliksemflits. Elke inslag flikkert 2–3 keer en verspreidt zich vanaf de plek van inslag voordat hij vervaagt (alle apparaten flitsen tegelijk)
 8b898d11	Vuur
 9afce40d	Vallende ster
-a8481ef8	Deiningen van licht rollen heen en weer over een zee in de gekozen kleur. De golftoppen schuimen wit
-c3299008	Kleine lichtjes tjilpen 2–4 keer als vogels boven een zacht bladgroen
+c93f8e8f	Golven rollen naar de kust en trekken zich terug, van een donkere tint op zee naar een lichte tint en wit schuim. Met "Kleur" kies je de kleur van de zee (lichtblauw of blauw voor een blauwe zee)
+edad9dd3	Kleurige lichtjes huppen 2–4 keer verder als tjilpende vogeltjes boven een zacht bladgroen
 ce20ec89	Noorderlicht
 f00ee174	Vogelgezang
 f16a0b90	Rood, oranje en geel licht flakkert als vlammen op elke led

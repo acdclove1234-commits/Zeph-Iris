@@ -1541,8 +1541,8 @@ eb409a51	{0} ventole
 750a4eb3	Un cielo scuro di tempesta con qualche fulmine bianco. Ogni fulmine tremola 2–3 volte e si allarga dal punto in cui cade prima di spegnersi (tutti i dispositivi lampeggiano insieme)
 8b898d11	Fuoco
 9afce40d	Stella cadente
-a8481ef8	Ondate di luce vanno e vengono su un mare del colore scelto. Le creste spumeggiano di bianco
-c3299008	Piccole luci cinguettano 2–4 volte come uccellini su un verde foglia tenue
+c93f8e8f	Le onde arrivano a riva e si ritirano, da un tono scuro al largo a uno chiaro e alla schiuma bianca. Con "Colore" scegli il colore del mare (azzurro o blu per un mare blu)
+edad9dd3	Luci colorate saltellano 2–4 volte come uccellini che cinguettano su un verde foglia tenue
 ce20ec89	Aurora
 f00ee174	Cinguettio
 f16a0b90	Luce rossa, arancione e gialla tremola come fiamme su ogni LED

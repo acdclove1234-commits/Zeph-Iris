@@ -328,8 +328,9 @@ public static class RgbEffects
     /// 毎コマ呼んでも new しない（pos は Positions で 1 回だけ作っておく。baseColor は Rgb.Parse(cfg.StaticColor) を覚えておく）
     /// </summary>
     /// <param name="mode">光り方（RgbModes。cfg.Mode と違う光り方も描ける: 音が止まったときの呼吸・固定色など）</param>
+    /// <param name="ledWidth">LED ごとの、1 個の LED の幅（pos と同じ 0〜1 での長さ。さえずり・波で使う。空か 0 なら、さえずりは全体の LED の数から決め、波は LED が十分に多いものとして描く）</param>
     public static void FillLinear(string mode, RgbConfig cfg, Rgb baseColor, double t, double? temperature,
-        ReadOnlySpan<double> pos, Span<LinColor> dst)
+        ReadOnlySpan<double> pos, Span<LinColor> dst, ReadOnlySpan<double> ledWidth = default)
     {
         int n = Math.Min(pos.Length, dst.Length);
         bool gamma = cfg.Gamma;
@@ -367,7 +368,7 @@ public static class RgbEffects
                 break;
 
             case var m when AmbientEffects.Handles(m):
-                AmbientEffects.Fill(m, cfg, baseColor, t, pos, dst);
+                AmbientEffects.Fill(m, cfg, baseColor, t, pos, dst, ledWidth);
                 break;
 
             case RgbModes.Music:

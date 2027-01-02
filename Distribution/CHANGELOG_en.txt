@@ -1,6 +1,19 @@
 Zeph-Iris change log (newest first)
 ===================================
 
+■ What's new in v6.16.2 (moving effects fix, new Waves and Birdsong)
+  - Waves now look like waves reaching a beach: they turn from the deep blue of the open sea to light blue and
+    white foam as they roll in, then fall back to deep blue.
+    The sea takes the color chosen in "Color", and every color goes from dark to pale to white foam in the
+    same way (choose light blue or blue for a blue sea).
+  - Birdsong: lights in the colors of forest birds (blue, yellow, orange and white) now hop from place to place.
+    Before, a higher speed made each light too short to see.
+  - On motherboard ARGB headers whose LED count has not been set in OpenRGB, Lightning, Waves, Birdsong, Fire,
+    Aurora, Meteor and Mood now also repeat about every 10 LEDs. They used to be stretched over the
+    header's maximum (such as 100 LEDs), so the fans showed only a part of them: birdsong lights rarely landed
+    on a fan, and meteors were only a short blink. Headers set to fewer LEDs than the maximum look the
+    same as before.
+
 ■ What's new in v6.16.1 (rainbow fix)
   - On motherboard ARGB headers whose LED count has not been set in OpenRGB, both rainbow modes showed almost a
     single colour on the fans, because one rainbow was stretched over the header's maximum (such as 100 LEDs).

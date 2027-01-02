@@ -1541,8 +1541,8 @@ eb409a51	{0} fan
 750a4eb3	Ara sıra beyaz şimşeklerin çaktığı karanlık, fırtınalı bir gökyüzü. Her şimşek 2–3 kez yanıp söner ve düştüğü yerden yayılarak kaybolur (tüm cihazlar aynı anda çakar)
 8b898d11	Ateş
 9afce40d	Kayan yıldız
-a8481ef8	Seçilen renkteki bir denizin üzerinde ışık dalgaları gidip gelir. Dalga tepeleri beyaz köpürür
-c3299008	Yumuşak bir yaprak yeşilinin üzerinde küçük ışıklar kuş gibi 2–4 kez cıvıldar
+c93f8e8f	Dalgalar kıyıya gelip geri çekilir; açıkta koyu bir tondan açık bir tona ve beyaz köpüğe döner. Denizin rengini "Renk" ile seçin (mavi bir deniz için açık mavi veya mavi)
+edad9dd3	Renkli ışıklar, yumuşak bir yaprak yeşilinin üzerinde cıvıldayan küçük kuşlar gibi 2–4 kez sıçrar
 ce20ec89	Kutup ışıkları
 f00ee174	Kuş sesi
 f16a0b90	Kırmızı, turuncu ve sarı ışık her LED'de alev gibi titrer

@@ -1541,8 +1541,8 @@ eb409a51	{0} wentylatory
 750a4eb3	Ciemne burzowe niebo z rzadkimi białymi błyskawicami. Każde uderzenie migocze 2–3 razy i rozchodzi się od miejsca uderzenia, zanim zgaśnie (wszystkie urządzenia błyskają jednocześnie)
 8b898d11	Ogień
 9afce40d	Spadająca gwiazda
-a8481ef8	Fale światła przetaczają się tam i z powrotem po morzu w wybranym kolorze. Grzbiety fal pienią się na biało
-c3299008	Małe światełka ćwierkają 2–4 razy jak ptaki na tle łagodnej zieleni liści
+c93f8e8f	Fale napływają na brzeg i cofają się: od ciemnego odcienia na otwartym morzu przez jasny po białą pianę. „Kolor” pozwala wybrać kolor morza (jasnoniebieski lub niebieski daje niebieskie morze)
+edad9dd3	Kolorowe światełka przeskakują 2–4 razy jak ćwierkające ptaszki na tle łagodnej zieleni liści
 ce20ec89	Zorza polarna
 f00ee174	Śpiew ptaków
 f16a0b90	Czerwone, pomarańczowe i żółte światło migocze jak płomienie na każdej diodzie
